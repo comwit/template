@@ -213,7 +213,7 @@
     "src/app/cron/expire-orders/route.ts": "93060c77f725355ca2474792a7027b13194c785ffffee3879a4daa6524812a4b",
     "src/app/cron/reconcile-payments/route.ts": "93060c77f725355ca2474792a7027b13194c785ffffee3879a4daa6524812a4b",
     "src/app/cron/send-notifications/route.ts": "93060c77f725355ca2474792a7027b13194c785ffffee3879a4daa6524812a4b",
-    "src/app/favicon.ico": "2b8ad2d33455a8f736fc3a8ebf8f0bdea8848ad4c0db48a2833bd0f9cd775932",
+    "src/app/favicon.ico": "20fcfaa569c716ab4ad7134123b7daf38b87eedcff86f72d255e530cfda7b534",
     "src/app/fonts/PretendardVariable.woff2": "9599f12fd42fc0bce1cd50b47a0c022e108d7aa64dd0d1bb0ed44f3282d900b4",
     "src/app/global-error.tsx": "98754f35ce23f509bfe08e9ed512d1ba106c48b42e661bd74f90c93f9b8bea31",
     "src/app/globals.css": "e3e7f7371262fa7ee41521857afa0e4d836ae456829cc188b716a8fa42b2fd39",
