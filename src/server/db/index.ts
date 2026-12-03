@@ -39,11 +39,12 @@ const readClientConfig = (): Config => {
   return { url, authToken };
 };
 
-// Workers-style runtimes (workerd) cancel a request that waits on a promise
-// another request created. The serverless client queues every call behind its
-// own lock, so a client shared by concurrent requests can hand that lock to a
-// cancelled request and stall every later query. Drizzle stays shared, but each
-// operation opens its own client; creating one only allocates an object.
+// Never keep a client in a module-level variable or hand one client to
+// drizzle(). The workerd runtime cancels a request that waits on a promise
+// another request created, and the serverless client queues every call behind
+// its own lock: a client shared by concurrent requests fails some of them
+// ("code had hung") and can stall every later query. Drizzle stays shared, but
+// each operation opens its own client; creating one only allocates an object.
 const createOperationClient = (config: Config) => {
   const open = () => createClient(config);
   const client: Pick<
