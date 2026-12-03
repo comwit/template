@@ -140,8 +140,9 @@ Before deploying, run `pnpm run validate` and commit and push every change; neve
 uncommitted, unpushed or unvalidated work. `pnpm run build` type checks in a separate step
 before `next build` and stops on type errors (`scripts/typecheck.mjs`).
 Deploy with the Comwit MCP `publish_project`; check it with `get_deployment_status`.
-If `publish_project` fails, run `pnpm run build`, then
-`comwit deploy --project <COMWIT_PROJECT> --app <COMWIT_APP> --package dist/brrrd` (IDs from `.env`).
+If `publish_project` fails, fix what `get_deployment_status` reports and publish again.
+Do not fall back to `comwit deploy --package dist/brrrd`: the server currently rejects the
+package the CLI uploads (HTTP 400 `invalid package`).
 Deployment env vars: `list_envs` / `upsert_envs` / `delete_env`. Never print values.
 
 <!-- BEGIN:nextjs-agent-rules -->
