@@ -188,6 +188,10 @@ test('getDb reuses Drizzle and opens a database client for every operation', asy
 });
 
 test('Drizzle batches ask the driver for an atomic mode and tuple rows', async () => {
+  // The driver takes these options from 1.3.0; 1.2.x ignores them and drops bound arguments.
+  const range = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).dependencies['@tursodatabase/serverless'];
+  const [major, minor] = range.replace(/^[^0-9]*/, '').split('.').map(Number);
+  assert.ok(major > 1 || (major === 1 && minor >= 3), `@tursodatabase/serverless ${range} allows a driver without raw batch rows`);
   // Without raw rows the compatibility driver returns objects and db.batch() maps every row to {}.
   for (const file of databaseModules) {
     const { getDb, opened } = loadDatabaseModule(file);

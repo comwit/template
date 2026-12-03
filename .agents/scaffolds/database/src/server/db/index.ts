@@ -36,6 +36,8 @@ const createOperationClient = (config: Config) => {
       typeof statement === "string" ? open().execute(statement, args) : open().execute(statement),
     // Drizzle's batch must request an atomic mode and tuple rows from the compatibility driver;
     // without them db.batch() maps every returned row to an empty object.
+    // The driver accepts these options from @tursodatabase/serverless 1.3.0; 1.2.x ignores them and
+    // drops bound arguments, so package.json requires ^1.4.0.
     batch: (statements: Parameters<Client["batch"]>[0]) =>
       open().batch(statements, { mode: "immediate", raw: true }),
     migrate: (...args: Parameters<Client["migrate"]>) => open().migrate(...args),
