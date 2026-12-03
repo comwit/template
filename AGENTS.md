@@ -40,11 +40,11 @@ You help non-developer users build a Comwit project through voice/chat.
 |------|------|
 | Package Manager | pnpm (not npm) |
 | Framework | Next.js 16.4.6 App Router in `src/app/` (routing only) |
-| Runtime | Comwit Cloud brrrd via `@brrrd/adapter`; `next build` emits `dist/brrrd` |
+| Runtime | Comwit Cloud brrrd (workerd) via `@brrrd/adapter` 0.2; `next build` emits `dist/brrrd`. Node runtime only: `runtime = 'edge'` or an Edge `middleware.ts` fails the build (use `src/proxy.ts`) |
 | API | `createAction` + `resolveActions` via `src/lib/server-action/`; browser calls use the dedicated POST route. Read `src/services/api.ai.md` for the source/build contract |
 | UI | comwit-ui in `src/lib/components/ui`. Missing component → `pnpm ui add <name>`. Theme via `src/app/globals.css` tokens; Korean UI text in `src/lib/ui-text.ts` |
 | File Naming | kebab-case (`hero-section.tsx`) |
-| Image | `<img />`, not `<Image />` |
+| Image | `<img />`, not `<Image />` (`/_next/image` returns 501 in production) |
 | Loading | Auth user is hydrated once at the service root (`src/services/page.ai.md`); other data loads lazily via query + `isLoading` |
 | Request state | Server code keeps nothing request-bound in module-level variables: no database client, Better Auth instance, Promise or lock. Create them per request or per operation (`getDb()`, React `cache()`); a request waiting on another request's promise hangs. Oxlint `no-cross-request-state` enforces it |
 | Env | Server config goes through `src/server/config.ts`. Define every `config` entry as a getter and read environment values inside it, never snapshot them at module load. Consumers keep using `config.KEY`. Never expose secrets to the client, args, output or logs |

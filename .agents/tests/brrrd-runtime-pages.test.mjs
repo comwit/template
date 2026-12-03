@@ -14,7 +14,7 @@ function model({ appPages = [], prerenders = [], staticFiles = [] } = {}) {
     projectDir: '/tmp/template-ppr-fixture',
     repoRoot: '/tmp/template-ppr-fixture',
     distDir: '/tmp/template-ppr-fixture/.next',
-    config: {}, nextVersion: '16.4.3', buildId: 'fixture',
+    config: {}, nextVersion: '16.4.6', buildId: 'fixture',
     outputs: { pages: [], pagesApi: [], appRoutes: [], appPages, prerenders, staticFiles },
   })
 }

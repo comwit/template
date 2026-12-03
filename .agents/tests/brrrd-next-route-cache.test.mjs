@@ -13,10 +13,9 @@ const { createNextBuildModel } = await import(pathToFileURL(join(adapterDir, 'mo
 const { createManifestSupplement } = await import(pathToFileURL(join(adapterDir, 'manifest-supplement.js')).href)
 const { createArtifactPlan, executeArtifactPlan } = await import(pathToFileURL(join(adapterDir, 'artifact-planner.js')).href)
 const { compileRouteTable } = await import(pathToFileURL(join(adapterDir, 'routing-compiler.js')).href)
-const { default: CacheHandler } = await import(pathToFileURL(require.resolve('@brrrd/adapter/cache-handler-legacy')).href)
+const { default: CacheHandler } = await import(pathToFileURL(require.resolve('@brrrd/adapter/incremental-cache-handler')).href)
 const { getRouteCacheKey } = require('next/dist/server/lib/route-cache-key')
 const directories = []
-const originalDeno = Object.getOwnPropertyDescriptor(globalThis, 'Deno')
 
 function fixture() {
   const projectDir = mkdtempSync(join(tmpdir(), 'template-route-cache-'))
@@ -38,17 +37,23 @@ function seedPage(serverDir, key, html) {
   write(join(serverDir, `${key}.meta`), JSON.stringify({ status: 200, headers: { 'x-seed': 'yes' } }))
 }
 
-function runtimeCacheMiss() {
-  Object.defineProperty(globalThis, 'Deno', { configurable: true, value: { core: { ops: {
-    op_brrrd_cache_get: async () => null,
-    op_brrrd_cache_set: async () => {},
-    op_brrrd_cache_revalidate_tag: async () => {},
-  } } } })
+// The workerd cache binding with nothing stored: every key misses and no tag was ever invalidated.
+function emptyCacheBinding() {
+  // The packaged app bundle installs this map before any cache read.
+  globalThis.__brrrd_next_cache_tags_manifest = new Map()
+  return { async fetch(_url, { body }) {
+    const length = new DataView(body.buffer, body.byteOffset, 4).getUint32(0, false)
+    const input = JSON.parse(new TextDecoder().decode(body.subarray(4, 4 + length)))
+    if (input.op === 'get') return new Response(null, { status: 404 })
+    if (input.op === 'tag_snapshots') {
+      return Response.json({ snapshots: input.tags.map(tag => ({ tag, status: 'committed', epoch: null, revision: '0', stale: 0, expired: 0 })) })
+    }
+    throw new Error(`unexpected cache operation ${input.op}`)
+  } }
 }
 
 afterEach(() => {
-  if (originalDeno) Object.defineProperty(globalThis, 'Deno', originalDeno)
-  else delete globalThis.Deno
+  delete globalThis.__brrrd_next_cache_tags_manifest
   for (const directory of directories.splice(0)) rmSync(directory, { recursive: true, force: true })
 })
 
@@ -66,14 +71,14 @@ test('packages declared HTML, RSC, segments and runtime seeds using public route
     { pathname: '/_global-error.rsc', filePath: rscPath, contentType: 'text/x-component' },
     { pathname: '/_global-error.segments/_tree.segment.rsc', filePath: segmentPath, contentType: 'text/x-component' },
   ]
-  const model = createNextBuildModel({ projectDir, repoRoot: projectDir, distDir, config: {}, nextVersion: '16.4.3', buildId: 'fixture', outputs: {
+  const model = createNextBuildModel({ projectDir, repoRoot: projectDir, distDir, config: {}, nextVersion: '16.4.6', buildId: 'fixture', outputs: {
     pages: [], pagesApi: [], appPages: [owner], appRoutes: [], staticFiles: [],
     prerenders: outputs.map(output => ({ id: output.pathname, pathname: output.pathname, parentOutputId: owner.id, config: {}, fallback: { filePath: output.filePath, initialHeaders: { 'content-type': output.contentType, 'cache-control': 'public, max-age=60' } } })),
   } })
   assert.deepEqual(model.outputs.prerenders.map(output => output.filePath), outputs.map(output => output.filePath))
   const supplement = createManifestSupplement(distDir, model.outputs.prerenders)
   const outDir = join(projectDir, 'package')
-  executeArtifactPlan(createArtifactPlan(model, supplement, new Map(), outDir, { hasAppBundle: false }), outDir)
+  executeArtifactPlan(createArtifactPlan(model, supplement, outDir, { hasAppBundle: false }), outDir)
   assert.equal(readFileSync(join(outDir, 'static/_global-error'), 'utf8'), '<html>error document</html>')
   assert.equal(readFileSync(join(outDir, 'static/_global-error.rsc'), 'utf8'), '0:["seed"]')
   assert.equal(readFileSync(join(outDir, 'static/_global-error.segments/_tree.segment.rsc'), 'utf8'), '0:["segment"]')
@@ -101,8 +106,7 @@ test('reads cold scoped HTML/RSC seeds and preserves legacy paths', async () => 
   const key = getRouteCacheKey('/about', { kind: 'APP_PAGE', sourceRoute: '/(site)/about/page' })
   seedPage(serverDir, key, '<html>about</html>')
   seedPage(join(serverDir, 'app'), '/legacy', '<html>legacy</html>')
-  runtimeCacheMiss()
-  const cache = new CacheHandler({ serverDistDir: serverDir })
+  const cache = new CacheHandler({ serverDistDir: serverDir, cacheBinding: emptyCacheBinding() })
   const entry = await cache.get(key, { kind: 'APP_PAGE' })
   assert.equal(entry.value.html, '<html>about</html>')
   assert.deepEqual(entry.value.rscData, Buffer.from('0:["seed"]'))
@@ -117,8 +121,7 @@ test('preserves PPR segments and postponed state without full RSC for a shell', 
   seedPage(serverDir, key, '<html>shell</html>')
   write(join(serverDir, `${key}.meta`), JSON.stringify({ postponed: 'resume-state', segmentPaths: ['/_tree'] }))
   write(join(serverDir, `${key}.segments/_tree.segment.rsc`), '0:["tree"]')
-  runtimeCacheMiss()
-  const entry = await new CacheHandler({ serverDistDir: serverDir }).get(key, { kind: 'APP_PAGE', isRoutePPREnabled: true })
+  const entry = await new CacheHandler({ serverDistDir: serverDir, cacheBinding: emptyCacheBinding() }).get(key, { kind: 'APP_PAGE', isRoutePPREnabled: true })
   assert.equal(entry.value.postponed, 'resume-state')
   assert.equal(entry.value.rscData, undefined)
   assert.deepEqual(entry.value.segmentData, new Map([['/_tree', Buffer.from('0:["tree"]')]]))
@@ -128,8 +131,7 @@ test('isolates dynamic fallback seeds by source route owner', async () => {
   const { serverDir } = fixture()
   const owner = { kind: 'APP_PAGE', sourceRoute: '/(app)/posts/[id]/page' }
   seedPage(serverDir, getRouteCacheKey('/posts/[id]', owner), '<html>post shell</html>')
-  runtimeCacheMiss()
-  const cache = new CacheHandler({ serverDistDir: serverDir })
+  const cache = new CacheHandler({ serverDistDir: serverDir, cacheBinding: emptyCacheBinding() })
   assert.equal((await cache.get(getRouteCacheKey('/posts/123', owner), { kind: 'APP_PAGE' })).value.html, '<html>post shell</html>')
   assert.equal(await cache.get(getRouteCacheKey('/posts/123', { ...owner, sourceRoute: '/(other)/posts/[id]/page' }), { kind: 'APP_PAGE' }), null)
 })

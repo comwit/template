@@ -10,7 +10,7 @@ pnpm run validate
 pnpm run build
 ```
 
-A successful build produces `dist/brrrd/manifest.json`. Local Wrangler/OpenNext configuration is not used.
+A successful build produces `dist/brrrd/manifest.json`. Local Wrangler/OpenNext configuration is not used. `@brrrd/adapter` 0.2 packages run on brrrd's workerd runtime (`workerd-node-v1`) with Next.js 16.4.6; the Edge runtime and `/_next/image` optimization are not available.
 
 ## App updates
 
