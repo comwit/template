@@ -23,17 +23,21 @@ const readClientConfig = (): Config => {
   return { url, authToken };
 };
 
-// Workers-style runtimes (workerd) cancel a request that waits on a promise
-// another request created. The serverless client queues every call behind its
-// own lock, so a client shared by concurrent requests can hand that lock to a
-// cancelled request and stall every later query. Drizzle stays shared, but each
-// operation opens its own client; creating one only allocates an object.
+// Never keep a client in a module-level variable or hand one client to
+// drizzle(). The workerd runtime cancels a request that waits on a promise
+// another request created, and the serverless client queues every call behind
+// its own lock: a client shared by concurrent requests fails some of them
+// ("code had hung") and can stall every later query. Drizzle stays shared, but
+// each operation opens its own client; creating one only allocates an object.
 const createOperationClient = (config: Config) => {
   const open = () => createClient(config);
   const client: Pick<Client, "execute" | "batch" | "migrate" | "transaction" | "executeMultiple"> = {
     execute: (statement: InStatement, args?: InArgs) =>
       typeof statement === "string" ? open().execute(statement, args) : open().execute(statement),
-    batch: (...args: Parameters<Client["batch"]>) => open().batch(...args),
+    // Drizzle's batch must request an atomic mode and tuple rows from the compatibility driver;
+    // without them db.batch() maps every returned row to an empty object.
+    batch: (statements: Parameters<Client["batch"]>[0]) =>
+      open().batch(statements, { mode: "immediate", raw: true }),
     migrate: (...args: Parameters<Client["migrate"]>) => open().migrate(...args),
     transaction: (...args: Parameters<Client["transaction"]>) => open().transaction(...args),
     executeMultiple: (...args: Parameters<Client["executeMultiple"]>) => open().executeMultiple(...args),

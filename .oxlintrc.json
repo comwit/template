@@ -35,6 +35,7 @@
     "custom/auth-hydration-boundary": "error",
     "custom/drizzle-node-config": "error",
     "custom/server-config-getters": "error",
+    "custom/no-cross-request-state": "error",
     "no-array-constructor": "error",
     "no-unused-expressions": "warn",
     "custom/state-structure": "error",

@@ -150,8 +150,10 @@ Critical:
   the same error in dev. Reading `headers()` first is not a reliable substitute.
 - Keep the Better Auth instance request-scoped with React `cache(createAuth)`.
   Never use a module-level mutable `authInstance`; request-local auth state
-  must not leak between warm brrrd isolate requests. The shared libSQL client
-  itself is app-runtime scoped and may remain lazy and reusable.
+  must not leak between warm brrrd isolate requests. Keep `getDb()` as
+  scaffolded: the Drizzle instance is reused, but every database operation
+  opens its own client. A client shared by concurrent requests fails them on
+  the workerd runtime.
 - For non-admin services, preserve the reference's signed session cookie cache:
   `enabled: true`, `maxAge: 60 * 60`, `strategy: "compact"`, and
   `version: "1"`. Keep `nextCookies()` as the last Better Auth plugin so a
@@ -395,9 +397,10 @@ MVP; users navigate back manually after login.
 - **Placeholder substitution**: do it yourself. `sed \U` does not work on macOS BSD sed.
 - **`import 'server-only'` in Drizzle schema**: breaks `pnpm drizzle-kit generate/migrate`. Never add it under `src/server/db/plugin/**`.
 - **Drizzle adapter schema**: must explicitly map `user`/`session`/`account`/`verification`. Shortcut `schema: schema` fails at runtime.
-- **Runtime lifetime**: keep Better Auth request-cached. The libSQL client may
-  be reused because its URL/token are app-runtime configuration, not a
-  request-scoped binding.
+- **Runtime lifetime**: keep Better Auth request-cached and `getDb()` as
+  scaffolded (one libSQL client per operation). Never keep a database client,
+  an auth instance or a Promise in a module-level variable; Oxlint
+  `no-cross-request-state` rejects it.
 - **Session cookie cache**: enable the one-hour compact cache only for
   non-admin services and keep `nextCookies()` last. Admin stays uncached at the
   cookie layer.

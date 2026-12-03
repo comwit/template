@@ -88,7 +88,7 @@ async function createAuth() {
 }
 
 // Keep Better Auth request-scoped so mutable auth state cannot cross warm
-// brrrd isolate requests. The underlying libSQL connection uses app env.
+// brrrd isolate requests. getDb() opens a database client per operation.
 export const get{Service}Auth = cache(createAuth)
 
 export const get{Service}ServerSession = cache(async () => {

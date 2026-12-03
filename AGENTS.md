@@ -46,6 +46,7 @@ You help non-developer users build a Comwit project through voice/chat.
 | File Naming | kebab-case (`hero-section.tsx`) |
 | Image | `<img />`, not `<Image />` |
 | Loading | Auth user is hydrated once at the service root (`src/services/page.ai.md`); other data loads lazily via query + `isLoading` |
+| Request state | Server code keeps nothing request-bound in module-level variables: no database client, Better Auth instance, Promise or lock. Create them per request or per operation (`getDb()`, React `cache()`); a request waiting on another request's promise hangs. Oxlint `no-cross-request-state` enforces it |
 | Env | Server config goes through `src/server/config.ts`. Define every `config` entry as a getter and read environment values inside it, never snapshot them at module load. Consumers keep using `config.KEY`. Never expose secrets to the client, args, output or logs |
 
 <!-- comwit:resource database stack -->

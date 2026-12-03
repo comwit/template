@@ -28,12 +28,14 @@ const betterAuthRequiredOptions = require('./better-auth-required-options.cjs');
 const noDirectApiActionImport = require('./no-direct-api-action-import.cjs');
 const drizzleNodeConfig = require('./drizzle-node-config.cjs');
 const serverConfigGetters = require('./server-config-getters.cjs');
+const noCrossRequestState = require('./no-cross-request-state.cjs');
 
 module.exports = {
   rules: {
     'auth-hydration-boundary': authHydrationBoundary,
     'drizzle-node-config': drizzleNodeConfig,
     'server-config-getters': serverConfigGetters,
+    'no-cross-request-state': noCrossRequestState,
     'state-structure': stateStructure,
     'api-structure': apiStructure,
     'app-structure': appStructure,
