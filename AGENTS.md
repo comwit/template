@@ -61,6 +61,7 @@ one-time cleanup in this source repository.
 | File Naming | kebab-case (`hero-section.tsx`) |
 | Image | `<img />`, not `<Image />` (`/_next/image` returns 501 in production) |
 | Loading | Auth user is hydrated once at the service root (`src/services/page.ai.md`); other data loads lazily via query + `isLoading` |
+| Request state | Server code keeps nothing request-bound in module-level variables: no database client, Better Auth instance, Promise or lock. Create them per request or per operation (`getDb()`, React `cache()`); a request waiting on another request's promise hangs. Oxlint `no-cross-request-state` enforces it |
 | Env | Server config goes through `src/server/config.ts`. Define every `config` entry as a getter and read environment values inside it, never snapshot them at module load. Never expose secrets to the client, args, output or logs |
 
 **Database**: Comwit Cloud libSQL with Drizzle. Server-only modules read
@@ -72,6 +73,12 @@ read and summarize the generated SQL, and run `pnpm drizzle-kit migrate` only
 after explicit user approval. It applies to the remote Cloud database at once.
 Never edit generated migrations or the database directly. Seed and query only
 through project-owned server-only scripts or repositories, never a CLI.
+
+Keep `src/server/db/index.ts` as scaffolded: `getDb()` reuses the Drizzle
+instance, and every operation opens its own client. Never store a database
+client or a Promise in a module-level variable or pass one client to
+`drizzle()`; concurrent requests sharing it fail on the workerd runtime
+(Oxlint `no-cross-request-state`).
 
 **Storage**: Comwit Storage through the Cloud presign API only
 (`src/server/storage/index.ts`); there is no S3 SDK. Browser uploads follow
