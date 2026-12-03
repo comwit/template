@@ -56,7 +56,7 @@ it("signs the official endpoint and treats acceptance separately from delivery",
       .update(fields.date + fields.salt)
       .digest("hex"),
   );
-  expect(init.redirect).toBe("error");
+  expect(init.redirect).toBe("manual");
   expect(init.cache).toBe("no-store");
 });
 it("requires Alimtalk templates and uses approved variables without implicit fallback sends", () => {
@@ -90,6 +90,16 @@ it("does not reveal a provider error body or treat a timeout as a rejection", as
     message: "알림 발송 상태를 확인해주세요.",
   });
   fetcher.mockRejectedValueOnce(new Error("secret network detail"));
+  await expect(
+    solapi.send(makeNotification("paid", order).message, "attempt-1"),
+  ).rejects.toMatchObject({ code: "RESPONSE_UNKNOWN", ambiguous: true });
+  // A redirect is never followed and never read as accepted or rejected.
+  fetcher.mockResolvedValueOnce(
+    new Response(JSON.stringify({ messageList: [{ messageId: "M1" }] }), {
+      status: 302,
+      headers: { Location: "https://example.test/elsewhere" },
+    }),
+  );
   await expect(
     solapi.send(makeNotification("paid", order).message, "attempt-1"),
   ).rejects.toMatchObject({ code: "RESPONSE_UNKNOWN", ambiguous: true });

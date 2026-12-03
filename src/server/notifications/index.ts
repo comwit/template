@@ -142,8 +142,16 @@ async function request(path: string, body?: unknown): Promise<unknown> {
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       signal: AbortSignal.timeout(8000),
       cache: "no-store",
-      redirect: "error",
+      // The workerd runtime rejects redirect "error" before the request is sent.
+      // A redirect comes back as a response and is refused below.
+      redirect: "manual",
     });
+    // The provider never redirects these calls: the outcome is unknown, not a rejection.
+    if (
+      response.type === "opaqueredirect" ||
+      (response.status >= 300 && response.status < 400)
+    )
+      throw new SolapiError("RESPONSE_UNKNOWN", true);
     if (!response.ok)
       throw new SolapiError(
         `HTTP_${response.status}`,
