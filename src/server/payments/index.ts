@@ -103,11 +103,20 @@ async function request(
       ...(body ? { body: JSON.stringify(body) } : {}),
       cache: "no-store",
       signal: AbortSignal.timeout(8000),
-      redirect: "error",
+      // The workerd runtime rejects redirect "error" before the request is sent.
+      // A redirect comes back as a response and is refused below.
+      redirect: "manual",
     });
   } catch {
     throw new TossError("NETWORK_UNKNOWN", true);
   }
+  // The provider never redirects these calls. Never follow one, and never read it
+  // as a rejection: whether the request took effect is unknown.
+  if (
+    response.type === "opaqueredirect" ||
+    (response.status >= 300 && response.status < 400)
+  )
+    throw new TossError("NETWORK_UNKNOWN", true);
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
     const code =
