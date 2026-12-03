@@ -97,7 +97,7 @@ Browser transfers use the exact URL/method/headers returned by the server's offi
 
 ## Deploy
 
-Commit and push every change before deploying. Deploy with the Comwit MCP `publish_project` and check it with `get_deployment_status`; if it fails, run `pnpm run build`, then `comwit deploy --project <COMWIT_PROJECT> --app <COMWIT_APP> --package dist/brrrd` (IDs from `.env`). Deployment environment variables use `list_envs`, `upsert_envs` and `delete_env`. Never print values.
+Commit and push every change before deploying. Deploy with the Comwit MCP `publish_project` and check it with `get_deployment_status`. If it fails, fix what `get_deployment_status` reports and publish again; `comwit deploy --package dist/brrrd` is not a fallback for now, because the server rejects the package the CLI uploads (HTTP 400 `invalid package`). Deployment environment variables use `list_envs`, `upsert_envs` and `delete_env`. Never print values.
 
 Run `pnpm run validate` before deploying. `pnpm run build` repeats the type check as a separate process before `next build` and stops on type errors; Next's own in-build check is off so the two never share one heap. Raise the checker's heap with `TYPECHECK_MAX_OLD_SPACE_SIZE` (MB, default 4096) if a large project needs it. Resource setup must synchronize both deployment configuration and the active session environment; saving a binding alone does not prove preview readiness.
 
