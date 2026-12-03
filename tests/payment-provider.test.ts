@@ -52,7 +52,7 @@ it("sends persisted idempotency keys and checks merchant identity", async () => 
       headers: expect.objectContaining({
         "Idempotency-Key": "stable-idempotency-key",
       }),
-      redirect: "error",
+      redirect: "manual",
       cache: "no-store",
     }),
   );
@@ -85,4 +85,49 @@ it("does not expose provider response messages", async () => {
   await expect(toss.find(payment.paymentKey, "test")).rejects.not.toThrow(
     "private provider details",
   );
+});
+it("never follows a redirect and treats it as an unknown outcome, not a rejection", async () => {
+  const fetch = vi.mocked(globalThis.fetch);
+  for (const status of [301, 302, 303, 307, 308]) {
+    fetch.mockResolvedValue(
+      new Response(null, {
+        status,
+        headers: { Location: "https://example.test/elsewhere" },
+      }),
+    );
+    await expect(
+      toss.confirm(
+        { paymentKey: payment.paymentKey, orderId: payment.orderId, amount: 10000 },
+        "test",
+        "stable-idempotency-key",
+      ),
+    ).rejects.toMatchObject({ code: "NETWORK_UNKNOWN", uncertain: true });
+  }
+  expect(fetch).toHaveBeenCalledTimes(5);
+  // A redirect that carries a payment body is still not an approval.
+  fetch.mockResolvedValue(
+    new Response(JSON.stringify(payment), {
+      status: 302,
+      headers: { Location: "https://example.test/elsewhere" },
+    }),
+  );
+  await expect(toss.find(payment.paymentKey, "test")).rejects.toMatchObject({
+    code: "NETWORK_UNKNOWN",
+    uncertain: true,
+  });
+});
+it("keeps a failed or timed out request uncertain and a provider rejection certain", async () => {
+  const fetch = vi.mocked(globalThis.fetch);
+  fetch.mockRejectedValue(new DOMException("timed out", "TimeoutError"));
+  await expect(toss.find(payment.paymentKey, "test")).rejects.toMatchObject({
+    code: "NETWORK_UNKNOWN",
+    uncertain: true,
+  });
+  fetch.mockResolvedValue(
+    Response.json({ code: "REJECT_CARD_COMPANY" }, { status: 403 }),
+  );
+  await expect(toss.find(payment.paymentKey, "test")).rejects.toMatchObject({
+    code: "REJECT_CARD_COMPANY",
+    uncertain: false,
+  });
 });
