@@ -27,8 +27,8 @@ importers:
         specifier: ^0.17.4
         version: 0.17.4
       '@ssgoi/react':
-        specifier: 7.5.0
-        version: 7.5.0(next@16.4.6(@babel/core@7.29.0(supports-color@7.2.0))(@types/node@20.19.41)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(supports-color@7.2.0)
+        specifier: 8.0.0
+        version: 8.0.0(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       '@tanstack/react-table':
         specifier: ^8.21.3
         version: 8.21.3(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
@@ -118,8 +118,8 @@ importers:
         specifier: ^19
         version: 19.2.3(@types/react@19.2.15)
       comwit-ui:
-        specifier: 0.9.0
-        version: 0.9.0
+        specifier: 0.10.0
+        version: 0.10.0
       drizzle-kit:
         specifier: ^0.31.10
         version: 0.31.10
@@ -1902,29 +1902,16 @@ packages:
       browserslist:
         optional: true
 
-  '@ssgoi/core@7.5.0':
-    resolution: {integrity: sha512-H62KSHDzYath4TfLtmsoDP62OIAwEi8qaHPuQYJSWPYqpiBT1dRsj2gPA4x1PXKrtoA8OFcs1McWfJtgI8fBEw==}
+  '@ssgoi/core@8.0.0':
+    resolution: {integrity: sha512-RHl48ecfG6YUT18rSViQ7n7DNj18RCU8V4C+Pcw8nXdHfZZh4pOrVvjzSO8foWeWd0ltux9cjmKbAO4i6Jhdog==}
     engines: {node: '>=18.0.0'}
 
-  '@ssgoi/react@7.5.0':
-    resolution: {integrity: sha512-Jw5exRdv9HHFwsXgqHmlA62NUjATS4ipVYoLuw0sqXbAZIQeP+d8lLdhumRgIjWyQtMp+tuAgEkIHiZXoY2y4g==}
+  '@ssgoi/react@8.0.0':
+    resolution: {integrity: sha512-sNFJy7d7IhbYizyWxZuqopha4JNzHNNUBqZh8qsyhxm+2sEoRNyulDpFJFdeu/fR/ggM8S2Pcv/4KyCUuV/YpQ==}
     engines: {node: '>=18.0.0'}
     peerDependencies:
-      '@remix-run/react': '*'
-      '@tanstack/react-router': '*'
-      next: '*'
       react: ^18.0.0 || ^19.0.0
       react-dom: ^18.0.0 || ^19.0.0
-      react-router: '*'
-    peerDependenciesMeta:
-      '@remix-run/react':
-        optional: true
-      '@tanstack/react-router':
-        optional: true
-      next:
-        optional: true
-      react-router:
-        optional: true
 
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
@@ -2615,8 +2602,8 @@ packages:
     resolution: {integrity: sha512-H+y0Jo/T1RZ9qPP4Eh1pkcQcLRglraJaSLoyOtHxu6AapkjWVCy2Sit1QQ4x3Dng8qDlSsZEet7g5Pq06MvTgw==}
     engines: {node: '>=20'}
 
-  comwit-ui@0.9.0:
-    resolution: {integrity: sha512-HyKWhuywvoA2TPAjfvH5aYyZw+23T/st2T+jE+8kSseMrtsilPRHzh+DRdWh+N0h9PKoJmpZhZcfaFLpN1I9Mw==}
+  comwit-ui@0.10.0:
+    resolution: {integrity: sha512-Q2zv8QcpiwNjbE/upFPNGMj83AWbMp04SK3dtx47qYooFUcSg6ryL8EF6SY0tGHJj5gPTQzIYG4oYNUtdzdYaw==}
     engines: {node: '>=18'}
     hasBin: true
 
@@ -5474,19 +5461,13 @@ snapshots:
     optionalDependencies:
       browserslist: 4.28.2
 
-  '@ssgoi/core@7.5.0': {}
+  '@ssgoi/core@8.0.0': {}
 
-  '@ssgoi/react@7.5.0(next@16.4.6(@babel/core@7.29.0(supports-color@7.2.0))(@types/node@20.19.41)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(supports-color@7.2.0)':
+  '@ssgoi/react@8.0.0(react-dom@19.2.4(react@19.2.4))(react@19.2.4)':
     dependencies:
-      '@babel/core': 7.29.0(supports-color@7.2.0)
-      '@ssgoi/core': 7.5.0
+      '@ssgoi/core': 8.0.0
       react: 19.2.4
       react-dom: 19.2.4(react@19.2.4)
-      unplugin: 2.3.11
-    optionalDependencies:
-      next: 16.4.6(@babel/core@7.29.0(supports-color@7.2.0))(@types/node@20.19.41)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
-    transitivePeerDependencies:
-      - supports-color
 
   '@standard-schema/spec@1.1.0': {}
 
@@ -6155,7 +6136,7 @@ snapshots:
 
   commander@14.0.3: {}
 
-  comwit-ui@0.9.0: {}
+  comwit-ui@0.10.0: {}
 
   concat-map@0.0.1: {}
 

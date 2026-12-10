@@ -136,5 +136,5 @@ test("a boundary at the (app) layout fails", () => {
 test("SSGOI outside the app service or a keyed boundary fails", () => {
   assert.equal(run({ "src/services/site/hero.tsx": "import { SsgoiPageBoundary } from '@ssgoi/react'\nexport const X = SsgoiPageBoundary\n" }).ok, false);
   assert.equal(run({ "src/services/app/page/home/boundary.tsx": "import { SsgoiPageBoundary } from '@ssgoi/react'\nexport const X = SsgoiPageBoundary\n" }).ok, false);
-  assert.equal(run({ "src/lib/components/ui/route-boundary.tsx": "import { SsgoiRouteBoundary } from '@ssgoi/react/nextjs'\nexport const X = SsgoiRouteBoundary\n" }).ok, false);
+  assert.equal(run({ "src/lib/components/ui/route-boundary.tsx": "import { SsgoiLayoutBoundary } from '@ssgoi/react'\nexport const X = SsgoiLayoutBoundary\n" }).ok, false);
 });
