@@ -21,13 +21,11 @@ minimumReleaseAgeExclude:
   - '@next/swc-win32-x64-msvc@16.4.6'
   - 'next@16.4.6'
   - '@comwit/state'
-  - '@ssgoi/core@7.2.0'
-  - '@ssgoi/react@7.2.0'
   - '@comwit/ui'
   - '@comwit/ui-templates'
   - 'comwit-ui'
-  - '@ssgoi/core@7.5.0'
-  - '@ssgoi/react@7.5.0'
+  - '@ssgoi/core@8.0.0'
+  - '@ssgoi/react@8.0.0'
 # Keep the Next router fix local to this project when using a shared pnpm store.
 enableGlobalVirtualStore: false
 virtualStoreDir: node_modules/.pnpm

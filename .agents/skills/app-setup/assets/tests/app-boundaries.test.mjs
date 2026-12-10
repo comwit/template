@@ -256,12 +256,11 @@ describe('(app) transition boundaries', () => {
           ts.isStringLiteral(stmt.moduleSpecifier) &&
           stmt.moduleSpecifier.text.startsWith('@ssgoi/react'),
         )
-        const specs = imports.map((stmt) => stmt.moduleSpecifier.text)
         const names = imports.flatMap((stmt) => {
           const bindings = stmt.importClause?.namedBindings
           return bindings && ts.isNamedImports(bindings) ? bindings.elements.map((el) => (el.propertyName ?? el.name).text) : []
         })
-        return imports.length ? [{ file: path.relative(SRC, file).split(path.sep).join('/'), specs, names }] : []
+        return imports.length ? [{ file: path.relative(SRC, file).split(path.sep).join('/'), names }] : []
       })
     const outside = importers.filter(({ file }) => !SSGOI_IMPORT_DIRS.some((dir) => file.startsWith(dir)))
     assert.deepEqual(outside.map(({ file }) => file), [])
@@ -269,12 +268,9 @@ describe('(app) transition boundaries', () => {
       !BOUNDARY_DIRS.some((dir) => file.startsWith(dir)) && names.some((name) => name === 'Ssgoi' || name === 'SsgoiPageBoundary'),
     )
     assert.deepEqual(boundaries.map(({ file }) => file), [])
-    // SsgoiLayoutBoundary / the deprecated router subpaths key boundaries by route and remount
-    // the page, discarding the state Cache Components keeps. Never mix them with SsgoiPageBoundary.
-    const keyed = importers.filter(({ specs, names }) =>
-      specs.some((spec) => /^@ssgoi\/react\/(?:nextjs|remix|react-router|tanstack-router)$/.test(spec)) ||
-      names.some((name) => name === 'SsgoiLayoutBoundary' || name === 'SsgoiRouteBoundary' || name === 'SsgoiTransition'),
-    )
+    // SsgoiLayoutBoundary keys its element by route and remounts the page, discarding the state
+    // Cache Components keeps. Never mix it with SsgoiPageBoundary.
+    const keyed = importers.filter(({ names }) => names.includes('SsgoiLayoutBoundary'))
     assert.deepEqual(keyed.map(({ file }) => file), [])
   })
 })
