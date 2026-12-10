@@ -27,8 +27,8 @@ importers:
         specifier: ^0.17.4
         version: 0.17.4
       '@ssgoi/react':
-        specifier: 7.5.0
-        version: 7.5.0(next@16.4.6(@babel/core@7.29.0(supports-color@7.2.0))(@types/node@20.19.41)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(supports-color@7.2.0)
+        specifier: 8.0.0
+        version: 8.0.0(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       '@tanstack/react-table':
         specifier: ^8.21.3
         version: 8.21.3(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
@@ -5622,17 +5622,11 @@ snapshots:
 
   '@ssgoi/core@8.0.0': {}
 
-  '@ssgoi/react@7.5.0(next@16.4.6(@babel/core@7.29.0(supports-color@7.2.0))(@types/node@20.19.41)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(supports-color@7.2.0)':
+  '@ssgoi/react@8.0.0(react-dom@19.2.4(react@19.2.4))(react@19.2.4)':
     dependencies:
-      '@babel/core': 7.29.0(supports-color@7.2.0)
-      '@ssgoi/core': 7.5.0
+      '@ssgoi/core': 8.0.0
       react: 19.2.4
       react-dom: 19.2.4(react@19.2.4)
-      unplugin: 2.3.11
-    optionalDependencies:
-      next: 16.4.6(@babel/core@7.29.0(supports-color@7.2.0))(@types/node@20.19.41)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
-    transitivePeerDependencies:
-      - supports-color
 
   '@standard-schema/spec@1.1.0': {}
 
