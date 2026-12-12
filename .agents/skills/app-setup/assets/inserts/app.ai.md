@@ -6,7 +6,7 @@ The shared shell is installed. For mobile screens, use these route groups, bound
 ```text
 src/app/(app)/
 ├── layout.tsx                     # auth → AppShell (<Ssgoi> + scroller). No boundary.
-├── (top-level)/layout.tsx         # <TabShell>: AppGroupLayout { tab body + tab bar }
+├── (top-level)/layout.tsx         # <TabShell top>: AppGroupLayout { PWA banner + tab body + tab bar }
 ├── (top-level)/posts/page.tsx     # List tab: <AppScreen bar="tab">
 ├── (detail)/layout.tsx            # <AppGroupLayout>
 ├── (detail)/posts/[id]/page.tsx   # The one detail route: <DetailScreen>, static body, server read only in generateMetadata
@@ -80,7 +80,7 @@ export function PostDetailRoute() {
 - Keep the route file a thin synchronous Server Component: no `await params`, no fetch and no `'use client'` in the body. A server await in the body makes it a dynamic hole, so every in-app navigation waits for a server round trip before the body can paint; `generateMetadata` does not block it. `DetailScreen` is the route's top-most element and the page's `Suspense` sits inside it, so the loading state keeps the app bar and back button.
 - Keep temporary sheet routes in `(detail)` too; select the sheet wrapper and transition as described in the UI guide. Reuse the installed route groups and bottom navigation.
 - Match tab definitions/order in `layout/app-tabs.ts`. The `/` tab is `(top-level)/page.tsx`; do not retain `(app)/page.tsx`.
-- The shell consists of `<AppShell tabs={APP_TABS}>` in `layout/client.tsx` (`<Ssgoi>`, scrolling, refresh, back navigation; no boundary) and `<TabShell>` in `(top-level)/layout.tsx` (group boundary and tab bar). Both come from installed `@/lib/components/ui/app-shell`. Tab-to-tab navigation preserves the bar; other paths drill into details. The engine is `@ssgoi/react` 8: custom rules passed to `appTransitions` use its current names (`axis({ variant })`, `drill({ type: 'slide' })`, `sheet({ type: 'scale' })`, `zoom({ variant: 'fade' })`, `'/**'` for every path, `data-hero-exit-key`/`data-hero-enter-key`, `preserveScroll: 'never' | 'history' | 'always'`); the names 7.x accepted are removed.
+- The shell consists of `<AppShell tabs={APP_TABS}>` in `layout/client.tsx` (`<Ssgoi>`, scrolling, refresh, back navigation; no boundary) and `<TabShell top={<PwaInstallBanner />}>` in `(top-level)/layout.tsx` (group boundary, PWA banner and tab bar). Both come from installed `@/lib/components/ui/app-shell`. Chrome shown on tab screens only goes in `TabShell top` so it leaves with the group; `AppShell top` is outside every transition. Tab-to-tab navigation preserves the bar; other paths drill into details. The engine is `@ssgoi/react` 8: custom rules passed to `appTransitions` use its current names (`axis({ variant })`, `drill({ type: 'slide' })`, `sheet({ type: 'scale' })`, `zoom({ variant: 'fade' })`, `'/**'` for every path, `data-hero-exit-key`/`data-hero-enter-key`, `preserveScroll: 'never' | 'history' | 'always'`); the names 7.x accepted are removed.
 
 Use Mobile App Detail State in `src/services/state.ai.md` for the seed declaration and SSR prerequisites, and Mobile App Detail UI in `src/services/page.ai.md` for the shared screen.
 <!-- /app-setup:routing -->

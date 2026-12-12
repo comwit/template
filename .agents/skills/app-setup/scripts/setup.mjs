@@ -16,11 +16,12 @@ const usage = 'node <skill>/scripts/setup.mjs --tabs <tabs.json> [--pwa <pwa.jso
 // (group layouts and pages). The skill's own assets only place these and list the tabs.
 const UI_COMPONENTS = ['app-shell', 'app-group-layout', 'app-screen', 'bottom-sheet', 'button']
 // Registry items above exist from these versions on. The CLI is bin-only, so it resolves by its entry file.
-// comwit-ui 0.10.0 is the first registry whose shell compiles against @ssgoi/react 8 (axis({ variant }));
-// 0.8.0–0.9.0 shells pass axis({ feel }), which SSGOI 8 removed.
+// comwit-ui 0.11.0 is the first registry whose TabShell takes `top` (the install banner inside the tab
+// group boundary) and whose AppScreen takes bar="floating". 0.10.0 is the first that compiles against
+// @ssgoi/react 8 (axis({ variant })); 0.8.0–0.9.0 shells pass axis({ feel }), which SSGOI 8 removed.
 const MIN_VERSIONS = {
   '@comwit/ui': { min: [0, 6, 0], entry: '@comwit/ui' },
-  'comwit-ui': { min: [0, 10, 0], entry: 'comwit-ui/src/index.js' },
+  'comwit-ui': { min: [0, 11, 0], entry: 'comwit-ui/src/index.js' },
   // The shell uses the SSGOI 8 interface: 8.0.0 removed the 7.x names (router subpaths, axis({ feel })).
   '@ssgoi/react': { min: [8, 0, 0], entry: '@ssgoi/react' },
 }
@@ -187,15 +188,15 @@ async function main() {
   if (scriptsChanged) write('package.json', JSON.stringify({ ...pkg, scripts }, null, 2) + '\n')
 
   // The installed AppShell (<Ssgoi> + scroller, refresh, scroll chrome, back depth) wraps the routed
-  // UI once. It holds no transition boundary: group layouts and pages own those.
+  // UI once. It holds no transition boundary: group layouts and pages own those. The PWA banner is
+  // not here: (top-level)/layout.tsx passes it to <TabShell top>, inside the tab group boundary.
   const client = 'src/services/app/page/layout/client.tsx'
   const currentClient = read(client)
   const templateReturn = 'return <>{children}</>'
-  const shellReturn = 'return <AppShell tabs={APP_TABS} top={<PwaInstallBanner />}>{children}</AppShell>'
+  const shellReturn = 'return <AppShell tabs={APP_TABS}>{children}</AppShell>'
   const shellImports = [
     "import { AppShell } from '@/lib/components/ui/app-shell'",
     "import { APP_TABS } from './app-tabs'",
-    "import { PwaInstallBanner } from './pwa-install-banner'",
   ].join('\n')
   if (!currentClient.includes('<AppShell')) {
     if (currentClient.split(templateReturn).length === 2 &&
@@ -203,7 +204,7 @@ async function main() {
       write(client, currentClient
         .replace(/^(['"])use client\1\r?\n/, `$&\n${shellImports}\n`)
         .replace(templateReturn, shellReturn))
-    } else review.push(`Wrap routed UI with <AppShell tabs={APP_TABS} top={<PwaInstallBanner />}>, preserving user hydration: ${client}`)
+    } else review.push(`Wrap routed UI with <AppShell tabs={APP_TABS}>, preserving user hydration: ${client}`)
   } else if (!currentClient.includes('<AppShell tabs={APP_TABS}')) {
     review.push(`Verify the existing AppShell receives tabs={APP_TABS} and preserves user hydration: ${client}`)
   }
