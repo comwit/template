@@ -7,16 +7,19 @@ import { Button } from '@/lib/components/ui/button'
 import { BottomSheet, BottomSheetTrigger } from '@/lib/components/ui/bottom-sheet'
 import { PWA_CONFIG } from '@/lib/pwa'
 import { usePwaInstall } from '@/lib/pwa/client'
-import { APP_TAB_PATHS } from '../app-tabs'
 import { PwaInstallGuide } from './pwa-install-guide'
 
-/** Main tabs only. The strip stays in flow; the guide is a local bottom sheet. */
+/**
+ * Rendered by (top-level)/layout.tsx as <TabShell top>, inside the tab group boundary: main tabs only,
+ * and it moves with the group when a detail opens. The strip stays in flow; the guide is a local bottom sheet.
+ */
 export function PwaInstallBanner() {
   const pwa = usePwaInstall()
   const pathname = usePathname()
-  if (!pwa.shouldShow || !pathname || !APP_TAB_PATHS.includes(pathname)) return null
+  if (!pwa.shouldShow) return null
 
-  // Route changes/hidden banners unmount the local sheet, so it cannot reopen on Back.
+  // The hidden tab group stays mounted (<Activity>), so a route change remounts the content:
+  // the local sheet closes and cannot reopen on Back.
   return <InstallBannerContent key={pathname} pwa={pwa} />
 }
 
