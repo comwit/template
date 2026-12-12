@@ -9,3 +9,6 @@ import type { AppTab } from '@/lib/components/ui/tab-bar'
 export const APP_TABS: readonly AppTab[] = [
   { href: '/', label: '홈', icon: HouseIcon },
 ]
+
+/** Tab hrefs in order, for custom rules: appTransitions(APP_TAB_PATHS, { transitions }). */
+export const APP_TAB_PATHS: readonly string[] = APP_TABS.map((tab) => tab.href)
