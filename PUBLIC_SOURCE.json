@@ -34,7 +34,7 @@
     ".agents/skills/app-setup/assets/src/lib/pwa/client/use-pwa-install.ts": "65e23a47f1f8662b5bcd561d790e0240f9dad1972b7cdc80d9314eaf4d981829",
     ".agents/skills/app-setup/assets/src/lib/pwa/index.ts": "00e41e38623d7995ff99322f59e71b526b9a74a410510590bff2480b6bb81cfa",
     ".agents/skills/app-setup/assets/src/lib/pwa/metadata.ts": "4e13bab6c1176da9178b0f1a2baef813ca6ef47b000c7544d1af74aca0501f2e",
-    ".agents/skills/app-setup/assets/src/services/app/page/layout/app-tabs.ts": "2e83c25f5f065815304a73e5a987d74c047af2e749b767c959562c4a7f9da3b9",
+    ".agents/skills/app-setup/assets/src/services/app/page/layout/app-tabs.ts": "4b7126f80b9531392e101e97f3438c90288a05e3b46470756043435d3f6d72b3",
     ".agents/skills/app-setup/assets/src/services/app/page/layout/pwa-install-banner/index.ts": "a5aa321448c9328d7b271d131c0fcc9a4b210cbd4c61564869058df43d607b7e",
     ".agents/skills/app-setup/assets/src/services/app/page/layout/pwa-install-banner/pwa-install-banner.tsx": "10445f078fd11783b7b5a2dc3f8c70d985437c38034246fa6bcc31be470a8092",
     ".agents/skills/app-setup/assets/src/services/app/page/layout/pwa-install-banner/pwa-install-guide.tsx": "65f2f67bcfcbf00e985b1d36cb1d5a493108fe8499c9794a1fc378ebf12b9063",
