@@ -27,7 +27,7 @@ Cache Components keeps visited routes alive in React `<Activity>`, so Back resto
 
 ### Detail entry points
 
-**One canonical route per detail.** The route body is static: no server data read and no `await params` in it. The `PostDetail` Client Component reads the ID with `useParams` and makes one `detail.suspend(id)` read; the model's `seed` (see `state.ai.md`) decides what that read paints.
+**One canonical route per detail.** The route body is static: no server data read and no `await params` in it. The `PostDetail` Client Component reads the ID with `useParams` and makes one `detail.suspend(id ?? keepPreviousKey)` read; the model's `seed` (see `state.ai.md`) decides what that read paints.
 
 | Entry | Route behavior | Detail resource behavior |
 | --- | --- | --- |
@@ -71,7 +71,7 @@ async function Connection() {
 ```tsx
 // In the service page layer's 'use client' module, not the app-router file:
 export function PostDetailRoute() {
-  const { id } = useParams<{ id: string }>()
+  const { id } = useParams<{ id?: string }>()
   return <PostDetail id={id} />
 }
 ```
