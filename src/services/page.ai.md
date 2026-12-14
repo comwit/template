@@ -248,16 +248,20 @@ One canonical route with a static body and one Client Component with one
 ```tsx
 // page/post-detail/index.tsx — the only view
 "use client";
+import { keepPreviousKey } from "@/lib/state";
+import { useParams } from "next/navigation";
+
 export function PostDetailRoute() {
-  const { id } = useParams<{ id: string }>();      // the id comes from the client, not from server params
+  const { id } = useParams<{ id?: string }>();
   return <PostDetail postId={id} />;
 }
 
-export default function PostDetail({ postId }: { postId: string }) {
+export default function PostDetail({ postId }: { postId: string | undefined }) {
   const post = usePost((state) => ({
-    detail: state.detail.suspend(postId),
+    detail: state.detail.suspend(postId ?? keepPreviousKey),
     actions: state.actions,
   }));
+  if (postId == null && !post.detail.data && !post.detail.isSuccess) return null;
   if (!post.detail.data) return <PostNotFound />;  // null from the upgrade or SSR → not found
   const full = post.detail.isPartial ? null : post.detail.data;
   return (
@@ -266,7 +270,7 @@ export default function PostDetail({ postId }: { postId: string }) {
       <h1>{post.detail.data.title}</h1>            {/* list fields: always there */}
       {full ? <PostBody body={full.body} /> : <PostBodyBones />}
       <Suspense fallback={<CommentsBones />}>
-        <PostComments postId={postId} />           {/* separate query, own boundary */}
+        <PostComments postId={post.detail.data.id} />           {/* separate query, own boundary */}
       </Suspense>
     </main>
   );
@@ -276,6 +280,9 @@ export default function PostDetail({ postId }: { postId: string }) {
 <Link href={`/posts/${post.id}`}>
 ```
 
+- On Back, a detail screen can still be visible after `useParams()` has lost its ID. Pass
+  `id ?? keepPreviousKey` to `.suspend()` so the same hook keeps its committed detail through
+  the exit. Pass the rendered item's ID to child queries. A real ID change must still load that ID.
 - The route file (`src/app/.ai.md` → Data routes) has a static body: `generateMetadata` is its only server read and returns noindex for a missing item; the body never `await`s. Metadata streams and does not block soft navigation; a server await in the body does.
 - Branch on `isPartial`, not on field checks. While partial, `data` is the list item plus optional detail-only fields (`state.ai.md` → Detail seed), so detail-only areas render bones; the full result renders everything. A story that opens the detail from a list with the API blocked must still show the seeded fields.
 - Only `detail` may `.suspend()` in the view's own selector. Any other `.suspend()` there blocks the whole page whenever its cache is empty. Read it in a child component behind its own `<Suspense>` with a bone fallback so the body paints first.

@@ -1,5 +1,6 @@
 "use client";
 
+import { keepPreviousKey } from "@/lib/state";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCatalog } from "@/services/app/state/catalog";
@@ -13,7 +14,7 @@ export { ProductNotFound } from "./not-found";
 
 /** 라우트 `products/[id]` 의 본문. course-detail 과 같은 구조: 라우트 파일은 정적, id 는 여기서 `useParams` 로 읽는다. */
 export function ProductDetailRoute() {
-  const { id } = useParams<{ id: string }>();
+  const { id } = useParams<{ id?: string }>();
   return <ProductDetail productId={id} />;
 }
 
@@ -24,12 +25,14 @@ export function ProductDetailRoute() {
 //     상세 전용 영역(소개·파일·포함 강의·구매 여부)만 뼈대이고, 전체 응답이 오면 덮는다.
 //   - 목록 데이터 없는 소프트 내비(묶음 강의 → 상품 등): 라우트의 ProductDetailSkeleton 뒤 클라에서 받는다.
 // `data === null` 은 없는·비공개 상품. 파일은 이름·크기만 보여 준다. 다운로드는 구매 뒤 `/account/products` 에서 한다.
-export default function ProductDetail({ productId }: { productId: string }) {
+export default function ProductDetail({ productId }: { productId: string | undefined }) {
   const catalog = useCatalog((state) => ({
-    product: state.product.suspend(productId),
+    // 뒤로 가는 동안 라우터에서 ID가 사라져도 이 화면의 마지막 조회를 유지한다.
+    product: state.product.suspend(productId ?? keepPreviousKey),
     actions: state.actions,
   }));
   const product = catalog.product.data;
+  if (productId == null && !product && !catalog.product.isSuccess) return null;
   if (!product) return <ProductNotFound />;
   const full = catalog.product.isPartial ? null : catalog.product.data;
   const bones = !full && !catalog.product.isError;
