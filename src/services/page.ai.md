@@ -240,7 +240,7 @@ One canonical route with a static body and one Client Component with one
 ```tsx
 // page/post-detail/index.tsx — the only view
 "use client";
-import { keepPreviousKey } from "@comwit/state";
+import { keepPreviousKey } from "@/lib/state";
 import { useParams } from "next/navigation";
 
 export function PostDetailRoute() {

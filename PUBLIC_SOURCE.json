@@ -18,7 +18,7 @@
     ".agents/skills/app-setup/SKILL.md": "38868551985f431d6fd423418dc19db9ef7ddbb821fc21f91965fbd012121cd1",
     ".agents/skills/app-setup/assets/inserts/app.ai.md": "0c0e0b58a864fa7d160f27c515fd7346080d69f77296924c2916f109cdcb20c4",
     ".agents/skills/app-setup/assets/inserts/page.ai.md": "51bc1d4b1ef1c89b17eacc3194ac13ba53154e16f72430c8a2743c8cf2696624",
-    ".agents/skills/app-setup/assets/inserts/state.ai.md": "709ee231603dd3dacecb97eeee74f39cc13225e122f554c11f3c7245df9218e6",
+    ".agents/skills/app-setup/assets/inserts/state.ai.md": "0153b582ca48259b9530cccf6e7c0e47b34fe674169a71bf0644d07c92181466",
     ".agents/skills/app-setup/assets/public/pwa/apple-icon.png": "d15482b9fb8a5e9accffc1eb78b099144823d20564a1494c1202d209fa2c8ab8",
     ".agents/skills/app-setup/assets/public/pwa/icon-192.png": "943dbb5741592806a5534eb9ba270b9c652daa84e68bfd3aece8f9abb3485761",
     ".agents/skills/app-setup/assets/public/pwa/icon-512.png": "6a59c3b3039538a2359c78feada1b300dbe06983a7fc0ff275b5a7bf750ac2a8",
@@ -271,7 +271,7 @@
     "src/lib/service-worker/document-cache.ts": "e6a5b2c732822ca3c285e5edd8972ec2b975af96f3b40d42d3db1b9dcd45e419",
     "src/lib/service-worker/index.ts": "4f19415ec5981ed410eb1c2b78264838d856c1ba75465d6f3a1268b3e06ad100",
     "src/lib/service-worker/updates.ts": "8e95979350ea9a1dd4b1dc2aaf86f9f5cbf3e99b570d976fe2ff494751cc9084",
-    "src/lib/state/index.tsx": "307a164721e191ce1f6634e0b23260f400490a22132de5566d3c0faf9e9035db",
+    "src/lib/state/index.tsx": "1ad9be1b4f3433ff3b0dbc71cdca1147b9f63c6b79e2f485b94ec652d9b6700a",
     "src/lib/state/provider.tsx": "65e24bb51a5a27086eede5a49e2a42fb911d989ba3e2b003dc3924871be0c871",
     "src/lib/ui-text.ts": "0089b960d148e6d0a2a28239403271353e0c42d4bf306cfe0b3d398cdc61ae0f",
     "src/lib/utils/action-error.ts": "54ce6d7e5612babf73a9e40d9f8d45760c56a93208ecc355c0876b54cf25482c",
@@ -326,8 +326,8 @@
     "src/services/app/state/user/index.ts": "0b3d4a01ba535cd6bb47eec7d88bb95534cba98ea42740bb49bb49895f4a5677",
     "src/services/app/state/user/model.ts": "114c6e9e99ab948b46400e26c3f3f6747a3529e7962114289e2d40e9b65fc041",
     "src/services/app/state/user/types.ts": "97314548d56986498143952c861b7eaa31e6d823aa9c4e5f9c2ce8745350fe5c",
-    "src/services/page.ai.md": "08e5f81f2f3d5daeb3ab340bbcb0502ce2c636e0ab532c1f722afb01ce5f244f",
-    "src/services/state.ai.md": "f8c35b10842102c8be19631db99c39d6bd4c66e6fedbdc3a5779e9df1b051d6e",
+    "src/services/page.ai.md": "54beec803f9f37b9d1ea8dde82e5bfeba7ecf5eba95813a30308e6748b0c9ea5",
+    "src/services/state.ai.md": "6352ca4a45728b9333f61a3d99055452d36bd9a07b0974a87d62180f59ed4d73",
     "tsconfig.json": "907de2b74ed469e71ca904d8af9f4a543914e640992c5648c5d8966b71d076df"
   }
 }

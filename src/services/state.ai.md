@@ -129,7 +129,7 @@ detail: query<ProductDetail | null, string, ProductSummary>({
 ```
 
 ```tsx
-import { keepPreviousKey } from '@comwit/state'
+import { keepPreviousKey } from '@/lib/state'
 
 const detail = useProduct((s) => s.detail.suspend(id ?? keepPreviousKey))
 if (id == null && !detail.data && !detail.isSuccess) return null
