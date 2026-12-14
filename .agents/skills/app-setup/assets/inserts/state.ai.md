@@ -3,7 +3,7 @@
 
 For mobile detail screens, this section replaces the general detail hydration/selector-loading examples above. Keep the service-root auth hydration contract unchanged.
 
-**Use one ID-keyed detail resource and let the model declare its seed. The shared detail view always reads `detail.suspend(id)`.**
+**Use one ID-keyed detail resource and let the model declare its seed. The shared detail view reads `detail.suspend(id ?? keepPreviousKey)`.**
 
 ```ts
 // types.ts — PostSummary is the list item; Post adds the detail-only fields.
@@ -24,15 +24,19 @@ export const post = model<PostState>({
 ```
 
 ```tsx
+import { keepPreviousKey } from '@comwit/state'
+
 // The same Client Component serves every entry: direct visit and in-app navigation.
-function PostDetail({ id }: { id: string }) {
-  const post = usePost((state) => ({ detail: state.detail.suspend(id), actions: state.actions }))
+function PostDetail({ id }: { id: string | undefined }) {
+  const post = usePost((state) => ({ detail: state.detail.suspend(id ?? keepPreviousKey), actions: state.actions }))
+  if (id == null && !post.detail.data && !post.detail.isSuccess) return null
   if (!post.detail.data) return <PostNotFound />
   const full = post.detail.isPartial ? null : post.detail.data // null while only the seed is on screen
   return <PostView post={post.detail.data} full={full} />
 }
 ```
 
+- On exit the router may drop the ID while the screen remains visible. `keepPreviousKey` retains the key committed by this hook without fetching. With no previous key the query stays idle. A real ID change or a confirmed null still takes effect.
 - `seed` runs during render and must be pure: it reads only this model's own state (a read-only snapshot) and returns `undefined` when the model holds nothing for the key. Its type is the third generic of `query()`/`Query<>` and may only name fields of the full value with the same types; while `isPartial` is `true`, `data` is `PostSummary & Partial<Post>`. Keep one model per resource: the detail's seed source (its list) lives in the same model, and a screen that needs several resources calls each resource's hook.
 - A seed works with both `.load()` and `.suspend()`. While a seed exists, `.suspend(id)` behaves like `.load(id)` and does not throw a promise: it paints the seed (`isPartial: true`, `isFetching: true`, `staleTime` ignored) and the upgrade runs after commit. A full result always wins over its seed. An upgrade that resolves `null` gives `data === null`, `isPartial: false` → not-found; a rejected upgrade keeps the seed with `isError: true` → keep the content and offer retry. Make `queryFn` resolve `null` for a missing item instead of throwing.
 - Actions take the entity id (`like(id)`) and patch the detail only when that id holds a full result; never write detail-only data into a partial key — the seed follows the list row.

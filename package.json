@@ -26,7 +26,7 @@
   },
   "dependencies": {
     "@brrrd/adapter": "^0.2.0",
-    "@comwit/state": "2.8.0",
+    "@comwit/state": "2.8.1",
     "@comwit/ui": "0.7.0",
     "@gsap/react": "^2.1.1",
     "@hookform/resolvers": "^5.2.2",
