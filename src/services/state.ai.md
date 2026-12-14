@@ -129,12 +129,18 @@ detail: query<ProductDetail | null, string, ProductSummary>({
 ```
 
 ```tsx
-const detail = useProduct((s) => s.detail.suspend(id)) // one resource, one .suspend; does not suspend while a seed exists
+import { keepPreviousKey } from '@/lib/state'
+
+const detail = useProduct((s) => s.detail.suspend(id ?? keepPreviousKey))
+if (id == null && !detail.data && !detail.isSuccess) return null
 if (!detail.data) return <ProductNotFound />              // null from the upgrade or SSR = not found
 if (detail.isPartial) return <ProductView summary={detail.data} />          // ProductSummary & Partial<ProductDetail>
 return <ProductView summary={detail.data} reviews={detail.data.reviews} /> // ProductDetail
 ```
 
+- During a route exit, `keepPreviousKey` keeps the last key committed by this reader, including
+  an in-flight seed upgrade. With no committed key it returns the idle initial state without a request.
+  Use a separate hook for each reader. Passing `undefined` directly still selects the undefined key.
 - `seed` runs during render and must be pure: read only this model's own state, never write; return
   `undefined` when the list does not hold the id. Its type may only name fields of the full value.
 - A full result always wins over a seed. A rejected upgrade

@@ -1,5 +1,6 @@
 "use client";
 
+import { keepPreviousKey } from "@/lib/state";
 import { useCatalog } from "@/services/app/state/catalog";
 import { storefrontText } from "@/lib/ui-text";
 import { ProductNotFound } from "./not-found";
@@ -16,12 +17,14 @@ export { ProductNotFound } from "./not-found";
 //   - 목록 캐시가 없는 소프트 내비(장바구니 → 상품): 클라에서 기다리는 동안 스켈레톤.
 // 상세에만 있는 데이터(관련 상품·리뷰 등)는 별도 query 를 자식 컴포넌트의 자기 Suspense 경계 안에서 `.suspend()` 한다
 // (섹션 뼈대 fallback) — 상세 본문 선택자에는 detail 만 `.suspend()` 한다.
-export default function ProductDetail({ productId }: { productId: string }) {
+export default function ProductDetail({ productId }: { productId: string | undefined }) {
   const catalog = useCatalog((state) => ({
-    detail: state.detail.suspend(productId),
+    // 뒤로 가는 동안 라우터에서 ID가 사라져도 이 화면의 마지막 조회를 유지한다.
+    detail: state.detail.suspend(productId ?? keepPreviousKey),
     actions: state.actions,
   }));
   const product = catalog.detail.data;
+  if (productId == null && !product && !catalog.detail.isSuccess) return null;
 
   // 없는 상품은 queryFn 이 null 을 돌려준다(목록 캐시에 남은 삭제 상품도 재조회가 null). 오류는 not-found 가 아니다:
   // seed 위에서 재조회가 실패하면 `isError` 와 함께 목록 항목이 그대로 남는다.
