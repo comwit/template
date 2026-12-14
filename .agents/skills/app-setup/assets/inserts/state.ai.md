@@ -24,7 +24,7 @@ export const post = model<PostState>({
 ```
 
 ```tsx
-import { keepPreviousKey } from '@comwit/state'
+import { keepPreviousKey } from '@/lib/state'
 
 // The same Client Component serves every entry: direct visit and in-app navigation.
 function PostDetail({ id }: { id: string | undefined }) {
