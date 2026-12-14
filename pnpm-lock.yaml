@@ -12,8 +12,8 @@ importers:
         specifier: ^0.2.0
         version: 0.2.0(next@16.4.6(@babel/core@7.29.0(supports-color@7.2.0))(@types/node@20.19.41)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))
       '@comwit/state':
-        specifier: 2.8.0
-        version: 2.8.0(react@19.2.4)
+        specifier: 2.8.1
+        version: 2.8.1(react@19.2.4)
       '@comwit/ui':
         specifier: 0.7.0
         version: 0.7.0(@floating-ui/dom@1.7.6)(@tiptap/core@3.23.6(@tiptap/pm@3.23.6))(@tiptap/extensions@3.23.6(@tiptap/core@3.23.6(@tiptap/pm@3.23.6))(@tiptap/pm@3.23.6))(@types/react-dom@19.2.3(@types/react@19.2.15))(@types/react@19.2.15)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
@@ -342,8 +342,8 @@ packages:
     peerDependencies:
       next: ^16.2
 
-  '@comwit/state@2.8.0':
-    resolution: {integrity: sha512-+qaBwIbdChpT2r5Z69I2eLidR9UE//Aw6y7rN20pHdnpuql3AHplA64cANh6tepeZSha6EYHhZgBCc5fbyoGjQ==}
+  '@comwit/state@2.8.1':
+    resolution: {integrity: sha512-/DaJmVHRoThKc0hoxVK8zymYVjfB1tp6gDI/kvTx3tQFSNX8L+39EkJITEiWpHdXjyV2SwmcbG9OTmllqheuSA==}
     engines: {node: '>=18'}
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
@@ -4588,7 +4588,7 @@ snapshots:
       esbuild: 0.25.12
       next: 16.4.6(@babel/core@7.29.0(supports-color@7.2.0))(@types/node@20.19.41)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
 
-  '@comwit/state@2.8.0(react@19.2.4)':
+  '@comwit/state@2.8.1(react@19.2.4)':
     dependencies:
       es-toolkit: 1.46.1
       react: 19.2.4
