@@ -2,7 +2,9 @@
 
 - `src/lib/payment-widget` exports `PaymentWidget`, `WidgetSettings`, `WidgetSession`.
   The component owns payment-method and agreement handles. Each identity/amount change
-  invalidates the previous session, renders fresh nodes and resets consent. Pass a stable
+  invalidates the previous session and renders fresh nodes. Do not wait for an initial
+  agreement event: the SDK may not emit one for its default terms. Its requestPayment
+  validates initial consent; subsequent agreement events update the local gate. Pass a stable
   `onReady` callback (a React state setter works); null means payment must stay disabled.
 - `src/server/toss` exports `getTossPaymentSetup`, `requireTossPaymentConfiguration`,
   `paymentReadiness`, and `confirmTossPayment`. Use readiness only in server-side tooling

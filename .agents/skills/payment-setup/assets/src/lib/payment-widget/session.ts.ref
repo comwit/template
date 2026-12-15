@@ -50,12 +50,14 @@ export function mountPaymentWidget(
       ),
     ]);
     if (closed) return;
-    let agreed = false;
+    // The SDK may not emit an initial event for its default/preselected terms.
+    // Let requestPayment validate that initial state; never invent consent.
+    let agreed: boolean | undefined;
     const session: WidgetSession = {
       ...settings,
       amount,
       async request(order: WidgetOrder) {
-        if (closed || requesting || !agreed || !settings.approvalReady)
+        if (closed || requesting || agreed === false || !settings.approvalReady)
           throw new Error("결제 준비 상태와 필수 약관 동의를 확인해주세요.");
         if (
           order.amount !== amount ||
@@ -82,6 +84,7 @@ export function mountPaymentWidget(
         }
       },
     };
+    ready(settings.approvalReady ? session : null);
     agreement.on("agreementStatusChange", (status) => {
       if (closed) return;
       agreed = status.agreedRequiredTerms;
