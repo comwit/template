@@ -302,19 +302,24 @@ export async function confirm(input: ConfirmInput, customerId: string) {
   }
 }
 export async function reconcile(paymentId: string) {
-  getPaymentConfiguration();
+  const settings = getPaymentConfiguration();
   const db = await getDb();
   const [payment] = await db
     .select()
     .from(payments)
     .where(eq(payments.id, paymentId));
   ensure(payment?.paymentKey, "조회할 결제 키가 없습니다.");
+  ensure(
+    payment.mode === settings.mode,
+    "결제 환경이 주문과 다릅니다.",
+    "ORDER_MODE_MISMATCH",
+  );
   if (payment.pendingRefundId) return retryRefund(payment.pendingRefundId);
   const remote = await toss.find(payment.paymentKey, payment.mode);
   return applyProvider(payment.id, remote);
 }
 export async function requestRefund(input: RefundInput, actorId: string) {
-  getPaymentConfiguration();
+  const settings = getPaymentConfiguration();
   const db = await getDb();
   const refund = await atomic(async (tx, add) => {
     const [existing] = await tx
@@ -356,6 +361,11 @@ export async function requestRefund(input: RefundInput, actorId: string) {
         payment?.paymentKey &&
         ["done", "partial_cancelled"].includes(payment.status),
       "환불 가능한 결제가 없습니다.",
+    );
+    ensure(
+      payment.mode === settings.mode,
+      "결제 환경이 주문과 다릅니다.",
+      "ORDER_MODE_MISMATCH",
     );
     ensure(!payment.pendingRefundId, "진행 중인 환불을 먼저 확인해주세요.");
     const items = await tx
@@ -450,7 +460,7 @@ export async function requestRefund(input: RefundInput, actorId: string) {
   return retryRefund(refund.id);
 }
 export async function retryRefund(refundId: string) {
-  getPaymentConfiguration();
+  const settings = getPaymentConfiguration();
   const db = await getDb();
   const [refund] = await db
     .select()
@@ -469,6 +479,11 @@ export async function retryRefund(refundId: string) {
   ensure(
     payment?.paymentKey && payment.pendingRefundId === refundId,
     "진행 중인 환불을 확인해주세요.",
+  );
+  ensure(
+    payment.mode === settings.mode,
+    "결제 환경이 주문과 다릅니다.",
+    "ORDER_MODE_MISMATCH",
   );
   const reason = `${refund.reason} [${refund.id}]`;
   try {
