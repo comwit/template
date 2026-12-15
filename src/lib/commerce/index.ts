@@ -109,6 +109,7 @@ export const addressSchema = z.object({
 });
 export const checkoutSchema = z
   .object({
+    expectedTotal: money.optional(),
     items: z
       .array(
         z.object({
@@ -205,7 +206,7 @@ export {
   formatOptions,
   formatOrderNumber,
 } from "./format";
-export const emptyPage = <T>() => ({
+export const emptyPage = <T,>() => ({
   items: [] as T[],
   total: 0,
   page: 1,

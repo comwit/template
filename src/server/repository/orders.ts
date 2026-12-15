@@ -1,4 +1,5 @@
 import "server-only";
+import { getPaymentConfiguration } from "@/server/payments";
 import { atomic, type AddStatement } from "./atomic";
 import {
   and,
@@ -112,6 +113,7 @@ export async function create(
   input: CheckoutInput,
   customer: { id: string; email: string },
 ) {
+  getPaymentConfiguration();
   const db = await getDb();
   const settings = shopSettings();
   return atomic(async (tx, add) => {
@@ -125,6 +127,11 @@ export async function create(
         ),
       );
     if (old) {
+      ensure(
+        input.expectedTotal === undefined || input.expectedTotal === old.total,
+        "주문 금액이 변경됐습니다. 주문서를 다시 확인해주세요.",
+        "PRICE_CHANGED",
+      );
       const oldItems = await tx
         .select()
         .from(orderItems)
@@ -180,6 +187,11 @@ export async function create(
     );
     const shippingFee =
       subtotal >= settings.freeShippingThreshold ? 0 : settings.shippingFee;
+    ensure(
+      input.expectedTotal === undefined ||
+        input.expectedTotal === subtotal + shippingFee,
+      "결제 금액이 변경됐습니다. 장바구니를 새로고침해 주세요.",
+    );
     const id = uuid();
     const expiresAt = new Date(
       Date.now() + settings.reservationMinutes * 60_000,

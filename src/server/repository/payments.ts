@@ -12,7 +12,12 @@ import {
   skus,
   webhookEvents,
 } from "@/server/db/schema";
-import { toss, TossError, type TossPayment } from "@/server/payments";
+import {
+  getPaymentConfiguration,
+  toss,
+  TossError,
+  type TossPayment,
+} from "@/server/payments";
 import type { ConfirmInput, ListFilter, RefundInput } from "@/lib/commerce";
 import {
   audit,
@@ -75,6 +80,12 @@ async function markUnknown(id: string, error: unknown) {
   });
 }
 export async function applyProvider(paymentId: string, remote: TossPayment) {
+  const settings = getPaymentConfiguration();
+  ensure(
+    remote.mId === settings.mid && remote.currency === "KRW",
+    "결제 상점과 통화를 확인해주세요.",
+    "PAYMENT_MISMATCH",
+  );
   const db = await getDb();
   return atomic(async (tx, add) => {
     const [payment] = await tx
@@ -82,6 +93,11 @@ export async function applyProvider(paymentId: string, remote: TossPayment) {
       .from(payments)
       .where(eq(payments.id, paymentId));
     ensure(payment, "결제를 찾을 수 없습니다.");
+    ensure(
+      payment.mode === settings.mode,
+      "결제 환경이 주문과 다릅니다.",
+      "ORDER_MODE_MISMATCH",
+    );
     verifyProvider(payment, remote);
     const [order] = await tx
       .select()
@@ -192,6 +208,7 @@ export async function applyProvider(paymentId: string, remote: TossPayment) {
   });
 }
 export async function confirm(input: ConfirmInput, customerId: string) {
+  const settings = getPaymentConfiguration();
   const db = await getDb();
   const prepared = await atomic(async (tx, add) => {
     const [row] = await tx
@@ -205,6 +222,11 @@ export async function confirm(input: ConfirmInput, customerId: string) {
         ),
       );
     ensure(row, "주문을 찾을 수 없습니다.");
+    ensure(
+      row.payment.mode === settings.mode,
+      "결제 환경이 주문과 다릅니다.",
+      "ORDER_MODE_MISMATCH",
+    );
     ensure(
       row.payment.amount === input.amount && row.order.total === input.amount,
       "주문 금액이 일치하지 않습니다.",
@@ -280,6 +302,7 @@ export async function confirm(input: ConfirmInput, customerId: string) {
   }
 }
 export async function reconcile(paymentId: string) {
+  getPaymentConfiguration();
   const db = await getDb();
   const [payment] = await db
     .select()
@@ -291,6 +314,7 @@ export async function reconcile(paymentId: string) {
   return applyProvider(payment.id, remote);
 }
 export async function requestRefund(input: RefundInput, actorId: string) {
+  getPaymentConfiguration();
   const db = await getDb();
   const refund = await atomic(async (tx, add) => {
     const [existing] = await tx
@@ -426,6 +450,7 @@ export async function requestRefund(input: RefundInput, actorId: string) {
   return retryRefund(refund.id);
 }
 export async function retryRefund(refundId: string) {
+  getPaymentConfiguration();
   const db = await getDb();
   const [refund] = await db
     .select()

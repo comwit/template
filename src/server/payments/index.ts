@@ -1,6 +1,10 @@
 import "server-only";
 import { z } from "zod";
 import { config } from "@/server/config";
+import {
+  getTossPaymentSetup,
+  requireTossPaymentConfiguration,
+} from "@/server/toss";
 import type { PaymentMode } from "@/lib/commerce";
 
 const paymentSchema = z.object({
@@ -75,13 +79,25 @@ export function getPaymentConfiguration(): {
     (mode === "live" && !config.APP_URL.startsWith("https://"))
   )
     throw new TossError("INVALID_APP_URL", false);
+  if (
+    !config.TOSS_CLIENT_KEY.startsWith(`${mode}_gck_`) ||
+    !config.TOSS_SECRET_KEY.startsWith(`${mode}_gsk_`)
+  )
+    throw new TossError("KEY_TYPE_MISMATCH", false);
+  try {
+    requireTossPaymentConfiguration();
+  } catch {
+    throw new TossError("PAYMENT_NOT_CONFIGURED", false);
+  }
   return {
     mode,
-    clientKey: config.TOSS_CLIENT_KEY,
+    clientKey: config.TOSS_CLIENT_KEY.trim(),
     mid: config.TOSS_MID,
     appUrl: config.APP_URL,
   };
 }
+export const getWidgetConfiguration = getTossPaymentSetup;
+
 async function request(
   path: string,
   method: "GET" | "POST",

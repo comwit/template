@@ -4,6 +4,16 @@ import { order as exampleOrder } from "../../fixtures";
 import { mockApi } from "../runtime";
 import { cartView } from "../commerce";
 export const checkout = {
+  widget: mockApi<CheckoutAPI["widget"]>((db) =>
+    db.appUser
+      ? {
+          mode: "test",
+          approvalReady: true,
+          customerKey: db.appUser.id,
+          clientKey: "storybook-only",
+        }
+      : null,
+  ),
   prepare: mockApi<CheckoutAPI["prepare"]>((db, input) => {
     const cart = cartView(
       db,

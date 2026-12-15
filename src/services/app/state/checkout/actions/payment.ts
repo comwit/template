@@ -1,12 +1,8 @@
 import { action } from "@comwit/state";
 import { checkout as api } from "@/services/app/api/checkout";
 import { mutate } from "@/lib/commerce-state";
-import type {
-  CheckoutInput,
-  CheckoutView,
-  ConfirmInput,
-} from "@/lib/commerce";
-import type { CheckoutActions } from "../types";
+import type { CheckoutInput, CheckoutView, ConfirmInput } from "@/lib/commerce";
+import type { CheckoutActions, WidgetSession } from "../types";
 import { checkout } from "../model";
 export const paymentActions = action<CheckoutActions>(({ state }) => {
   class PaymentActions {
@@ -22,22 +18,21 @@ export const paymentActions = action<CheckoutActions>(({ state }) => {
       });
       return prepared;
     }
-    async pay() {
+    async pay(session: WidgetSession) {
       await mutate(this.model, async () => {
         const data = this.model.checkout;
-        if (!data) throw new Error("주문을 먼저 준비해주세요.");
-        const { loadTossPayments } =
-          await import("@tosspayments/tosspayments-sdk");
-        const sdk = await loadTossPayments(data.clientKey);
-        await sdk.payment({ customerKey: data.customerKey }).requestPayment({
-          method: "CARD",
-          amount: { currency: "KRW", value: data.amount },
-          orderId: data.orderId,
-          orderName: data.orderName,
-          customerEmail: data.customerEmail,
-          successUrl: data.successUrl,
-          failUrl: data.failUrl,
-        });
+        if (
+          !data ||
+          !session.approvalReady ||
+          data.amount !== session.amount ||
+          data.customerKey !== session.customerKey ||
+          data.clientKey !== session.clientKey ||
+          data.mode !== session.mode
+        )
+          throw new Error(
+            "주문 정보가 변경됐습니다. 장바구니를 다시 확인해 주세요.",
+          );
+        await session.request(data);
       });
     }
     async confirm(input: ConfirmInput) {

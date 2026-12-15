@@ -136,7 +136,7 @@ pnpm drizzle-kit migrate
 
 ## 토스 테스트와 운영 전환
 
-토스 상점의 테스트 키/MID를 환경변수에 넣어야 실제 토스 테스트 결제를 할 수 있습니다. 키가 없으면 결제를 시작하지 않습니다. `pnpm test`의 결제사 응답은 테스트용 대역이며 실결제·토스 테스트 결제 실행을 의미하지 않습니다.
+체크아웃은 Toss v2 결제위젯으로 결제수단과 약관을 표시합니다. 환경변수의 위젯 키 쌍(`gck`/`gsk`)·MID·APP_URL이 완전해야 주문과 결제를 진행합니다. 기본 `test` 모드에서 키가 없으면 현재 유효성이 확인되지 않은 공식 공개 예제 클라이언트 키로 위젯 미리보기만 시도합니다. 임시 서버 설정은 승인·주문 생성·재고 예약·결제완료 처리를 모두 차단하며, `live`에서는 테스트 기본값을 사용하지 않습니다. `pnpm test`의 결제사 응답은 테스트용 대역이며 실결제·토스 테스트 결제 실행을 의미하지 않습니다.
 
 - 승인 전에 서버 저장 금액과 `orderId`·`paymentKey`를 검증합니다.
 - 승인 결과가 불명확하면 재고 예약을 유지하고 토스 조회 API로 확인합니다.
@@ -146,7 +146,7 @@ pnpm drizzle-kit migrate
 
 운영 전환 시 `PAYMENT_MODE=live`, 라이브 키 쌍/MID, 운영 `APP_URL`을 설정합니다. 토스 계약·사용 결제수단 활성화와 아래 운영 웹훅/정기 처리 등록도 필요합니다. 코드 변경은 필요하지 않습니다. 테스트 주문은 운영 키로 승인·취소할 수 없으므로 테스트/운영 데이터는 별도 프로젝트 또는 DB로 분리하는 구성을 권장합니다.
 
-공식 문서: [SDK v2 결제창](https://docs.tosspayments.com/guides/v2/payment-window/integration), [운영 전환 확인](https://docs.tosspayments.com/guides/v2/deploy-checklist), [웹훅](https://docs.tosspayments.com/guides/v2/webhook).
+공식 문서: [SDK v2 결제위젯](https://docs.tosspayments.com/guides/v2/payment-widget/integration), [운영 전환 확인](https://docs.tosspayments.com/guides/v2/deploy-checklist), [웹훅](https://docs.tosspayments.com/guides/v2/webhook).
 
 ## 웹훅과 정기 처리
 
