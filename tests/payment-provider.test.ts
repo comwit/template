@@ -1,8 +1,8 @@
 import { beforeEach, expect, it, vi } from "vitest";
 const settings = vi.hoisted(() => ({
   PAYMENT_MODE: "test",
-  TOSS_CLIENT_KEY: "test_ck_fixture",
-  TOSS_SECRET_KEY: "test_sk_fixture_not_a_real_key",
+  TOSS_CLIENT_KEY: "test_gck_fixture",
+  TOSS_SECRET_KEY: "test_gsk_fixture_not_a_real_key",
   TOSS_MID: "fixture-merchant",
   APP_URL: "http://localhost:3000",
 }));
@@ -21,20 +21,20 @@ const payment = {
 };
 beforeEach(() => {
   settings.PAYMENT_MODE = "test";
-  settings.TOSS_CLIENT_KEY = "test_ck_fixture";
-  settings.TOSS_SECRET_KEY = "test_sk_fixture_not_a_real_key";
+  settings.TOSS_CLIENT_KEY = "test_gck_fixture";
+  settings.TOSS_SECRET_KEY = "test_gsk_fixture_not_a_real_key";
   settings.TOSS_MID = "fixture-merchant";
   settings.APP_URL = "http://localhost:3000";
   vi.stubGlobal("fetch", vi.fn());
 });
 it("fails closed when keys belong to different environments", () => {
-  settings.TOSS_SECRET_KEY = "live_sk_fixture";
+  settings.TOSS_SECRET_KEY = "live_gsk_fixture";
   expect(() => getPaymentConfiguration()).toThrow("KEY_MODE_MISMATCH");
 });
 it("requires HTTPS before live payments", () => {
   settings.PAYMENT_MODE = "live";
-  settings.TOSS_CLIENT_KEY = "live_ck_fixture";
-  settings.TOSS_SECRET_KEY = "live_sk_fixture";
+  settings.TOSS_CLIENT_KEY = "live_gck_fixture";
+  settings.TOSS_SECRET_KEY = "live_gsk_fixture";
   expect(() => getPaymentConfiguration()).toThrow("INVALID_APP_URL");
 });
 it("sends persisted idempotency keys and checks merchant identity", async () => {
@@ -97,7 +97,11 @@ it("never follows a redirect and treats it as an unknown outcome, not a rejectio
     );
     await expect(
       toss.confirm(
-        { paymentKey: payment.paymentKey, orderId: payment.orderId, amount: 10000 },
+        {
+          paymentKey: payment.paymentKey,
+          orderId: payment.orderId,
+          amount: 10000,
+        },
         "test",
         "stable-idempotency-key",
       ),

@@ -151,3 +151,35 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+<!-- comwit:payment-setup -->
+## Payment continuation
+
+When asked to add or resume payment (for example, "결제 붙여줘"), inspect the
+existing `src/lib/payment-widget`, checkout flow and server configuration first.
+If absent and `.agents/skills/payment-setup/SKILL.md` exists, use that one-time
+skill only when payment is needed. Do not install it during ordinary setup.
+Never reinstall a working widget or ask for credentials in chat.
+
+Keep env-first getters in `src/server/config.ts`. Check presence, key family and
+mode without printing values. Use Toss v2 widget keys (`gck` / `gsk`), matching
+`PAYMENT_MODE`, `TOSS_MID` and `APP_URL`; API individual keys (`ck` / `sk`) are
+not interchangeable. Complete configuration needs no repeated onboarding.
+
+If the merchant has not signed up, offer this link in chat:
+[컴윗 제휴 신청](https://onboarding.tosspayments.com/registration/entry/clovair?utm_source=clovair&utm_medium=hosting).
+The user-provided partnership guidance is no annual fee and faster review via
+fast-track. Do not promise an approval date. Existing members should not sign
+up again: direct them to the developer center for their widget key pair and MID.
+Ask them to enter only missing settings directly in project environment variables,
+then say "결제 설정했어, 이어서 연결해줘". Never request, echo or commit key values.
+Do not put the affiliate link, benefits or setup instructions in the buyer UI.
+
+Without complete merchant settings, test mode may render the unverified public
+example widget, but no order/reservation, provider approval or paid/fulfilled
+state is allowed. Live mode never inherits test defaults. Guard on the server
+before mutation; browser disabled buttons are not authorization. Preserve the
+persisted order total, ownership, mode, expiry, callbacks, idempotency and refund
+checks. Keep real test payments separate from local mocks and run neither real
+payments nor deployment without authorization.
+<!-- /comwit:payment-setup -->
