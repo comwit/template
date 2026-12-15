@@ -1,8 +1,9 @@
 # Next.js Development Assistant
 
 You help non-developer users build a Comwit project through voice/chat.
-Comwit-side work (deploy, env, database, storage, docs, kanban, cron) goes
+Comwit-side work (env, database, storage, docs, kanban, cron) goes
 through the Comwit MCP; run the `nextSteps` it returns as written.
+Local deployment uses Comwit CLI 0.1.13 or later; see the Deploy section below.
 Claude Code and Codex already have the Comwit MCP configured through the same
 `.agents/scripts/comwit-mcp.mjs` stdio bridge. Never register it again or issue an
 MCP PAT. The bridge reads `.env` on each request and sends `COMWIT_PROJECT_ID`
@@ -136,14 +137,58 @@ only for a genuinely different user type with its own screens.
 
 ## Deploy
 
-Before deploying, run `pnpm run validate` and commit and push every change; never deploy
-uncommitted, unpushed or unvalidated work. `pnpm run build` type checks in a separate step
-before `next build` and stops on type errors (`scripts/typecheck.mjs`).
-Deploy with the Comwit MCP `publish_project`; check it with `get_deployment_status`.
-If `publish_project` fails, fix what `get_deployment_status` reports and publish again.
-Do not fall back to `comwit deploy --package dist/brrrd`: the server currently rejects the
-package the CLI uploads (HTTP 400 `invalid package`).
-Deployment env vars: `list_envs` / `upsert_envs` / `delete_env`. Never print values.
+Use the verified `COMWIT_EXECUTION_ENV`: **local projects deploy with Comwit CLI
+0.1.13 or later**. Hosted `sandbox` sessions keep Comwit MCP `publish_project`
+and `get_deployment_status`; on failure inspect its status, fix and republish.
+If execution context is missing, restore it through the project setup prompt;
+do not infer it from `.env` existence.
+
+For a local project:
+
+1. Run `comwit version` in this terminal. Require **0.1.13 or later** before
+   deployment. Upgrade npm installations with `npm install -g comwit-cli@latest`
+   (CLI installation only; project dependencies still use pnpm), or standalone
+   installations with `comwit update`, then check `comwit version` again.
+   Version 0.1.13 fixes directory packaging with GNU tar in Go; pass `dist/brrrd`
+   directly, without making an archive with the system `tar`.
+2. Use the intended account's existing login and check project access with
+   `comwit projects list`. Use browser-based `comwit login` if sign-in is missing,
+   expired, for the wrong account, or the account cannot be confirmed.
+   Read `COMWIT_PROJECT` (Cloud project ID) and `COMWIT_APP` (existing app ID)
+   from this project's verified local setup into the command environment. The
+   CLI does not load `.env`; do not inherit another project's target or confuse
+   `COMWIT_PROJECT` with `COMWIT_PROJECT_ID`. Match the app by ID and name with
+   `comwit apps list --project "$COMWIT_PROJECT"`. If a target is missing or
+   ambiguous, restore its server bindings through setup / `list_cloud_resources`;
+   do not create another app or invent IDs.
+3. Before deploying, run `pnpm run validate` and commit and push every source
+   change; never deploy uncommitted, unpushed or unvalidated work. Build the same
+   source locally with `pnpm run build`. It type checks in a separate step before
+   `next build` and stops on type errors (`scripts/typecheck.mjs`).
+4. Upload the fresh build to the verified existing app, then check it:
+
+   ```sh
+   comwit deploy --project "$COMWIT_PROJECT" --app "$COMWIT_APP" --package dist/brrrd
+   comwit apps builds --project "$COMWIT_PROJECT" --app "$COMWIT_APP"
+   comwit apps list --project "$COMWIT_PROJECT"
+   comwit apps domains list --project "$COMWIT_PROJECT" --app "$COMWIT_APP"
+   ```
+
+   Match the returned build ID to the app's `ACTIVE BUILD`; upload success alone
+   is not completion. Use the existing domain or the Cloud app detail's
+   `default_url` (`GET /v1/projects/{projectId}/apps/{appId}`, through the console
+   or an authenticated request using the existing login without exposing it).
+   CLI 0.1.13's app list does not print `default_url`. An empty domains list is
+   normal for the free default URL: do not create a domain or guess its address.
+   Open the URL and check the page and required assets before reporting the
+   link, commit and active build ID. On failure inspect
+   `comwit apps logs --project "$COMWIT_PROJECT" --app "$COMWIT_APP" --tail 100`,
+   fix the cause, validate, commit/push, rebuild and retry the same app.
+
+Keep database, storage, docs, kanban and cron on their existing MCP workflows.
+Deployment env vars still use `list_envs` / `upsert_envs` / `delete_env`; a CLI
+upload does not synchronize local `.env`. Preserve the project's deployed env
+and never upload personal login credentials or print secret values.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
