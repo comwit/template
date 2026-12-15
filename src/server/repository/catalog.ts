@@ -48,6 +48,7 @@ export async function findAll(
   const db = await getDb();
   const where = and(
     isNull(products.deletedAt),
+    filter.categoryId ? eq(products.categoryId, filter.categoryId) : undefined,
     publicOnly
       ? eq(products.status, "active")
       : filter.status
