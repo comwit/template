@@ -29,8 +29,12 @@ change it. This skill installs one-time card/payment-method checkout, not billin
    UI preview is useful before merchant signup, but never creates orders or marks
    them paid. Do not create a mock-success fallback.
 4. Inspect `assets/payment-guidance.md.ref` for chat onboarding. Ask only for
-   missing variable names to be entered directly in project environment settings;
-   never request their values. Supplied partner benefits are user-provided guidance,
+   missing setting values in this chat, with a short notice that a secret may remain
+   in chat history. Store them only with a supported project env/secret tool that
+   protects inputs and redacts outputs. Never repeat values in replies, tool output,
+   logs, shell commands, source or commits. If no safe storage mechanism exists,
+   explain the block without claiming success. Keys do not authorize production
+   changes, deployment, or a real payment. Supplied partner benefits are user-provided guidance,
    not a guarantee of approval time. No affiliate copy in purchasing UI.
 5. Validate installer reruns, incomplete/mixed/live config guards, amount and consent
    changes, mount cleanup, server total/ownership checks and mocked provider failures.
