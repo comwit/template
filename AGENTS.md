@@ -152,6 +152,15 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## Shop UI routing
+
+Before shopping UI work, read `docs/shop-design.md`. Keep the home page driven by
+administrator-managed banners, categories and real product listings. Reuse the
+existing `isMobile` decisions and installed mobile shell/route groups; do not run
+first-time app setup again. Preserve checkout's layout and payment widget lifecycle
+when extending navigation. The `0003` storefront migration is source-only until
+separate authorization to apply it to a target database.
+
 <!-- comwit:payment-setup -->
 ## Payment continuation
 
