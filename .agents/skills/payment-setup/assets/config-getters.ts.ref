@@ -1,0 +1,20 @@
+  get PAYMENT_MODE() {
+    return process.env.PAYMENT_MODE ?? "test";
+  },
+  get TOSS_CLIENT_KEY() {
+    // Public documentation example for preview only; availability can change.
+    return process.env.TOSS_CLIENT_KEY?.trim() ||
+      ((process.env.PAYMENT_MODE ?? "test") === "test"
+        ? "test_gck_docs_" + "Ovk5rk1EwkEbP0W43n07xlzm" : undefined);
+  },
+  get TOSS_SECRET_KEY() {
+    return process.env.TOSS_SECRET_KEY?.trim() ||
+      ((process.env.PAYMENT_MODE ?? "test") === "test" ? "TOSS_SECRET_KEY_NOT_CONFIGURED" : undefined);
+  },
+  get TOSS_MID() {
+    return process.env.TOSS_MID?.trim() ||
+      ((process.env.PAYMENT_MODE ?? "test") === "test" ? "TOSS_MID_NOT_CONFIGURED" : undefined);
+  },
+  get APP_URL() {
+    return process.env.APP_URL;
+  },
