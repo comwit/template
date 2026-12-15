@@ -6,7 +6,7 @@ import { existsSync, rmSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 
-const allowedSkills = new Set(["app-setup", "auth-setup"]);
+const allowedSkills = new Set(["app-setup", "auth-setup", "payment-setup"]);
 
 function fail(message) {
   console.error(message);
