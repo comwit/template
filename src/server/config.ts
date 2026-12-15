@@ -37,7 +37,7 @@ export const config = {
     return process.env.ADMIN_AUTH_SECRET;
   },
   get TOSS_CLIENT_KEY() {
-    // Public documentation example supplied for preview; current validity is unverified.
+    // Public documentation example for preview only; availability can change.
     return (
       process.env.TOSS_CLIENT_KEY?.trim() ||
       ((process.env.PAYMENT_MODE ?? "test") === "test"
