@@ -2,6 +2,8 @@ import type { Preview } from "@storybook/nextjs-vite";
 import { OverlayProvider } from "overlay-kit";
 import { Toaster } from "../src/lib/components/ui/toast";
 import { PreviewState } from "../src/stories/mocks/preview-state";
+import { AppShell } from "../src/lib/components/ui/app-shell";
+import { APP_TABS } from "../src/services/app/page/layout/app-tabs";
 import { resetApiMocks } from "../src/stories/mocks/runtime";
 import { resetAuthMocks } from "../src/stories/mocks/auth-client";
 import { resetPaymentMocks } from "../src/stories/mocks/payment-sdk";
@@ -46,7 +48,13 @@ const preview: Preview = {
       <PreviewState key={context.id}>
         <OverlayProvider>
           <div className="min-h-dvh bg-background text-foreground">
-            <Story />
+            {context.title.startsWith("쇼핑몰") ? (
+              <AppShell tabs={APP_TABS}>
+                <Story />
+              </AppShell>
+            ) : (
+              <Story />
+            )}
             <Toaster />
           </div>
         </OverlayProvider>

@@ -1,7 +1,9 @@
 "use client";
 
+import { keepPreviousKey } from "@/lib/state";
 import { useCatalog } from "@/services/app/state/catalog";
 import { storefrontText } from "@/lib/ui-text";
+import { Purchase } from "./purchase";
 import { ProductNotFound } from "./not-found";
 
 export { ProductDetailSkeleton } from "./skeleton";
@@ -16,12 +18,18 @@ export { ProductNotFound } from "./not-found";
 //   - 목록 캐시가 없는 소프트 내비(장바구니 → 상품): 클라에서 기다리는 동안 스켈레톤.
 // 상세에만 있는 데이터(관련 상품·리뷰 등)는 별도 query 를 자식 컴포넌트의 자기 Suspense 경계 안에서 `.suspend()` 한다
 // (섹션 뼈대 fallback) — 상세 본문 선택자에는 detail 만 `.suspend()` 한다.
-export default function ProductDetail({ productId }: { productId: string }) {
+export default function ProductDetail({
+  productId,
+}: {
+  productId: string | undefined;
+}) {
   const catalog = useCatalog((state) => ({
-    detail: state.detail.suspend(productId),
+    // 뒤로 가는 동안 라우터에서 ID가 사라져도 이 화면의 마지막 조회를 유지한다.
+    detail: state.detail.suspend(productId ?? keepPreviousKey),
     actions: state.actions,
   }));
   const product = catalog.detail.data;
+  if (productId == null && !product && !catalog.detail.isSuccess) return null;
 
   // 없는 상품은 queryFn 이 null 을 돌려준다(목록 캐시에 남은 삭제 상품도 재조회가 null). 오류는 not-found 가 아니다:
   // seed 위에서 재조회가 실패하면 `isError` 와 함께 목록 항목이 그대로 남는다.
@@ -30,15 +38,25 @@ export default function ProductDetail({ productId }: { productId: string }) {
   // 이 템플릿의 목록 항목은 곧 상세(같은 presentProduct)라 `isPartial` 동안에도 모든 필드가 있다.
   // 상세에만 있는 필드를 더하면 `catalog.detail.isPartial ? <SectionBones /> : <Section data={product.x} />` 로 가른다.
   return (
-    <main
-      aria-busy={catalog.detail.isPartial}
-      className="mx-auto w-full max-w-5xl px-6 py-8 md:py-16"
-    >
-      <p className="text-body-sm text-muted-foreground">
-        {storefrontText.pages["product-detail"]}
-      </p>
-      <h1 className="mt-2 text-display-sm text-balance">{product.name}</h1>
-      <p className="mt-2 text-body">{product.priceLabel}</p>
+    <main aria-busy={catalog.detail.isPartial} className="shop-detail">
+      <div className="shop-gallery">
+        {product.images.map((image, index) => (
+          <img
+            key={image.url}
+            src={image.url}
+            width={image.width}
+            height={image.height}
+            alt={`${product.name} ${index + 1}`}
+            loading={index === 0 ? "eager" : "lazy"}
+          />
+        ))}
+      </div>
+      <section className="shop-product-info">
+        <h1>{product.name}</h1>
+        <p className="shop-price">{product.priceLabel}</p>
+        <p className="shop-description">{product.description}</p>
+        <Purchase key={product.id} product={product} />
+      </section>
     </main>
   );
 }

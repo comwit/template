@@ -479,3 +479,15 @@ export const commerceRevision = sqliteTable(
   },
   (t) => [check("commerce_revision_valid", sql`${t.revision} >= 0`)],
 );
+
+// One editable home document. Array order is the administrator's display order.
+export const storefrontContent = sqliteTable(
+  "storefront_content",
+  {
+    id: id(),
+    slug: text("slug").notNull(),
+    content: text("content").notNull(),
+    ...timestamps(),
+  },
+  (t) => [uniqueIndex("storefront_content_slug_uq").on(t.slug)],
+);

@@ -1,3 +1,4 @@
+import type { StorefrontView } from "@/lib/storefront";
 import type { Query } from "@comwit/state";
 import type { PageRequest, Pageable } from "@/server/repository/types";
 import type {
@@ -13,6 +14,7 @@ import type {
 export type * from "@/lib/commerce";
 export type ListArgs = { filter: ListFilter; pageable: PageRequest };
 export type DomainState = {
+  home: Query<StorefrontView | null>;
   list: Query<Pageable<ProductView>, ListArgs>;
   filter: ListFilter;
   page: number;
@@ -25,5 +27,6 @@ export type DomainState = {
 export type DomainActions = {
   setFilter(filter: Partial<ListFilter>): void;
   setPage(page: number): void;
+  navigatePage(page: number, query: string): void;
   refresh(): Promise<void>;
 };

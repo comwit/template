@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useCatalog } from "@/services/app/state/catalog";
 import { storefrontText } from "@/lib/ui-text";
 import { EmptyState } from "@/lib/components/ui/empty-state";
@@ -13,10 +14,14 @@ import { ProductCard } from "@/services/app/_components/product-card";
 // 지금 목록을 그대로 둔다(state.ai.md).
 // 카드는 상세로 가는 평범한 링크다. 상세는 detail 모델의 `seed` 가 이 목록 캐시에서 항목을 찾아 바로 그린다(state.ai.md → Detail seed).
 export function ProductList() {
+  const params = useSearchParams();
+  const categoryId = params.get("category") || undefined;
+  const search = params.get("search") || "";
+  const page = Math.max(1, Number(params.get("page")) || 1);
   const catalog = useCatalog((state) => ({
     list: state.list.suspend({
-      filter: state.filter,
-      pageable: { page: state.page, limit: 20 },
+      filter: { ...state.filter, categoryId, search },
+      pageable: { page, limit: 20 },
     }),
     actions: state.actions,
   }));
@@ -29,10 +34,7 @@ export function ProductList() {
 
   return (
     <>
-      <ul
-        aria-busy={list.isFetching}
-        className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4"
-      >
+      <ul aria-busy={list.isFetching} className="shop-product-grid">
         {list.data.items.map((product) => (
           <li key={product.id}>
             <ProductCard product={product} />
@@ -43,7 +45,9 @@ export function ProductList() {
         className="mt-10"
         page={list.data.page}
         totalPages={list.data.totalPages}
-        onChange={(page) => catalog.actions.setPage(page)}
+        onChange={(page) =>
+          catalog.actions.navigatePage(page, params.toString())
+        }
       />
     </>
   );

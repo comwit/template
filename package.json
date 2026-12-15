@@ -15,7 +15,7 @@
     "sw:build": "node scripts/write-version.mjs && node scripts/build-service-worker.mjs",
     "lint": "node scripts/lint.mjs",
     "typecheck": "node scripts/typecheck.mjs",
-    "validate": "pnpm run --parallel \"/^(typecheck|lint)$/\"",
+    "validate": "pnpm run --parallel \"/^(typecheck|lint|test:app)$/\"",
     "knip": "knip",
     "ui": "comwit-ui",
     "agents:test": "node --test .agents/tests/*.test.mjs",
@@ -28,7 +28,8 @@
     "reference:check": "node scripts/export-shop-reference.mjs --check",
     "admin:path": "node .agents/scripts/setup-admin-path.mjs",
     "validate:storybook": "tsc --project .storybook/tsconfig.json --noEmit && oxlint .storybook",
-    "postinstall": "node scripts/patch-next-router.mjs"
+    "postinstall": "node scripts/patch-next-router.mjs",
+    "test:app": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@brrrd/adapter": "^0.2.1",
