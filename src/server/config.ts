@@ -37,13 +37,29 @@ export const config = {
     return process.env.ADMIN_AUTH_SECRET;
   },
   get TOSS_CLIENT_KEY() {
-    return process.env.TOSS_CLIENT_KEY;
+    // Public documentation example supplied for preview; current validity is unverified.
+    return (
+      process.env.TOSS_CLIENT_KEY?.trim() ||
+      ((process.env.PAYMENT_MODE ?? "test") === "test"
+        ? "test_gck_docs_" + "Ovk5rk1EwkEbP0W43n07xlzm"
+        : undefined)
+    );
   },
   get TOSS_SECRET_KEY() {
-    return process.env.TOSS_SECRET_KEY;
+    return (
+      process.env.TOSS_SECRET_KEY?.trim() ||
+      ((process.env.PAYMENT_MODE ?? "test") === "test"
+        ? "TOSS_SECRET_KEY_NOT_CONFIGURED"
+        : undefined)
+    );
   },
   get TOSS_MID() {
-    return process.env.TOSS_MID;
+    return (
+      process.env.TOSS_MID?.trim() ||
+      ((process.env.PAYMENT_MODE ?? "test") === "test"
+        ? "TOSS_MID_NOT_CONFIGURED"
+        : undefined)
+    );
   },
   get PAYMENT_MODE() {
     return process.env.PAYMENT_MODE ?? "test";

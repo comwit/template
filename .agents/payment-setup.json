@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "files": [
+    "src/lib/payment-widget/index.tsx",
+    "src/lib/payment-widget/session.ts",
+    "src/lib/payment-widget/types.ts",
+    "src/server/toss/index.ts",
+    "src/server/toss/policy.ts"
+  ]
+}
