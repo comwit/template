@@ -1,0 +1,9 @@
+import { AppGroupLayout } from "@/lib/components/ui/app-group-layout";
+import { AppScreen } from "@/lib/components/ui/app-screen";
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <AppGroupLayout>
+      <AppScreen>{children}</AppScreen>
+    </AppGroupLayout>
+  );
+}

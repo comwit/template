@@ -20,16 +20,18 @@ export function NewArrivals() {
 
   if (list.isError)
     return <p className="mt-4 text-body text-destructive">{list.error}</p>;
-  if (list.data.items.length === 0)
-    return <EmptyState className="mt-4" title={storefrontText.empty} />;
+  if (list.data.items.length === 0) return null;
 
   return (
-    <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
-      {list.data.items.map((product) => (
-        <li key={product.id}>
-          <ProductCard product={product} />
-        </li>
-      ))}
-    </ul>
+    <section className="shop-section">
+      <h2>{storefrontText.newArrivals}</h2>
+      <ul className="shop-product-grid">
+        {list.data.items.map((product) => (
+          <li key={product.id}>
+            <ProductCard product={product} />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

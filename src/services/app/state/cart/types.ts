@@ -7,6 +7,7 @@ export type CartState = {
   error: string | null;
 };
 export type CartActions = {
+  add(skuId: string, quantity: number): Promise<boolean>;
   setQuantity(skuId: string, quantity: number): Promise<void>;
   refresh(): Promise<void>;
 };

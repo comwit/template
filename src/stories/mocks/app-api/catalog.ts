@@ -3,7 +3,11 @@ import { list, mockApi } from "../runtime";
 export const catalog = {
   findAll: mockApi<CatalogAPI["findAll"]>((db, filter, page) =>
     list(
-      db.products.filter((p) => p.status === "active"),
+      db.products.filter(
+        (p) =>
+          p.status === "active" &&
+          (!filter.categoryId || p.categoryId === filter.categoryId),
+      ),
       filter,
       page,
     ),
