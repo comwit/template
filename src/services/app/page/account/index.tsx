@@ -1,14 +1,43 @@
 "use client";
-
-import { storefrontText } from "@/lib/ui-text";
-
-// 빈 깡통. 파생 프로젝트에서 섹션 파일로 나눠 채운다(page.ai.md). useUser의 me는 레이아웃 셸이 suspend로 받은 값을 읽기만 한다(선택자에서 load 호출 금지).
+import Link from "next/link";
+import { useUser } from "@/services/app/state/user";
+import { AppScreen } from "@/lib/components/ui/app-screen";
+import { Button } from "@/lib/components/ui/button";
 export default function Account() {
+  const user = useUser((s) => ({
+    me: s.me.data,
+    busy: s.isLoading,
+    actions: s.actions,
+  }));
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-16">
-      <h1 className="text-display-sm text-balance">
-        {storefrontText.pages["account"]}
-      </h1>
-    </main>
+    <AppScreen bar="tab" title="내 계정">
+      <main className="shop-section">
+        <h1 className="shop-page-title">내 계정</h1>
+        {user.me ? (
+          <div className="space-y-6">
+            <p>{user.me.name}</p>
+            <Button asChild>
+              <Link href="/account/orders">주문 내역</Link>
+            </Button>
+            <Button
+              variant="outline"
+              disabled={user.busy}
+              onClick={() => void user.actions.signOut()}
+            >
+              로그아웃
+            </Button>
+          </div>
+        ) : (
+          <div className="flex gap-3">
+            <Button asChild>
+              <Link href="/login">로그인</Link>
+            </Button>
+            <Button variant="outline" asChild>
+              <Link href="/signup">회원가입</Link>
+            </Button>
+          </div>
+        )}
+      </main>
+    </AppScreen>
   );
 }

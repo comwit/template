@@ -527,3 +527,12 @@ Ref: refunds.order_id > orders.id
 Ref: shipments.order_id > orders.id
 
 Ref: skus.product_id > products.id
+
+Table storefront_content {
+  id text [pk, not null]
+  slug text [not null, unique]
+  content text [not null, note: 'Validated JSON: administrator banners and ordered product collections']
+  created_at integer [not null]
+  updated_at integer [not null]
+  deleted_at integer
+}

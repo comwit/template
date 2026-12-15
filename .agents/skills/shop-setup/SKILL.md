@@ -7,8 +7,8 @@ description: Shape the first storefront request in a new project from the templa
 
 Build the user's first shop on the existing commerce implementation. Keep the
 cart, inventory reservations, orders, payment/notification boundaries, customer
-accounts and separate admin service intact. This is a storefront setup, not a
-mobile app shell. Never run completion cleanup in the maintained template repository.
+accounts and separate admin service intact. The shop already includes the mobile app shell; extend its real route groups
+and reuse `app-setup` only when changing that setup. Never run completion cleanup in the maintained template repository.
 
 ## Choose a direction from actual examples
 
@@ -35,6 +35,14 @@ Read `AGENTS.md`, `src/app/.ai.md`, `src/services/{page,state,api}.ai.md`,
 Keep routing in `src/app/` and screen implementations in `src/services/*/page/`.
 Extend the existing home, product list and product detail before adding routes.
 Reuse the real state/API contracts, not a parallel static storefront.
+Read `docs/shop-design.md`: the first home content is always administrator-managed
+banners. No static hero photos, invented marketing copy, fake products or empty
+promotional sections. If banners are absent, real categories/products follow
+without a reserved hero gap. Admin Settings → Home banners/display edits the
+persisted document; verify its saved content appears through the public API.
+Preserve the shared `isMobile` decision: SSGOI transition callbacks use their
+`isMobile`, interactive components use the existing `useMobile().isMobile`.
+Never add UA checks, another matchMedia/innerWidth condition, or desktop app motion.
 
 Follow the existing `src/stories/` CSF stories, `.storybook/main.ts` public API
 mock aliases and `src/stories/mocks/` fixtures. Add or update stories for the

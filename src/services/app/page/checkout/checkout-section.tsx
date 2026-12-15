@@ -1,0 +1,172 @@
+"use client";
+import Link from "next/link";
+import { PaymentWidget } from "@/lib/payment-widget";
+import { useRef, useState } from "react";
+import { useCart } from "@/services/app/state/cart";
+import { useUser } from "@/services/app/state/user";
+import { useCheckout, type WidgetSession } from "@/services/app/state/checkout";
+import { Button } from "@/lib/components/ui/button";
+import { TextField } from "@/lib/components/ui/text-field";
+import { Input } from "@/lib/components/ui/input";
+import { formatMoney, addressSchema } from "@/lib/commerce";
+import { toast } from "@/lib/components/ui/toast";
+import { newRequestKey } from "@/lib/commerce-state";
+
+const fields = [
+  ["name", "받는 분"],
+  ["phone", "연락처"],
+  ["postalCode", "우편번호"],
+  ["address", "주소"],
+  ["detail", "상세 주소"],
+  ["memo", "배송 메모"],
+];
+export function CheckoutSection() {
+  const [session, setSession] = useState<WidgetSession | null>(null);
+  const member = useUser((s) => s.me.data);
+  const { cart, busy } = useCart((s) => ({
+    cart: member ? s.cart.load(member.id) : s.cart,
+    busy: s.isSaving || s.cart.isLoading,
+  }));
+  const { items = [], total = 0, shippingFee: shipping = 0 } = cart.data ?? {};
+  const { actions, pending, error, widget } = useCheckout((s) => ({
+    actions: s.actions,
+    widget: member ? s.widget.load(member.id) : s.widget,
+    pending: s.isSaving,
+    error: s.error,
+  }));
+  const request = useRef({ payload: "", key: "" });
+  if (!member)
+    return (
+      <div className="mx-auto max-w-lg py-16">
+        <Link href="/login">로그인 후 주문하기</Link>
+      </div>
+    );
+  if (cart.isError) return <p role="alert">{cart.error}</p>;
+  if (busy && !items.length)
+    return (
+      <p className="py-16 text-center text-muted-foreground">
+        장바구니를 불러오는 중입니다.
+      </p>
+    );
+  if (!items.length)
+    return (
+      <div className="mx-auto max-w-xl space-y-5 px-5 py-12">
+        <Link href="/cart">장바구니로 돌아가기</Link>
+      </div>
+    );
+  return (
+    <section className="mx-auto max-w-xl space-y-5 px-5 py-12">
+      <h1 className="text-display-sm">주문서</h1>
+      {items.map((line) => (
+        <div
+          key={line.skuId}
+          className="flex items-center justify-between gap-3 border-t border-border pt-4"
+        >
+          <span>
+            {line.name}
+            <small className="block text-muted-foreground">
+              {line.optionLabel} × {line.quantity}
+            </small>
+          </span>
+          <b>{formatMoney(line.unitPrice * line.quantity)}</b>
+        </div>
+      ))}
+      <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
+        배송비<b>{formatMoney(shipping)}</b>
+      </div>
+      {widget.isLoading ? (
+        <p>결제 설정을 확인하고 있습니다.</p>
+      ) : !widget.data ? (
+        <p role="status">
+          {widget.error ||
+            "결제 준비 중입니다. 현재는 주문과 결제가 불가능합니다."}
+        </p>
+      ) : (
+        <>
+          <h2 className="text-title-md">배송지</h2>
+          <form
+            className="space-y-4"
+            onChange={() => {
+              request.current = { payload: "", key: "" };
+            }}
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (
+                !widget.data?.approvalReady ||
+                !session ||
+                session.amount !== total ||
+                pending ||
+                busy
+              )
+                return;
+              const result = addressSchema.safeParse(
+                Object.fromEntries(new FormData(e.currentTarget)),
+              );
+              if (!result.success) {
+                toast.error(
+                  "연락처와 우편번호 5자리, 배송지 정보를 확인해 주세요.",
+                );
+                return;
+              }
+              const payload = JSON.stringify({
+                items,
+                address: result.data,
+                total,
+              });
+              if (request.current.payload !== payload)
+                request.current = { payload, key: newRequestKey() };
+              const prepared = await actions.prepare({
+                items: items.map(({ skuId, quantity }) => ({
+                  skuId,
+                  quantity,
+                })),
+                expectedTotal: total,
+                address: result.data,
+                requestKey: request.current.key,
+              });
+              if (prepared) await actions.pay(session);
+            }}
+          >
+            {fields.map(([name, label]) => (
+              <TextField key={name} label={label}>
+                <Input
+                  name={name}
+                  required={!["detail", "memo"].includes(name)}
+                  inputMode={
+                    name === "phone"
+                      ? "tel"
+                      : name === "postalCode"
+                        ? "numeric"
+                        : "text"
+                  }
+                />
+              </TextField>
+            ))}
+            <PaymentWidget
+              settings={widget.data}
+              amount={total}
+              onReady={setSession}
+            />
+            {error && <p role="alert">{error}</p>}
+            <Button
+              className="w-full"
+              size="lg"
+              type="submit"
+              disabled={
+                !widget.data.approvalReady ||
+                !session ||
+                session.amount !== total ||
+                busy ||
+                pending ||
+                items.some((i) => !i.purchasable)
+              }
+            >
+              {formatMoney(total)}{" "}
+              {widget.data.mode === "test" ? "테스트 결제" : "결제하기"}
+            </Button>
+          </form>
+        </>
+      )}
+    </section>
+  );
+}

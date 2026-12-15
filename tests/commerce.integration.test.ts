@@ -15,6 +15,7 @@ import type { TossPayment } from "@/server/payments";
 const context = vi.hoisted(() => ({
   db: null as Database | null,
   notificationsEnabled: false,
+  paymentReady: true,
 }));
 vi.mock("@/server/db", () => ({ getDb: async () => context.db! }));
 vi.mock("@/server/config", () => ({
@@ -31,6 +32,12 @@ vi.mock("@/server/config", () => ({
     SHOP_FREE_SHIPPING_THRESHOLD: "50000",
     STOCK_RESERVATION_MINUTES: "30",
     PAYMENT_MODE: "test",
+    TOSS_CLIENT_KEY: "test_gck_fixture_only",
+    get TOSS_SECRET_KEY() {
+      return context.paymentReady ? "test_gsk_fixture_only" : undefined;
+    },
+    TOSS_MID: "test-merchant",
+    APP_URL: "http://localhost:3000",
   },
 }));
 import * as notifications from "@/server/repository/notifications";
@@ -155,6 +162,7 @@ async function refundInput(
 
 beforeEach(async () => {
   context.notificationsEnabled = false;
+  context.paymentReady = true;
   testDirectory = mkdtempSync(join(tmpdir(), "commerce-template-test-"));
   client = createClient({ url: `file:${join(testDirectory, "test.db")}` });
   const db = drizzle(client, { schema });
@@ -624,4 +632,61 @@ describe("SOLAPI notification outbox", () => {
       JSON.parse(all.find((n) => n.event === "refunded")!.message).text,
     ).toContain("누적 10,000원");
   });
+});
+
+describe("payment setup boundary", () => {
+  it("incomplete setup cannot create orders or reserve stock", async () => {
+    const before = await stock();
+    context.paymentReady = false;
+    await expect(orders.create(input(), customer)).rejects.toThrow();
+    expect(await context.db!.select().from(schema.orders)).toHaveLength(0);
+    expect((await stock()).reserved).toBe(before.reserved);
+  });
+  it("revoked setup cannot confirm or apply an otherwise valid provider result", async () => {
+    const order = await orders.create(input(), customer);
+    const payment = await orderPayment(order.id);
+    context.paymentReady = false;
+    const call = vi.spyOn(toss, "confirm");
+    await expect(
+      payments.confirm(
+        {
+          orderId: order.number,
+          amount: order.total,
+          paymentKey: "fixture-payment",
+        },
+        customer.id,
+      ),
+    ).rejects.toThrow();
+    await expect(
+      payments.applyProvider(payment.id, {} as TossPayment),
+    ).rejects.toThrow();
+    expect(call).not.toHaveBeenCalled();
+    expect((await orders.findById(order.id, customer.id)).paymentStatus).toBe(
+      "unpaid",
+    );
+    expect((await orderPayment(order.id)).status).toBe("ready");
+  });
+  it("price changes are rejected before reserving inventory", async () => {
+    await expect(
+      orders.create({ ...input(), expectedTotal: 1 }, customer),
+    ).rejects.toThrow();
+    expect(await context.db!.select().from(schema.orders)).toHaveLength(0);
+    expect((await stock()).reserved).toBe(0);
+  });
+});
+
+it("mixed order mode is rejected before recording or sending a refund", async () => {
+  const { order, data } = await paid();
+  const request = await refundInput(order.id);
+  await context
+    .db!.update(schema.payments)
+    .set({ mode: "live" })
+    .where(eq(schema.payments.orderId, order.id));
+  const cancel = cancellationProvider(data);
+  await expect(
+    payments.requestRefund(request, "admin-test"),
+  ).rejects.toMatchObject({ code: "ORDER_MODE_MISMATCH" });
+  expect(cancel).not.toHaveBeenCalled();
+  expect(await context.db!.select().from(schema.refunds)).toHaveLength(0);
+  expect((await orderPayment(order.id)).pendingRefundId).toBeNull();
 });

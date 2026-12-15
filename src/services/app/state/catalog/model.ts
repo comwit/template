@@ -4,6 +4,7 @@ import {
   keepPreviousData,
   type QuerySeedContext,
 } from "@comwit/state";
+import { storefront } from "@/services/app/api/storefront";
 import { catalog as api } from "@/services/app/api/catalog";
 import {
   emptyPage,
@@ -15,6 +16,7 @@ import {
 import type { Pageable } from "@/server/repository/types";
 import type { DomainState, ListArgs } from "./types";
 export const domain = model<DomainState>({
+  home: query({ initialData: null, queryFn: () => storefront.find() }),
   list: query<Pageable<ProductView>, ListArgs>({
     initialData: emptyPage<ProductView>(),
     queryFn: (arg) => api.findAll(arg.filter, arg.pageable),
@@ -31,7 +33,10 @@ export const domain = model<DomainState>({
     initialData: null,
     queryFn: (id) => api.find(id),
     seed: (id, { state }: QuerySeedContext<DomainState>) =>
-      state.list.data.items.find((product) => product.id === id),
+      state.list.data.items.find((product) => product.id === id) ??
+      state.home.data?.collections
+        .flatMap((section) => section.products)
+        .find((product) => product.id === id),
   }),
   categories: query<CategoryView[]>({
     initialData: [],

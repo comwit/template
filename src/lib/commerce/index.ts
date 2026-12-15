@@ -109,6 +109,7 @@ export const addressSchema = z.object({
 });
 export const checkoutSchema = z
   .object({
+    expectedTotal: money.optional(),
     items: z
       .array(
         z.object({
@@ -176,6 +177,7 @@ export const shipmentSchema = z.object({
     .regex(/^[a-zA-Z0-9-]+$/),
 });
 export const listFilterSchema = z.object({
+  categoryId: entityId.optional(),
   search: z.string().trim().max(120).default(""),
   status: z.string().max(40).default(""),
 });
@@ -205,7 +207,7 @@ export {
   formatOptions,
   formatOrderNumber,
 } from "./format";
-export const emptyPage = <T>() => ({
+export const emptyPage = <T,>() => ({
   items: [] as T[],
   total: 0,
   page: 1,
