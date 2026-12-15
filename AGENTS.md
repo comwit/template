@@ -175,23 +175,35 @@ mode without printing values. Use Toss v2 widget keys (`gck` / `gsk`), matching
 `PAYMENT_MODE`, `TOSS_MID` and `APP_URL`; API individual keys (`ck` / `sk`) are
 not interchangeable. Complete configuration needs no repeated onboarding.
 
+Prefer browser-assisted setup for missing settings. Say:
+"토스페이먼츠 개발자센터에 로그인해 주시면 제가 필요한 키와 상점 아이디를 찾아서 설정할게요."
+Open the official developer center at https://developers.tosspayments.com/ and
+hand over login and authentication to the user. Never request their password or
+one-time authentication code. Confirm the authorized project and merchant before
+accessing keys; ask which one when there are multiple. Never use another project's
+or merchant's credentials. Inspect only the missing widget key-pair values and MID.
+
 If the merchant has not signed up, offer this link in chat:
 [컴윗 제휴 신청](https://onboarding.tosspayments.com/registration/entry/clovair?utm_source=clovair&utm_medium=hosting).
 The user-provided partnership guidance is no annual fee and faster review via
 fast-track. Do not promise an approval date. Existing members should not sign
-up again: direct them to the developer center for their widget key pair and MID.
-Ask for only the missing values in this chat (a matching widget client/secret key
-pair and MID as needed), with a short notice that the secret may remain in chat
-history. Store them on the user's behalf only through a supported project env/secret
-storage tool that protects secret inputs and redacts outputs. Never repeat values
-in replies, tool output, logs, shell commands, source or commits. If no safe storage
-mechanism is available, explain that storage is blocked; do not claim it succeeded.
-Do not change production configuration, deploy or expand permissions merely because
-keys were supplied. After saving to the authorized target, recheck readiness without
-showing values; on resume, continue from the missing items only.
-Do not put the affiliate link, benefits or setup instructions in the buyer UI.
+up again or receive repeated signup guidance.
 
-Without complete merchant settings, test mode may render the unverified public
+Use only a supported secure capture/transfer and project env/secret storage mechanism
+with protected inputs and redacted outputs. Do not put key values in replies,
+tool output, logs, screenshots, shell commands, source or commits. Do not capture
+screenshots of key-bearing pages. If safe transfer or storage is unavailable,
+explain the block and never claim values were saved. Supplying keys or signing in
+does not authorize production changes, deployment, registration or a real payment.
+
+Only when browser access is unavailable, offer chat input for the missing values
+as a fallback, noting briefly that a secret may remain in chat history. Use the
+same safe-storage requirement; never ask for passwords or authentication codes.
+After saving to the authorized target, recheck readiness without showing values.
+On resume, inspect existing settings and continue from missing items only. Complete
+settings need no repeated onboarding. Keep all affiliate/setup guidance out of buyer UI.
+
+Without complete merchant settings, test mode may render the public
 example widget, but no order/reservation, provider approval or paid/fulfilled
 state is allowed. Live mode never inherits test defaults. Guard on the server
 before mutation; browser disabled buttons are not authorization. Preserve the
