@@ -28,14 +28,19 @@ change it. This skill installs one-time card/payment-method checkout, not billin
    and callbacks. Preserve existing approval/cancellation/recovery behavior. A
    UI preview is useful before merchant signup, but never creates orders or marks
    them paid. Do not create a mock-success fallback.
-4. Inspect `assets/payment-guidance.md.ref` for chat onboarding. Ask only for
-   missing setting values in this chat, with a short notice that a secret may remain
-   in chat history. Store them only with a supported project env/secret tool that
-   protects inputs and redacts outputs. Never repeat values in replies, tool output,
-   logs, shell commands, source or commits. If no safe storage mechanism exists,
-   explain the block without claiming success. Keys do not authorize production
-   changes, deployment, or a real payment. Supplied partner benefits are user-provided guidance,
-   not a guarantee of approval time. No affiliate copy in purchasing UI.
+4. Read `assets/payment-guidance.md.ref` for browser-first onboarding. Check existing
+   settings first; complete configuration needs no repeated guidance. Open the official
+   developer center and let the user perform login/authentication without asking for
+   passwords or one-time codes. Confirm the authorized project/merchant (ask if multiple),
+   inspect only missing widget key-pair values/MID, and transfer them only through
+   supported secure capture and env/secret storage with protected inputs/redacted output.
+   Do not expose values in replies, tool output, logs, screenshots, shell commands,
+   source or commits; do not screenshot key pages. Missing safe transfer/storage blocks
+   setup: explain it without claiming success. Only if browser access is unavailable,
+   offer missing-value chat input and a short chat-history notice. Do not use another
+   project's credentials or expand permission to registration, production changes,
+   deployment or payments. The supplied affiliate URL stays unchanged; offer its
+   user-provided benefits only to users needing signup, never in the purchasing UI.
 5. Validate installer reruns, incomplete/mixed/live config guards, amount and consent
    changes, mount cleanup, server total/ownership checks and mocked provider failures.
    Do not run real payments/registration/deploy as validation. Respect any build ban.
@@ -50,5 +55,5 @@ change it. This skill installs one-time card/payment-method checkout, not billin
 Official references: [v2 widget](https://docs.tosspayments.com/guides/v2/payment-widget/integration),
 [SDK](https://docs.tosspayments.com/sdk/v2/js),
 [key families](https://docs.tosspayments.com/reference/using-api/api-keys).
-The provided public example client key has not been verified. Secret and MID defaults
-are conspicuous placeholders; test mode never means local mock approval.
+The public example client key is for preview only; it is not merchant authorization.
+Secret and MID defaults are conspicuous placeholders; test mode never means local mock approval.

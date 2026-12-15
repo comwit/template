@@ -2,7 +2,7 @@
     return process.env.PAYMENT_MODE ?? "test";
   },
   get TOSS_CLIENT_KEY() {
-    // Public documentation example supplied for preview; current validity is unverified.
+    // Public documentation example for preview only; availability can change.
     return process.env.TOSS_CLIENT_KEY?.trim() ||
       ((process.env.PAYMENT_MODE ?? "test") === "test"
         ? "test_gck_docs_" + "Ovk5rk1EwkEbP0W43n07xlzm" : undefined);
