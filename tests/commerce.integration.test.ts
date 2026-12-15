@@ -674,3 +674,19 @@ describe("payment setup boundary", () => {
     expect((await stock()).reserved).toBe(0);
   });
 });
+
+it("mixed order mode is rejected before recording or sending a refund", async () => {
+  const { order, data } = await paid();
+  const request = await refundInput(order.id);
+  await context
+    .db!.update(schema.payments)
+    .set({ mode: "live" })
+    .where(eq(schema.payments.orderId, order.id));
+  const cancel = cancellationProvider(data);
+  await expect(
+    payments.requestRefund(request, "admin-test"),
+  ).rejects.toMatchObject({ code: "ORDER_MODE_MISMATCH" });
+  expect(cancel).not.toHaveBeenCalled();
+  expect(await context.db!.select().from(schema.refunds)).toHaveLength(0);
+  expect((await orderPayment(order.id)).pendingRefundId).toBeNull();
+});

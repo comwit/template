@@ -159,7 +159,7 @@ When asked to add or resume payment (for example, "결제 붙여줘"), inspect t
 existing `src/lib/payment-widget`, checkout flow and server configuration first.
 If absent and `.agents/skills/payment-setup/SKILL.md` exists, use that one-time
 skill only when payment is needed. Do not install it during ordinary setup.
-Never reinstall a working widget or ask for credentials in chat.
+Never reinstall a working widget or request settings that are already complete.
 
 Keep env-first getters in `src/server/config.ts`. Check presence, key family and
 mode without printing values. Use Toss v2 widget keys (`gck` / `gsk`), matching
@@ -171,8 +171,15 @@ If the merchant has not signed up, offer this link in chat:
 The user-provided partnership guidance is no annual fee and faster review via
 fast-track. Do not promise an approval date. Existing members should not sign
 up again: direct them to the developer center for their widget key pair and MID.
-Ask them to enter only missing settings directly in project environment variables,
-then say "결제 설정했어, 이어서 연결해줘". Never request, echo or commit key values.
+Ask for only the missing values in this chat (a matching widget client/secret key
+pair and MID as needed), with a short notice that the secret may remain in chat
+history. Store them on the user's behalf only through a supported project env/secret
+storage tool that protects secret inputs and redacts outputs. Never repeat values
+in replies, tool output, logs, shell commands, source or commits. If no safe storage
+mechanism is available, explain that storage is blocked; do not claim it succeeded.
+Do not change production configuration, deploy or expand permissions merely because
+keys were supplied. After saving to the authorized target, recheck readiness without
+showing values; on resume, continue from the missing items only.
 Do not put the affiliate link, benefits or setup instructions in the buyer UI.
 
 Without complete merchant settings, test mode may render the unverified public
