@@ -1,5 +1,6 @@
 "use client";
 
+import { keepPreviousKey } from "@/lib/state";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCatalog } from "@/services/app/state/catalog";
@@ -22,7 +23,7 @@ export { CourseNotFound } from "./not-found";
  * URL 의 id 는 서버 params 가 아니라 여기서 `useParams` 로 읽는다. 그래야 본문이 서버 왕복 없이 바로 그려진다.
  */
 export function CourseDetailRoute() {
-  const { id } = useParams<{ id: string }>();
+  const { id } = useParams<{ id?: string }>();
   return <CourseDetail courseId={id} />;
 }
 
@@ -35,12 +36,14 @@ export function CourseDetailRoute() {
 //     상세 전용 영역(소개·강사·커리큘럼·수강 여부)만 뼈대이고, 커밋 뒤 전체 응답이 오면 덮는다.
 //   - 목록 데이터 없는 소프트 내비(학습 화면 → 강의 등): 라우트의 CourseDetailSkeleton 뒤 클라에서 받는다.
 // `data === null` 은 없는·비공개 강의(API 가 null 을 돌려준다). 업그레이드 실패(`isError`)는 seed 내용을 지우지 않고 재시도만 보여 준다.
-export default function CourseDetail({ courseId }: { courseId: string }) {
+export default function CourseDetail({ courseId }: { courseId: string | undefined }) {
   const catalog = useCatalog((state) => ({
-    detail: state.detail.suspend(courseId),
+    // 뒤로 가는 동안 라우터에서 ID가 사라져도 이 화면의 마지막 조회를 유지한다.
+    detail: state.detail.suspend(courseId ?? keepPreviousKey),
     actions: state.actions,
   }));
   const course = catalog.detail.data;
+  if (courseId == null && !course && !catalog.detail.isSuccess) return null;
   if (!course) return <CourseNotFound />;
   // 전체(CourseView)면 값, seed 만 있으면 null. 상세 전용 영역은 필드 유무가 아니라 이 값으로 분기한다.
   const full = catalog.detail.isPartial ? null : catalog.detail.data;
@@ -154,7 +157,7 @@ export default function CourseDetail({ courseId }: { courseId: string }) {
       ) : bones ? (
         <CurriculumBones />
       ) : null}
-      <ReviewsSection courseId={courseId} />
+      <ReviewsSection courseId={course.id} />
     </main>
   );
 }
