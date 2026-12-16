@@ -8,10 +8,7 @@ import { ProductCardBones } from "@/services/app/_components/product-card";
  */
 export function ProductListSkeleton() {
   return (
-    <ul
-      aria-busy="true"
-      className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4"
-    >
+    <ul aria-busy="true" className="shop-product-grid">
       {Array.from({ length: 8 }, (_, index) => (
         <li key={index}>
           <ProductCardBones />

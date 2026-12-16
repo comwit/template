@@ -249,7 +249,7 @@ Elsewhere read `s.me.data`. Load profile or member tables with their own query o
 
 - SEO screens use `.suspend()` inside `<Suspense>` with a shaped skeleton; other screens may use
   `.load()` with a shaped skeleton for `isLoading`.
-- Paginated queries use `keepPreviousData`; the page lives in the model and changes through an action.
+- Use `keepPreviousData` only where showing the previous page is intentional. For the public catalog, read the page and filters from the route and never show the previous category under a new selection.
 - The detail query declares `seed` from its own list; views branch on `isPartial`; cards are plain links.
 - Guards, error toasts, and concurrency are decorators (`@RequireLogin`, `@Authorized`, `@OnError`,
   `@Queue`), not repeated `if` blocks.
