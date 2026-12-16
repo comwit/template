@@ -1,6 +1,7 @@
 /* oxlint-disable custom/kebab-case-filename -- Storybook CSF convention. */
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Suspense, useState } from "react";
+import { Button } from "@/lib/components/ui/button";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import ProductDetail, {
   ProductDetailSkeleton,
@@ -10,7 +11,7 @@ import { catalog } from "../mocks/app-api/catalog";
 import { product } from "../fixtures";
 
 /** 정식 라우트 `products/[id]` 와 같은 경계: 상세 뼈대 fallback 안에서 뷰 하나가 `.suspend(id)` 한다. */
-function Route({ productId }: { productId: string }) {
+function Route({ productId }: { productId: string | undefined }) {
   return (
     <Suspense fallback={<ProductDetailSkeleton />}>
       <ProductDetail productId={productId} />
@@ -25,7 +26,17 @@ function Route({ productId }: { productId: string }) {
 const emptySearch = Promise.resolve({});
 function FromList({ productId }: { productId: string }) {
   const [opened, setOpened] = useState(false);
-  if (opened) return <Route productId={productId} />;
+  const [leaving, setLeaving] = useState(false);
+  if (opened) {
+    return (
+      <>
+        <Button onClick={() => setLeaving(true)} disabled={leaving}>
+          뒤로가기 시작
+        </Button>
+        <Route productId={leaving ? undefined : productId} />
+      </>
+    );
+  }
   return (
     <div
       onClickCapture={(event) => {
@@ -79,7 +90,7 @@ export const Seeded: Story = {
   beforeEach: () => {
     catalog.find.mockImplementation(() => new Promise(() => {}));
   },
-  render: (args) => <FromList {...args} />,
+  render: () => <FromList productId={product.id} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
@@ -91,6 +102,13 @@ export const Seeded: Story = {
     await expect(heading.closest("main")).toHaveAttribute("aria-busy", "true");
     // seed 가 그린 뒤 커밋에서 전체 상세를 다시 받기 시작한다(여기서는 응답이 오지 않는다).
     await waitFor(() => expect(catalog.find).toHaveBeenCalledWith(product.id));
+    // 상세 응답이 오기 전에 목록으로 돌아가면 라우트 ID가 먼저 사라진다.
+    const back = canvas.getByRole("button", { name: "뒤로가기 시작" });
+    await userEvent.click(back);
+    await expect(back).toBeDisabled();
+    await expect(heading).toBeVisible();
+    await expect(heading.closest("main")).toHaveAttribute("aria-busy", "true");
+    await expect(catalog.find).toHaveBeenCalledTimes(1);
   },
 };
 

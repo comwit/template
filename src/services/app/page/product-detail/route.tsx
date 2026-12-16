@@ -9,6 +9,6 @@ import ProductDetail from "./index";
  * Cache Components 프리렌더에서 suspend 하므로 라우트가 상세 뼈대 fallback 의 Suspense 로 감싼다.
  */
 export function ProductDetailRoute() {
-  const { id } = useParams<{ id: string }>();
+  const { id } = useParams<{ id?: string }>();
   return <ProductDetail productId={id} />;
 }
