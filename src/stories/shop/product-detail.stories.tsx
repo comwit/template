@@ -6,10 +6,7 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 import ProductDetail, {
   ProductDetailSkeleton,
 } from "@/services/app/page/product-detail";
-import Products, {
-  ProductList,
-  ProductListSkeleton,
-} from "@/services/app/page/products";
+import Products from "@/services/app/page/products";
 import { catalog } from "../mocks/app-api/catalog";
 import { product } from "../fixtures";
 
@@ -26,6 +23,7 @@ function Route({ productId }: { productId: string | undefined }) {
  * 목록 → 상세 소프트 내비를 실제 순서로 흉내 낸다. 목록 화면이 먼저 그려져 list 캐시를 채우고, 카드 클릭이 상세 라우트를
  * 마운트한다(라우터 이동만 막는다). store 에 직접 쓰는 것은 없다 — detail 의 `seed` 가 그 캐시에서 항목을 찾아 그려야 한다.
  */
+const emptySearch = Promise.resolve({});
 function FromList({ productId }: { productId: string }) {
   const [opened, setOpened] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -42,16 +40,13 @@ function FromList({ productId }: { productId: string }) {
   return (
     <div
       onClickCapture={(event) => {
-        if (!(event.target as HTMLElement).closest("a")) return;
+        if (!(event.target as HTMLElement).closest(".shop-product-grid a"))
+          return;
         event.preventDefault();
         setOpened(true);
       }}
     >
-      <Products>
-        <Suspense fallback={<ProductListSkeleton />}>
-          <ProductList />
-        </Suspense>
-      </Products>
+      <Products searchParams={emptySearch} />
     </div>
   );
 }
