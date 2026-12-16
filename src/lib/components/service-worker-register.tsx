@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { toast } from "@/lib/components/ui/toast";
-import { uiText } from "@/lib/ui-text";
-import { observeControllerChanges, setupServiceWorkerUpdates } from "@/lib/service-worker/updates";
+import { setupServiceWorkerUpdates } from "@/lib/service-worker/updates";
 
 /**
  * Registers the production service worker after load. Development unregisters
@@ -24,7 +22,6 @@ export function ServiceWorkerRegister() {
       return;
     }
 
-    const stopObserving = observeControllerChanges();
     let cancelled = false;
     let cleanupRegistration: (() => void) | undefined;
     let removeLoadListener: (() => void) | undefined;
@@ -34,17 +31,7 @@ export function ServiceWorkerRegister() {
         .register("/sw.js", { scope: "/", updateViaCache: "none" })
         .then((registration) => {
           if (cancelled) return;
-          cleanupRegistration = setupServiceWorkerUpdates(registration, (apply, status) => {
-            toast(uiText.appUpdate.title, {
-              id: "comwit-app-update",
-              duration: Infinity,
-              description: uiText.appUpdate[status],
-              action: {
-                label: uiText.appUpdate.action,
-                onClick: (event) => { event.preventDefault(); void apply(); },
-              },
-            });
-          });
+          cleanupRegistration = setupServiceWorkerUpdates(registration);
         })
         .catch(() => {
           // Registration failure is non-fatal; the app continues as a normal web app.
@@ -59,8 +46,6 @@ export function ServiceWorkerRegister() {
 
     return () => {
       cancelled = true;
-      stopObserving();
-      toast.dismiss("comwit-app-update");
       removeLoadListener?.();
       cleanupRegistration?.();
     };
