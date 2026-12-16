@@ -102,6 +102,14 @@ export const adminText = {
 
 /** 제작용 슬롯 표시. 브랜드 화면 문구는 각 브랜드에서 자유롭게 정한다. */
 export const storefrontText = {
+  allProducts: "전체 상품",
+  allCategories: "전체",
+  categories: "상품 카테고리",
+  searchProducts: "상품 검색",
+  search: "검색",
+  banners: "스토어 배너",
+  previousBanner: "이전 배너",
+  nextBanner: "다음 배너",
   pages: {
     home: "홈",
     products: "상품 목록",

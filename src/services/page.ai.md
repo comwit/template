@@ -204,34 +204,27 @@ function ProductList() {
 
 > `.suspend()` first load → Suspense fallback · revisit with cache → paints at once, `isFetching` in the background · arg change with `keepPreviousData` → keeps the old data, `isFetching` until the new page arrives · seeded detail → paints the list item at once, `isPartial` until the upgrade lands
 
-## Lists — static shell, list in its own boundary
+## Catalog lists and route transitions
 
-A list screen keeps its title and fixed copy in the shell and renders the
-data-driven part (filters fed by data, items, pager) through `.suspend()`
-inside its own `<Suspense>`. The fallback is a skeleton of the list only, so
-the title and copy never move.
+Use the page's own `searchParams` promise. Read it with React `use` under Suspense inside the screen.
+The outgoing list can remain visible after the router switches to the product URL. Reading the
+current global query in that list would clear its category, search and page during the exit.
 
 ```tsx
-// app/(app)/products/page.tsx — Server Component
-export default function Page() {
-  return (
-    <Products>                                  {/* client shell: <main> + <h1> + copy */}
-      <Suspense fallback={<ProductListSkeleton />}>
-        <ProductList />                         {/* client: list.suspend(...) + cards + pager */}
-      </Suspense>
-    </Products>
-  )
+// src/app/(app)/(top-level)/products/page.tsx
+export default function Page({ searchParams }: PageProps<"/products">) {
+  return <Products searchParams={searchParams} />
 }
 ```
 
-- Pages under the service layout SSR the list on direct visits (SEO), and in-app revisits paint from the query cache.
-- The shell renders `children` where the list goes; it reads no query.
-- The skeleton mirrors the list's own blocks (filter row, card rows) with the same classes for spacing, and reads no state.
-- List cards are plain `<Link>`s to the canonical detail URL; the detail query's `seed` derives its first paint from this list (`state.ai.md` → Detail seed). No `onClick` action.
-
-Shop reference: `src/app/(app)/products/page.tsx` + `page/products/` (`Products` shell,
-`ProductList`, `ProductListSkeleton`) and the home's new-arrivals section
-(`src/app/(app)/page.tsx` + `page/home/`). Cards are `services/app/_components/product-card.tsx`.
+- Use a single set of route parameters for search, category links, product results and pagination.
+  Preserve the other filters when one changes and reset the page.
+- Put a Suspense boundary around results and key it by the applied query string. Keep the screen
+  boundary unkeyed. The public catalog does not use `keepPreviousData` across filters. Show a skeleton
+  on a cache miss and reuse cached results for the same key.
+- Cards are ordinary links. The detail query can seed from the list or an administrator collection.
+  Keep its previous key during exit, including while the full response is pending.
+- Verify direct SSR, rapid filter changes, detail entry, Back and changing search through history.
 
 ## Detail Pages — one route, one view, one resource
 

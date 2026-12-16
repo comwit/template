@@ -1,9 +1,4 @@
-import {
-  model,
-  query,
-  keepPreviousData,
-  type QuerySeedContext,
-} from "@comwit/state";
+import { model, query, type QuerySeedContext } from "@comwit/state";
 import { storefront } from "@/services/app/api/storefront";
 import { catalog as api } from "@/services/app/api/catalog";
 import {
@@ -20,7 +15,6 @@ export const domain = model<DomainState>({
   list: query<Pageable<ProductView>, ListArgs>({
     initialData: emptyPage<ProductView>(),
     queryFn: (arg) => api.findAll(arg.filter, arg.pageable),
-    placeholderData: keepPreviousData,
   }),
   filter: { search: "", status: "" },
   page: 1,
