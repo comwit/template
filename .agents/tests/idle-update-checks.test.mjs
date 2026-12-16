@@ -6,182 +6,147 @@ import { test } from 'node:test'
 import vm from 'node:vm'
 import ts from 'typescript'
 import { createAppVersion, readAppVersion } from '../../scripts/app-version.mjs'
-
-const transpile = async (path) => ts.transpileModule(await readFile(new URL(path, import.meta.url), 'utf8'), {
+const transpile = async path => ts.transpileModule(await readFile(new URL(path, import.meta.url), 'utf8'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText
 const source = await transpile('../../src/lib/service-worker/updates.ts')
-const activateSource = await transpile('../../src/lib/service-worker/activate-update.ts')
-
-function mount({ controlled = true, waiting = null, visibility = 'visible', update = async () => {} } = {}) {
-  const notices = []
-  let checks = 0
-  let reloads = 0
-  const registration = Object.assign(new EventTarget(), {
-    waiting, installing: null,
-    update: async () => { checks++; await update() },
-  })
-  const serviceWorker = Object.assign(new EventTarget(), { controller: controlled ? {} : null })
+const activation = await transpile('../../src/lib/service-worker/activate-update.ts')
+const settle = () => new Promise(resolve => setTimeout(resolve, 20))
+function mount({ waiting = null, version = 'v1', safe = true, online = true, update = async () => {}, storage = new Map() } = {}) {
+  let checks = 0, reloads = 0, reads = 0, notify
+  const registration = Object.assign(new EventTarget(), { waiting, installing: null, update: async () => { checks++; await update() } })
+  const serviceWorker = Object.assign(new EventTarget(), { controller: {} })
   const window = Object.assign(new EventTarget(), {
-    location: { reload: () => { reloads++ } },
-    setTimeout: (...args) => globalThis.setTimeout(...args),
-    clearTimeout: (...args) => globalThis.clearTimeout(...args),
+    location: { reload: () => reloads++ },
+    sessionStorage: { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) },
   })
-  const document = Object.assign(new EventTarget(), { visibilityState: visibility })
-  const navigator = { serviceWorker, onLine: true }
-  const context = vm.createContext({ exports: {}, window, document, navigator, MessageChannel })
+  const document = Object.assign(new EventTarget(), { visibilityState: 'visible' })
+  const navigator = { serviceWorker, onLine: online }
+  const context = vm.createContext({ exports: {}, require: () => ({ trackUpdateSafety(fn) { notify = fn; return { safe: () => safe, stop() {} } } }),
+    window, document, navigator, MessageChannel, AbortController, setTimeout, clearTimeout,
+    process: { env: { NEXT_PUBLIC_COMWIT_APP_VERSION: 'v1' } },
+    fetch: async () => { reads++; if (version instanceof Error) throw version; return { ok: true, json: async () => ({ version }) } },
+  })
   vm.runInContext(source, context)
-  const stopObserving = context.exports.observeControllerChanges()
-  const stopUpdates = context.exports.setupServiceWorkerUpdates(registration, (apply, status) => notices.push({ apply, status }))
-  return {
-    window, document, navigator, registration, serviceWorker, notices,
-    get checks() { return checks }, get reloads() { return reloads },
-    unmount() { stopObserving(); stopUpdates() },
+  const stop = context.exports.setupServiceWorkerUpdates(registration)
+  return { window, document, navigator, registration, serviceWorker, stop, storage,
+    safe(value) { safe = value; notify() },
+    get checks() { return checks }, get reloads() { return reloads }, get reads() { return reads },
   }
 }
-const settle = () => new Promise(setImmediate)
-const changeController = (app) => { app.serviceWorker.controller = {}; app.serviceWorker.dispatchEvent(new Event('controllerchange')) }
-
 function worker(result = 'activating') {
-  const messages = []
-  return Object.assign(new EventTarget(), {
-    state: 'installing', messages,
-    postMessage(message, ports) { messages.push(message); ports[0].postMessage(result) },
+  return Object.assign(new EventTarget(), { state: 'installing', messages: [],
+    postMessage(message, ports) { this.messages.push(message); ports[0].postMessage(result) },
   })
 }
-
-test('waiting worker requires acceptance and reload happens only after control changes', async () => {
-  const waiting = worker()
-  const app = mount({ waiting })
-  assert.equal(app.notices[0].status, 'ready')
+test('waiting update applies automatically, refresh waits for activation and a different deployed version', async () => {
+  const waiting = worker(), app = mount({ waiting, version: 'v2' })
+  await settle()
+  assert.equal(waiting.messages[0].type, 'COMWIT_AUTO_UPDATE')
+  assert.equal(app.reloads, 0)
+  app.registration.waiting = null
+  app.serviceWorker.dispatchEvent(new Event('controllerchange'))
+  await settle()
+  app.serviceWorker.dispatchEvent(new Event('controllerchange'))
+  await settle()
+  assert.equal(app.reloads, 1)
+  app.stop()
+})
+test('same-version first install does not reload; installation completion applies a waiting update', async () => {
+  const app = mount(), next = worker()
+  await settle()
+  app.serviceWorker.dispatchEvent(new Event('controllerchange'))
+  app.registration.installing = next
+  app.registration.dispatchEvent(new Event('updatefound'))
+  app.registration.waiting = next
+  next.state = 'installed'
+  next.dispatchEvent(new Event('statechange'))
+  await settle()
+  assert.equal(next.messages.length, 1)
+  assert.equal(app.reloads, 0)
+  app.stop()
+})
+test('dirty or busy work defers both activation and refresh until safe', async () => {
+  const waiting = worker(), app = mount({ waiting, version: 'v2', safe: false })
+  await settle()
   assert.equal(waiting.messages.length, 0)
-  await app.notices[0].apply()
-  assert.equal(waiting.messages[0].type, 'COMWIT_APPLY_UPDATE')
-  assert.equal(app.reloads, 0)
-  changeController(app)
-  changeController(app)
-  assert.equal(app.reloads, 1)
-  app.unmount()
-})
-
-test('first install does not prompt or reload; a later externally activated update reloads once', () => {
-  const app = mount({ controlled: false })
-  const installing = worker()
-  app.registration.installing = installing
-  app.registration.dispatchEvent(new Event('updatefound'))
-  installing.state = 'installed'
-  installing.dispatchEvent(new Event('statechange'))
-  changeController(app)
-  assert.equal(app.notices.length, 0)
-  assert.equal(app.reloads, 0)
-  changeController(app)
-  assert.equal(app.reloads, 1)
-  app.unmount()
-})
-
-test('newly installed update is announced once without promotion', () => {
-  const app = mount()
-  const installing = worker()
-  app.registration.installing = installing
-  app.registration.dispatchEvent(new Event('updatefound'))
-  app.registration.waiting = installing
-  installing.state = 'installed'
-  installing.dispatchEvent(new Event('statechange'))
-  assert.equal(app.notices.length, 1)
-  assert.equal(installing.messages.length, 0)
-  app.unmount()
-})
-
-test('one hour idle never checks; foreground and online events check with in-flight deduplication', async (t) => {
-  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] })
-  const app = mount()
-  t.mock.timers.tick(3_600_000)
+  app.safe(true)
+  await new Promise(r => setTimeout(r, 300))
+  assert.equal(waiting.messages.length, 1)
+  app.safe(false)
+  app.registration.waiting = null
+  app.serviceWorker.dispatchEvent(new Event('controllerchange'))
   await settle()
-  assert.equal(app.checks, 0)
-  app.window.dispatchEvent(new Event('focus'))
-  app.document.dispatchEvent(new Event('visibilitychange'))
-  assert.equal(app.checks, 1)
+  assert.equal(app.reloads, 0)
+  app.safe(true)
+  await new Promise(r => setTimeout(r, 300))
+  assert.equal(app.reloads, 1)
+  app.stop()
+})
+test('offline or failed checks retain the page; foreground return detects already-active new versions', async () => {
+  const app = mount({ version: 'v2', online: false })
   await settle()
+  assert.equal(app.reads, 0)
+  app.navigator.onLine = true
   app.document.visibilityState = 'hidden'
   app.window.dispatchEvent(new Event('online'))
-  assert.equal(app.checks, 1)
+  await settle()
+  assert.equal(app.reads, 0)
   app.document.visibilityState = 'visible'
   app.document.dispatchEvent(new Event('visibilitychange'))
   await settle()
-  app.window.dispatchEvent(new Event('online'))
+  assert.equal(app.reloads, 1)
+  app.stop()
+  const failed = mount({ version: new Error('offline'), update: async () => { throw Error('install') } })
+  failed.window.dispatchEvent(new Event('focus'))
   await settle()
-  assert.equal(app.checks, 3)
-  app.unmount()
+  assert.equal(failed.reloads, 0)
+  failed.stop()
+})
+test('stale HTML cannot refresh repeatedly for the same target version', async () => {
+  const storage = new Map(), first = mount({ version: 'v2', storage })
+  await settle()
+  assert.equal(first.reloads, 1)
+  first.stop()
+  const second = mount({ version: 'v2', storage })
+  await settle()
+  assert.equal(second.reloads, 0)
+  second.stop()
+})
+test('blocked activation has no automatic retry loop; foreground retries and cleanup cancels messages', async () => {
+  const waiting = worker('blocked'), app = mount({ waiting })
+  await settle()
+  assert.equal(waiting.messages.length, 1)
+  await settle()
+  assert.equal(waiting.messages.length, 1)
   app.window.dispatchEvent(new Event('focus'))
-  assert.equal(app.checks, 3)
-})
-
-test('offline checks and failed updates never reload or retry on their own', async (t) => {
-  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] })
-  const app = mount({ update: async () => { throw new Error('offline') } })
-  app.navigator.onLine = false
+  await settle()
+  assert.equal(waiting.messages.length, 2)
+  app.registration.waiting = { postMessage() {} }
   app.window.dispatchEvent(new Event('focus'))
-  assert.equal(app.checks, 0)
-  app.navigator.onLine = true
-  app.window.dispatchEvent(new Event('online'))
   await settle()
-  t.mock.timers.tick(3_600_000)
-  await settle()
-  assert.equal(app.checks, 1)
+  app.stop()
+  app.serviceWorker.dispatchEvent(new Event('controllerchange'))
   assert.equal(app.reloads, 0)
-  app.unmount()
 })
-
-test('blocked activation remains retryable and never reloads', async () => {
-  const app = mount({ waiting: worker('blocked') })
-  await app.notices[0].apply()
-  assert.equal(app.notices.at(-1).status, 'blocked')
-  assert.equal(app.reloads, 0)
-  app.registration.waiting = worker()
-  await app.notices.at(-1).apply()
-  assert.equal(app.registration.waiting.messages.length, 1)
-  app.unmount()
-})
-
-test('an unresponsive worker times out without discarding the running app', async (t) => {
-  t.mock.timers.enable({ apis: ['setTimeout'] })
-  const app = mount({ waiting: { postMessage() {} } })
-  const pending = app.notices[0].apply()
-  t.mock.timers.tick(5000)
-  await pending
-  assert.equal(app.notices.at(-1).status, 'failed')
-  assert.equal(app.reloads, 0)
-  app.unmount()
-})
-
-test('unmount removes installation and controller listeners and cancels pending messages', async () => {
-  const app = mount({ waiting: { postMessage() {} } })
-  const pending = app.notices[0].apply()
-  app.unmount()
-  await pending
-  changeController(app)
-  assert.equal(app.reloads, 0)
-  assert.equal(app.notices.length, 1)
-})
-
-test('activation is deferred for another scoped client, including uncontrolled windows', async () => {
-  const context = vm.createContext({ exports: {} })
-  vm.runInContext(activateSource, context)
+test('all scoped tabs must approve; dirty, unresponsive and newly opened tabs block activation', async () => {
+  const context = vm.createContext({ exports: {}, MessageChannel, setTimeout, clearTimeout })
+  vm.runInContext(activation, context)
   let activations = 0
-  let clients = [{ id: 'requester', url: 'https://app.test/' }, { id: 'other', url: 'https://app.test/form' }]
-  const scope = {
-    registration: { scope: 'https://app.test/' },
-    clients: { matchAll: async (options) => { assert.equal(options.includeUncontrolled, true); return clients } },
-    skipWaiting: async () => { activations++ },
-  }
-  assert.equal(await context.exports.activateUpdate(scope, 'requester'), 'blocked')
-  assert.equal(activations, 0)
-  clients = clients.slice(0, 1)
-  assert.equal(await context.exports.activateUpdate(scope, 'wrong-client'), 'blocked')
-  assert.equal(await context.exports.activateUpdate(scope, 'requester'), 'activating')
+  const client = (id, answer) => ({ id, url: 'https://app.test/', postMessage: (_, ports) => ports[0].postMessage(answer) })
+  let clients = [client('a', true), client('b', false)]
+  const scope = { registration: { scope: 'https://app.test/' }, clients: { matchAll: async () => clients }, skipWaiting: async () => activations++ }
+  assert.equal(await context.exports.activateUpdate(scope, 'a', true), 'blocked')
+  clients[1] = client('b', true)
+  assert.equal(await context.exports.activateUpdate(scope, 'a', true), 'activating')
   assert.equal(activations, 1)
+  clients[1] = { id: 'legacy', url: 'https://app.test/', postMessage() {} }
+  assert.equal(await context.exports.activateUpdate(scope, 'a', true), 'blocked')
+  clients = [client('a', true)]
+  let calls = 0
+  scope.clients.matchAll = async () => ++calls === 1 ? clients : [...clients, client('new', true)]
+  assert.equal(await context.exports.activateUpdate(scope, 'a', true), 'blocked')
 })
-
 test('rebuilds get unique IDs even at the same commit; explicit artifact IDs are shared', async () => {
   assert.notEqual(createAppVersion({ GIT_SHA: 'same' }), createAppVersion({ GIT_SHA: 'same' }))
   assert.equal(createAppVersion({ NEXT_DEPLOYMENT_ID: ' release-42 ', DEPLOYMENT_VERSION: 'other' }), 'release-42')
