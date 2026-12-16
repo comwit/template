@@ -187,8 +187,7 @@ const serwist = new Serwist({
     cacheName: PRECACHE,
     cleanupOutdatedCaches: true,
   },
-  // Updates wait for user acceptance; controllerchange reloads the document
-  // only after the new worker takes control.
+  // Waiting updates activate after clients confirm their work is safe.
   skipWaiting: false,
   clientsClaim: true,
   navigationPreload: true,
@@ -294,14 +293,13 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Only the requesting window may be open when it accepts an update. Other
-// tabs (including uncontrolled ones) may contain unsaved work.
+// Ask every scoped window before automatic activation, including uncontrolled tabs.
 self.addEventListener("message", (event) => {
-  if (event.data?.type !== "COMWIT_APPLY_UPDATE") return;
+  if (!["COMWIT_APPLY_UPDATE", "COMWIT_AUTO_UPDATE"].includes(event.data?.type)) return;
   const source = event.source;
   if (!source || !("id" in source)) return;
   event.waitUntil(
-    activateUpdate(self, source.id).then((result) => {
+    activateUpdate(self, source.id, event.data.type === "COMWIT_AUTO_UPDATE").then((result) => {
       event.ports[0]?.postMessage(result);
     }),
   );

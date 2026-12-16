@@ -34,6 +34,7 @@ const nextConfig: NextConfig = {
   // stops on errors; Next's check inside `next build` would share the build's heap.
   typescript: { ignoreBuildErrors: true },
   deploymentId: appVersion,
+  env: { NEXT_PUBLIC_COMWIT_APP_VERSION: appVersion },
   // Cache Components separates reusable static shells/RSC payloads from
   // request-time data. Partial Prefetching then fetches only the reusable shell.
   cacheComponents: true,
