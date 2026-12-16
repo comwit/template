@@ -1,3 +1,4 @@
+import { holdAppUpdate } from '../service-worker/update-safety'
 import {
   SERVER_FN_HEADER,
   SERVER_FN_SSR_DISPATCH,
@@ -21,16 +22,21 @@ function ssrDispatch(): ServerFnSsrDispatch | undefined {
  * the handler path nor the ID appears in the URL.
  */
 async function postServerFn(id: string, args: unknown[]): Promise<string> {
-  const response = await fetch(window.location.pathname, {
-    method: 'POST',
-    credentials: 'same-origin',
-    headers: {
-      'Content-Type': 'application/json',
-      [SERVER_FN_HEADER]: id,
-    },
-    body: stringifyServerFnWire({ args }),
-  })
-  return response.text()
+  const release = holdAppUpdate()
+  try {
+    const response = await fetch(window.location.pathname, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json',
+        [SERVER_FN_HEADER]: id,
+      },
+      body: stringifyServerFnWire({ args }),
+    })
+    return await response.text()
+  } finally {
+    release()
+  }
 }
 
 /**
