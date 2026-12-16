@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { BannerRail } from "./banner-rail";
 import { useCatalog } from "@/services/app/state/catalog";
 import { ProductCard } from "@/services/app/_components/product-card";
 import type { ReactNode } from "react";
@@ -8,26 +9,7 @@ export function HomeContent({ newArrivals }: { newArrivals: ReactNode }) {
   if (!home) return null;
   return (
     <main className="shop-home">
-      {home.banners.length > 0 && (
-        <section aria-label="스토어 배너" className="shop-banners">
-          {home.banners.map((banner, index) => (
-            <Link
-              key={banner.image.url + index}
-              href={banner.href}
-              className="shop-banner"
-            >
-              <img
-                src={banner.image.url}
-                width={banner.image.width}
-                height={banner.image.height}
-                alt={banner.alt}
-                loading={index === 0 ? "eager" : "lazy"}
-                fetchPriority={index === 0 ? "high" : "auto"}
-              />
-            </Link>
-          ))}
-        </section>
-      )}
+      {home.banners.length > 0 && <BannerRail banners={home.banners} />}
       {home.categories.length > 0 && (
         <nav aria-label="상품 카테고리" className="shop-categories">
           <Link href="/products">전체</Link>

@@ -1,49 +1,34 @@
 "use client";
-import { Suspense, type ReactNode } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+
+import { Suspense, use } from "react";
 import { AppScreen } from "@/lib/components/ui/app-screen";
-import { Input } from "@/lib/components/ui/input";
-import { Button } from "@/lib/components/ui/button";
-export { ProductList } from "./product-list";
-export { ProductListSkeleton } from "./skeleton";
-export default function Products({ children }: { children: ReactNode }) {
+import { storefrontText as text } from "@/lib/ui-text";
+import { ProductListSkeleton } from "./skeleton";
+import { Catalog } from "./catalog";
+
+type Props = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export default function Products({ searchParams }: Props) {
   return (
-    <AppScreen bar="tab" title="상품">
+    <AppScreen bar="tab" title={text.pages.products}>
       <main className="shop-section">
-        <h1 className="shop-page-title">전체 상품</h1>
-        <Suspense fallback={<Input aria-label="상품 검색" disabled />}>
-          <ProductSearch />
+        <Suspense fallback={<ProductListSkeleton />}>
+          <RouteCatalog searchParams={searchParams} />
         </Suspense>
-        {children}
       </main>
     </AppScreen>
   );
 }
 
-function ProductSearch() {
-  const router = useRouter();
-  const params = useSearchParams();
-  return (
-    <form
-      className="shop-search"
-      onSubmit={(event) => {
-        event.preventDefault();
-        const query = new URLSearchParams(params.toString());
-        query.set(
-          "search",
-          String(new FormData(event.currentTarget).get("search") || ""),
-        );
-        query.delete("page");
-        router.push("/products?" + query.toString());
-      }}
-    >
-      <Input
-        name="search"
-        defaultValue={params.get("search") ?? ""}
-        aria-label="상품 검색"
-        placeholder="상품 검색"
-      />
-      <Button type="submit">검색</Button>
-    </form>
-  );
+function RouteCatalog({ searchParams }: Props) {
+  // Next keeps this page mounted during exit. Its own searchParams stay scoped to this entry.
+  const query = use(searchParams);
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (typeof value === "string") params.set(key, value);
+    else value?.forEach((item) => params.append(key, item));
+  }
+  return <Catalog params={params} />;
 }

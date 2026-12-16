@@ -245,3 +245,21 @@
     font-size: 24px;
   }
 }
+.shop-filters {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-block: 3px;
+  margin-bottom: 20px;
+}
+.shop-filters a {
+  flex-shrink: 0;
+  padding: 9px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--muted);
+  color: var(--foreground);
+}
+.shop-filters a[aria-current] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
