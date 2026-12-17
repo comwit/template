@@ -31,7 +31,7 @@
   "dependencies": {
     "@brrrd/adapter": "^0.2.1",
     "@comwit/state": "2.8.1",
-    "@comwit/ui": "0.13.0",
+    "@comwit/ui": "0.11.0",
     "@gsap/react": "^2.1.1",
     "@hookform/resolvers": "^5.2.2",
     "@libsql/client": "^0.17.4",
@@ -72,7 +72,7 @@
     "@types/node": "^20.19.17",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "comwit-ui": "0.17.0",
+    "comwit-ui": "0.15.0",
     "drizzle-kit": "^0.31.10",
     "esbuild": "0.25.12",
     "eslint-plugin-react-hooks": "^7.0.1",
