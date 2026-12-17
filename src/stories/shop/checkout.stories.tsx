@@ -1,0 +1,72 @@
+/* oxlint-disable custom/kebab-case-filename -- Storybook CSF convention. */
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import type { PostcodeResult } from "@/lib/postcode";
+import Checkout from "@/services/app/page/checkout";
+
+const meta = {
+  id: "shop-checkout",
+  title: "쇼핑몰/주문서",
+  component: Checkout,
+  parameters: {
+    nextjs: { appDirectory: true, navigation: { pathname: "/checkout" } },
+  },
+  tags: ["!autodocs"],
+} satisfies Meta<typeof Checkout>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = { name: "주문서" };
+/** 다음 서버를 부르지 않고 검색 결과를 고른 뒤의 화면을 확인한다. */
+export const AddressPicked: Story = {
+  name: "주소 검색으로 채우기",
+  beforeEach: () => {
+    const target = window as unknown as { kakao?: unknown };
+    const original = target.kakao;
+    target.kakao = {
+      Postcode: class {
+        constructor(
+          private options: { oncomplete(result: PostcodeResult): void },
+        ) {}
+        embed(element: HTMLElement) {
+          const button = document.createElement("button");
+          button.textContent = "예시 검색 결과";
+          button.onclick = () =>
+            this.options.oncomplete({
+              zonecode: "00000",
+              userSelectedType: "R",
+              roadAddress: "예시시 예시구 예시로 1",
+              jibunAddress: "예시시 예시구 예시동 1-1",
+              bname: "예시동",
+              buildingName: "예시아파트",
+              apartment: "Y",
+            });
+          element.append(button);
+        }
+      },
+    };
+    return () => {
+      target.kakao = original;
+    };
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "주소 검색" }),
+    );
+    await userEvent.click(
+      await within(canvasElement.ownerDocument.body).findByText(
+        "예시 검색 결과",
+      ),
+    );
+    await waitFor(() =>
+      expect(canvas.getByLabelText("우편번호")).toHaveValue("00000"),
+    );
+    await expect(canvas.getByLabelText("주소")).toHaveValue(
+      "예시시 예시구 예시로 1 (예시동, 예시아파트)",
+    );
+    await waitFor(() =>
+      expect(canvas.getByLabelText("상세 주소")).toHaveFocus(),
+    );
+  },
+};

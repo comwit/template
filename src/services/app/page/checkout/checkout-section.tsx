@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { useCart } from "@/services/app/state/cart";
 import { useUser } from "@/services/app/state/user";
 import { useCheckout, type WidgetSession } from "@/services/app/state/checkout";
+import { AddressSearch } from "@/lib/components/address-search";
 import { Button } from "@/lib/components/ui/button";
 import { TextField } from "@/lib/components/ui/text-field";
 import { Input } from "@/lib/components/ui/input";
@@ -12,14 +13,6 @@ import { formatMoney, addressSchema } from "@/lib/commerce";
 import { toast } from "@/lib/components/ui/toast";
 import { newRequestKey } from "@/lib/commerce-state";
 
-const fields = [
-  ["name", "받는 분"],
-  ["phone", "연락처"],
-  ["postalCode", "우편번호"],
-  ["address", "주소"],
-  ["detail", "상세 주소"],
-  ["memo", "배송 메모"],
-];
 export function CheckoutSection() {
   const [session, setSession] = useState<WidgetSession | null>(null);
   const member = useUser((s) => s.me.data);
@@ -35,6 +28,8 @@ export function CheckoutSection() {
     error: s.error,
   }));
   const request = useRef({ payload: "", key: "" });
+  const [place, setPlace] = useState({ postalCode: "", address: "" });
+  const detailInput = useRef<HTMLInputElement>(null);
   if (!member)
     return (
       <div className="mx-auto max-w-lg py-16">
@@ -127,21 +122,55 @@ export function CheckoutSection() {
               if (prepared) await actions.pay(session);
             }}
           >
-            {fields.map(([name, label]) => (
-              <TextField key={name} label={label}>
+            <TextField label="받는 분">
+              <Input name="name" autoComplete="name" required />
+            </TextField>
+            <TextField label="연락처">
+              <Input name="phone" inputMode="tel" autoComplete="tel" required />
+            </TextField>
+            <div className="flex items-end gap-2">
+              <TextField label="우편번호" className="flex-1">
                 <Input
-                  name={name}
-                  required={!["detail", "memo"].includes(name)}
-                  inputMode={
-                    name === "phone"
-                      ? "tel"
-                      : name === "postalCode"
-                        ? "numeric"
-                        : "text"
+                  name="postalCode"
+                  inputMode="numeric"
+                  autoComplete="postal-code"
+                  maxLength={5}
+                  value={place.postalCode}
+                  onChange={(e) =>
+                    setPlace({ ...place, postalCode: e.target.value })
                   }
+                  required
                 />
               </TextField>
-            ))}
+              <AddressSearch
+                onSelect={(value) => {
+                  setPlace(value);
+                  // 창이 닫히며 초점을 되돌린 다음에 상세 주소로 옮긴다.
+                  window.setTimeout(() => detailInput.current?.focus(), 300);
+                }}
+              />
+            </div>
+            <TextField label="주소">
+              <Input
+                name="address"
+                autoComplete="street-address"
+                value={place.address}
+                onChange={(e) =>
+                  setPlace({ ...place, address: e.target.value })
+                }
+                required
+              />
+            </TextField>
+            <TextField label="상세 주소">
+              <Input
+                ref={detailInput}
+                name="detail"
+                placeholder="동·호수, 층"
+              />
+            </TextField>
+            <TextField label="배송 메모">
+              <Input name="memo" />
+            </TextField>
             <PaymentWidget
               settings={widget.data}
               amount={total}
