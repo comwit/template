@@ -5,7 +5,7 @@
  * such as h-dvh or flex-1 min-h-0.
  *
  * The @comwit/ui Chat primitive owns all behavior: react-virtuoso virtualization, mode-specific scroll rules,
- * unread counts, Enter/IME handling, and automatic height. This layer assembles parts and applies tokens,
+ * composer-to-bubble motion, unread counts, Enter/IME handling, and automatic height. This layer assembles parts and applies tokens,
  * using the primitive's data-* attributes for visuals:
  *   data-tone: primary (own message), muted (other), plain (AI response without a surface).
  *   data-align: end (right), start (left).
@@ -27,7 +27,7 @@
  *   </Chat>
  *
  * Colors, radii, and shadows are tokens: own bubbles use bg-primary, others bg-muted, and the composer
- * surface uses rounded-sheet + shadow-message.
+ * surface uses rounded-sheet + shadow-message. Set sendMotion={false} on Chat to skip send transitions.
  */
 
 import * as React from 'react'
@@ -107,31 +107,21 @@ function ChatHeaderActions({ className, ...props }: React.ComponentProps<'div'>)
 /* ── Messages ─────────────────────────────────────────────────── */
 
 type ChatMessagesLabels = {
-  /**
-   * Button shown when away from the bottom. Defaults to "Jump to latest".
-   */
+  /** Button shown when away from the bottom. Defaults to "Jump to latest". */
   scrollToBottom?: string
-  /**
-   * Label when unread messages accumulate. Defaults to n new messages.
-   */
+  /** Label when unread messages accumulate. Defaults to n new messages. */
   newMessages?: (count: number) => string
 }
 
 type ChatMessagesProps<T> = React.ComponentProps<typeof ChatPrimitive.List<T>> & {
-  /**
-   * className for the outer scroller wrapper; className itself styles the list.
-   */
+  /** className for the outer scroller wrapper; className itself styles the list. */
   wrapperClassName?: string
-  /**
-   * Set false to hide the "Jump to latest" button.
-   */
+  /** Set false to hide the "Jump to latest" button. */
   scrollToBottomButton?: boolean
   labels?: ChatMessagesLabels
 }
 
-/**
- * Virtualized list with a glass scroll-to-bottom button. empty content is centered.
- */
+/** Virtualized list with a glass scroll-to-bottom button. empty content is centered. */
 function ChatMessages<T>({
   className,
   wrapperClassName,
@@ -206,15 +196,11 @@ function ChatScrollToBottom({ className, labels, ...props }: ChatScrollToBottomP
 /* ── Message · Bubble · Meta · Typing · Divider ───────────────── */
 
 type ChatMessageProps = React.ComponentProps<typeof ChatPrimitive.Message> & {
-  /**
-   * Avatar beside the bubble, positioned left or right according to alignment.
-   */
+  /** Avatar beside the bubble, positioned left or right according to alignment. */
   avatar?: React.ReactNode
 }
 
-/**
- * One message row: avatar plus a vertical bubble/metadata group. Plain AI responses use the full width.
- */
+/** One message row: avatar plus a vertical bubble/metadata group. Plain AI responses use the full width. */
 function ChatMessage({ avatar, className, children, ...props }: ChatMessageProps) {
   return (
     <ChatPrimitive.Message
@@ -258,9 +244,7 @@ function ChatBubble({ className, ...props }: React.ComponentProps<typeof ChatPri
   )
 }
 
-/**
- * One metadata line for time/read status below the bubble, following its alignment.
- */
+/** One metadata line for time/read status below the bubble, following its alignment. */
 function ChatMessageMeta({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
@@ -272,15 +256,11 @@ function ChatMessageMeta({ className, ...props }: React.ComponentProps<'div'>) {
 }
 
 type ChatTypingProps = Omit<React.ComponentProps<typeof ChatBubble>, 'children'> & {
-  /**
-   * Screen-reader label. Defaults to "Typing".
-   */
+  /** Screen-reader label. Defaults to "Typing". */
   label?: string
 }
 
-/**
- * Typing indicator: three alternating bouncing dots. Follows the bubble tone, without a surface in assistant mode.
- */
+/** Typing indicator: three alternating bouncing dots. Follows the bubble tone, without a surface in assistant mode. */
 function ChatTyping({ label = uiText.chat.typing, className, ...props }: ChatTypingProps) {
   return (
     <ChatBubble
@@ -302,9 +282,7 @@ function ChatTyping({ label = uiText.chat.typing, className, ...props }: ChatTyp
   )
 }
 
-/**
- * Centered caption for dates or system notices. Add as a message or place in footer.
- */
+/** Centered caption for dates or system notices. Add as a message or place in footer. */
 function ChatDivider({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
@@ -326,9 +304,7 @@ type ChatComposerLabels = { send?: string; stop?: string }
 type ChatComposerProps = React.ComponentProps<typeof ChatPrimitive.Composer> & {
   placeholder?: string
   labels?: ChatComposerLabels
-  /**
-   * Omit for the default input/send-button layout. Compose manually with ChatComposerInput, ChatComposerActions, and ChatComposerSubmit.
-   */
+  /** Omit for the default input/send-button layout. Compose manually with ChatComposerInput, ChatComposerActions, and ChatComposerSubmit. */
   children?: React.ReactNode
 }
 
@@ -340,9 +316,7 @@ const ComposerSkinContext = React.createContext<{
   labels: { send: uiText.chat.send, stop: uiText.chat.stop },
 })
 
-/**
- * Bottom composer surface: one rounded-sheet card draws the border/focus ring; the textarea inside is bare.
- */
+/** Bottom composer surface: one rounded-sheet card draws the border/focus ring; the textarea inside is bare. */
 function ChatComposer({
   placeholder = uiText.chat.placeholder,
   labels,
@@ -388,9 +362,7 @@ function ChatComposer({
   )
 }
 
-/**
- * Single-line textarea that grows automatically up to max-h-40. The primitive handles Enter/IME behavior.
- */
+/** Single-line textarea that grows automatically up to max-h-40. The primitive handles Enter/IME behavior. */
 function ChatComposerInput({ className, ...props }: React.ComponentProps<typeof Textarea>) {
   const { placeholder } = React.useContext(ComposerSkinContext)
   return (
@@ -409,9 +381,7 @@ function ChatComposerInput({ className, ...props }: React.ComponentProps<typeof 
   )
 }
 
-/**
- * Row below the input: attachments/tools on the left and ChatComposerSubmit on the right.
- */
+/** Row below the input: attachments/tools on the left and ChatComposerSubmit on the right. */
 function ChatComposerActions({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
@@ -422,9 +392,7 @@ function ChatComposerActions({ className, ...props }: React.ComponentProps<'div'
   )
 }
 
-/**
- * Send (↑). With pending and onStop, the primitive renders a stop (■) button instead.
- */
+/** Send (↑). With pending and onStop, the primitive renders a stop (■) button instead. */
 function ChatComposerSubmit({
   className,
   children,

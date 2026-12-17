@@ -22,11 +22,18 @@
  */
 
 import * as React from 'react'
-import { CheckCircle2Icon, InfoIcon, Loader2Icon, AlertTriangleIcon, XIcon, XCircleIcon } from '@comwit/ui/icons'
+import {
+  CheckCircle2Icon,
+  InfoIcon,
+  Loader2Icon,
+  AlertTriangleIcon,
+  XIcon,
+  XCircleIcon,
+} from '@comwit/ui/icons'
 import { Toaster as Sonner, toast as sonner, type ExternalToast, type ToasterProps } from 'sonner'
 
 import { Button } from '@/lib/components/ui/button'
-import { GlassSurface } from '@/lib/components/ui/glass'
+import { GlassSurface, type GlassPanelVariant } from '@/lib/components/ui/glass'
 import { useMobile } from '@comwit/ui'
 import { focusRing } from '@/lib/interaction'
 import { cn } from '@/lib/utils/cn'
@@ -36,32 +43,22 @@ export type ToastType = 'default' | 'success' | 'error' | 'warning' | 'info' | '
 
 export type ToastAction = {
   label: React.ReactNode
-  /**
-   * Calling preventDefault keeps the toast open.
-   */
+  /** Calling preventDefault keeps the toast open. */
   onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void
 }
 
 export type ToastOptions = {
-  /**
-   * Calling again with the same ID updates that toast, such as loading → success.
-   */
+  /** Calling again with the same ID updates that toast, such as loading → success. */
   id?: string | number
   description?: React.ReactNode
-  /**
-   * Duration in milliseconds. Infinity keeps it until dismissed; loading defaults to Infinity.
-   */
+  /** Duration in milliseconds. Infinity keeps it until dismissed; loading defaults to Infinity. */
   duration?: number
-  /**
-   * Replaces the status icon.
-   */
+  /** Replaces the status icon. */
   icon?: React.ReactNode
   action?: ToastAction
   cancel?: ToastAction
   closeButton?: boolean
-  /**
-   * False prevents dismissal by swipe or click.
-   */
+  /** False prevents dismissal by swipe or click. */
   dismissible?: boolean
   position?: ToasterProps['position']
   onDismiss?: () => void
@@ -100,12 +97,12 @@ type ToastProps = Pick<
   ToastOptions,
   'description' | 'icon' | 'action' | 'cancel' | 'closeButton'
 > & {
-  /**
-   * Toast ID supplied by Sonner, used by buttons when dismissing it.
-   */
+  /** Toast ID supplied by Sonner, used by buttons when dismissing it. */
   id: string | number
   type?: ToastType
   title: React.ReactNode
+  /** Clear glass (default) or a denser, frosted panel for long text. */
+  glassVariant?: GlassPanelVariant
   className?: string
 }
 
@@ -123,6 +120,7 @@ function Toast({
   action,
   cancel,
   closeButton,
+  glassVariant = 'morphing',
   className,
 }: ToastProps) {
   const statusIcon = icon ?? (type === 'default' ? null : STATUS_ICON[type])
@@ -133,7 +131,7 @@ function Toast({
     }
 
   return (
-    <GlassSurface variant="morphing" shape="panel">
+    <GlassSurface variant={glassVariant} shape="panel">
       <div
         data-slot="toast"
         data-type={type}
@@ -226,9 +224,7 @@ const toast = Object.assign(
     warning: (title: React.ReactNode, options?: ToastOptions) => show('warning', title, options),
     info: (title: React.ReactNode, options?: ToastOptions) => show('info', title, options),
     loading: (title: React.ReactNode, options?: ToastOptions) => show('loading', title, options),
-    /**
-     * Move one toast from loading to success/error. Returns its ID so it can also be updated manually.
-     */
+    /** Move one toast from loading to success/error. Returns its ID so it can also be updated manually. */
     promise<T>(
       promise: Promise<T> | (() => Promise<T>),
       messages: PromiseMessages<T>,
@@ -263,17 +259,13 @@ const toast = Object.assign(
       )
       return id
     },
-    /**
-     * Render any component as a toast. Wrap it in Toast when a glass surface is needed.
-     */
+    /** Render any component as a toast. Wrap it in Toast when a glass surface is needed. */
     custom: sonner.custom,
     dismiss: sonner.dismiss,
   }
 )
 
-/**
- * Mobile spacing uses the page-gutter token (--page-gutter, the same expression as px-gutter) to align with page content.
- */
+/** Mobile spacing uses the page-gutter token (--page-gutter, the same expression as px-gutter) to align with page content. */
 const GUTTER = 'var(--page-gutter, 1rem)'
 const GUTTER_LEFT = `max(${GUTTER}, env(safe-area-inset-left))`
 const GUTTER_RIGHT = `max(${GUTTER}, env(safe-area-inset-right))`
@@ -283,9 +275,7 @@ const MOBILE_OFFSET = {
   left: GUTTER_LEFT,
 }
 
-/**
- * Mount once at the app root. Toast draws the surface; this component configures only positioning and stacking.
- */
+/** Mount once at the app root. Toast draws the surface; this component configures only positioning and stacking. */
 function Toaster({ ...props }: ToasterProps) {
   const { isMobile } = useMobile(767)
 
