@@ -23,10 +23,12 @@ const switchTrackVariants = cva(
   }
 )
 
-/* Thumb color follows track state: off always uses the light --switch-thumb; on uses --primary-foreground
-for contrast with primary. A single color would blend into one track state in dark mode. */
+/*
+ * Thumb color follows track state: off always uses the light --switch-thumb; on uses --primary-foreground
+ * for contrast with primary. A single color would blend into one track state in dark mode.
+ */
 const switchThumbVariants = cva(
-  'pointer-events-none absolute left-0.5 top-0.5 rounded-pill bg-switch-thumb shadow-raised transition-transform duration-base ease-out group-active/switch:scale-press-thumb data-[state=checked]:bg-primary-foreground',
+  'pointer-events-none absolute left-0.5 top-0.5 rounded-pill bg-switch-thumb shadow-raised switch-thumb data-[state=checked]:bg-primary-foreground',
   {
     variants: {
       size: {
