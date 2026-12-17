@@ -15,8 +15,8 @@ importers:
         specifier: 2.8.1
         version: 2.8.1(react@19.2.4)
       '@comwit/ui':
-        specifier: 0.13.0
-        version: 0.13.0(6d81ffff785281af65cdd7777febfbd1)
+        specifier: 0.11.0
+        version: 0.11.0(@floating-ui/dom@1.7.6)(@tiptap/core@3.23.6(@tiptap/pm@3.23.6))(@tiptap/extensions@3.23.6(@tiptap/core@3.23.6(@tiptap/pm@3.23.6))(@tiptap/pm@3.23.6))(@types/react-dom@19.2.3(@types/react@19.2.15))(@types/react@19.2.15)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       '@gsap/react':
         specifier: ^2.1.1
         version: 2.1.2(gsap@3.15.0)(react@19.2.4)
@@ -154,8 +154,8 @@ importers:
         specifier: ^19
         version: 19.2.3(@types/react@19.2.15)
       comwit-ui:
-        specifier: 0.17.0
-        version: 0.17.0
+        specifier: 0.15.0
+        version: 0.15.0
       drizzle-kit:
         specifier: ^0.31.10
         version: 0.31.10
@@ -375,8 +375,8 @@ packages:
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
 
-  '@comwit/ui@0.13.0':
-    resolution: {integrity: sha512-mx0vH92/EzaqAPawOaf9km7oAQF2seLuRFLcXLTQHsdHiFoWcpNYmzzTFQKUkjttayPh53QTQgo/g+3hHGWYjA==}
+  '@comwit/ui@0.11.0':
+    resolution: {integrity: sha512-QWOHWfHIi3Lsx763B0mnQsR1vKx/Wj3+tM1rtdzY17z2dNcywuVkkPWeuDgr43yI8gOp6fKzsAYXbHm5oLKBmg==}
     peerDependencies:
       '@codemirror/language': ^6.13.1
       '@lezer/highlight': ^1.2.5
@@ -2655,8 +2655,8 @@ packages:
     resolution: {integrity: sha512-H+y0Jo/T1RZ9qPP4Eh1pkcQcLRglraJaSLoyOtHxu6AapkjWVCy2Sit1QQ4x3Dng8qDlSsZEet7g5Pq06MvTgw==}
     engines: {node: '>=20'}
 
-  comwit-ui@0.17.0:
-    resolution: {integrity: sha512-6p6c2FieLYYbTeYtGj2+6CB0Hb7lL+qpgV9b/hgC3b1fxgE7qH7sdU/hlvdQHLDB4ZYPc2sN1SzPN2mdlGh5uA==}
+  comwit-ui@0.15.0:
+    resolution: {integrity: sha512-KbyqlUrdZifpbfQOUqf+2EMHRH7IFEiRgcTh092nDS/u4O+8coLe8BeqI1Jp9Y4YrhwuMdrqwTHXE8gErQF/Zw==}
     engines: {node: '>=18'}
     hasBin: true
 
@@ -4645,7 +4645,7 @@ snapshots:
       es-toolkit: 1.46.1
       react: 19.2.4
 
-  '@comwit/ui@0.13.0(6d81ffff785281af65cdd7777febfbd1)':
+  '@comwit/ui@0.11.0(@floating-ui/dom@1.7.6)(@tiptap/core@3.23.6(@tiptap/pm@3.23.6))(@tiptap/extensions@3.23.6(@tiptap/core@3.23.6(@tiptap/pm@3.23.6))(@tiptap/pm@3.23.6))(@types/react-dom@19.2.3(@types/react@19.2.15))(@types/react@19.2.15)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)':
     dependencies:
       '@floating-ui/react-dom': 2.1.8(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       '@react-aria/label': 3.8.1(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
@@ -6354,7 +6354,7 @@ snapshots:
 
   commander@14.0.3: {}
 
-  comwit-ui@0.17.0: {}
+  comwit-ui@0.15.0: {}
 
   concat-map@0.0.1: {}
 
