@@ -7,6 +7,9 @@ import { useCatalog } from "@/services/app/state/catalog";
 import { siteText } from "@/lib/ui-text";
 import { Button } from "@/lib/components/ui/button";
 import { CourseNotFound } from "./not-found";
+import { MarkdownViewer } from "@/lib/components/ui/markdown-viewer";
+import { sectionMarkdown } from "@/lib/markdown-content";
+import { cn } from "@/lib/utils/cn";
 import { CurriculumSection } from "./curriculum-section";
 import { ReviewsSection } from "./reviews-section";
 import {
@@ -139,9 +142,9 @@ export default function CourseDetail({ courseId }: { courseId: string | undefine
         full.description ? (
           <section className="mt-10">
             <h2 className="text-title-lg">강의 소개</h2>
-            <div
-              className="mt-2 text-body"
-              dangerouslySetInnerHTML={{ __html: full.description }}
+            <MarkdownViewer
+              value={full.description}
+              className={cn("mt-2", sectionMarkdown)}
             />
           </section>
         ) : null

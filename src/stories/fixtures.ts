@@ -106,7 +106,7 @@ export const fullSections: SectionView[] = [
       lesson(0, sectionIds[0], "강의 소개와 개발 환경 준비", 480, {
         video: previewVideo,
         isPreview: true,
-        content: "<p>Node.js 22 와 pnpm 을 설치하고 예제 저장소를 받습니다.</p>",
+        content: "Node.js 22 와 pnpm 을 설치하고 예제 저장소를 받습니다.",
       }),
       lesson(1, sectionIds[0], "프로젝트 구조 한눈에 보기", 720, {
         video: {
@@ -114,7 +114,7 @@ export const fullSections: SectionView[] = [
           url: "https://media.example.test/course/02-structure.mp4",
           embedId: null,
         },
-        content: "<p>app/, services/, server/ 폴더의 역할을 정리합니다.</p>",
+        content: "app/, services/, server/ 폴더의 역할을 정리합니다.",
       }),
     ],
   },
@@ -131,7 +131,7 @@ export const fullSections: SectionView[] = [
           url: "https://youtu.be/ysz5S6PUM-U",
           embedId: "ysz5S6PUM-U",
         },
-        content: "<p>레이아웃·페이지·로딩 UI 를 만듭니다.</p>",
+        content: "레이아웃·페이지·로딩 UI 를 만듭니다.",
       }),
       lesson(3, sectionIds[1], "서버 액션으로 데이터 다루기", 1200, {
         video: {
@@ -139,7 +139,7 @@ export const fullSections: SectionView[] = [
           url: "https://www.youtube.com/watch?v=jNQXAC9IVRw",
           embedId: "jNQXAC9IVRw",
         },
-        content: "<p>폼 제출과 재검증(revalidate) 흐름을 실습합니다.</p>",
+        content: "폼 제출과 재검증(revalidate) 흐름을 실습합니다.",
       }),
     ],
   },
@@ -188,7 +188,7 @@ export const courseSummary: CourseSummary = {
 export const course: CourseView = {
   ...courseSummary,
   description:
-    "<h2>이런 분께 추천해요</h2><p>React 는 알지만 Next.js 앱 라우터가 낯선 분, 실무 폴더 구조가 궁금한 분.</p><h2>배우는 내용</h2><ul><li>레이아웃·페이지·로딩 UI</li><li>서버 액션과 재검증</li><li>배포까지 한 번에</li></ul>",
+    "## 이런 분께 추천해요\n\nReact 는 알지만 Next.js 앱 라우터가 낯선 분, 실무 폴더 구조가 궁금한 분.\n\n## 배우는 내용\n\n- 레이아웃·페이지·로딩 UI\n- 서버 액션과 재검증\n- 배포까지 한 번에",
   instructor,
   sections: publicSections,
   enrollment: null,
@@ -454,7 +454,7 @@ export const product: ProductView = {
   createdLabel: at("2026-09-20T11:00:00+09:00"),
   publishedLabel: at("2026-09-22T10:00:00+09:00"),
   description:
-    "<h2>이런 내용이 담겨 있어요</h2><ul><li>앱 라우터 파일 규칙 한눈에 보기</li><li>서버 액션·재검증 패턴 표</li><li>바로 쓰는 스타터 템플릿</li></ul>",
+    "## 이런 내용이 담겨 있어요\n\n- 앱 라우터 파일 규칙 한눈에 보기\n- 서버 액션·재검증 패턴 표\n- 바로 쓰는 스타터 템플릿",
   files: productFiles,
   courses: [],
   purchase: null,
@@ -487,7 +487,7 @@ export const bundle: ProductView = {
   createdLabel: at("2026-10-01T09:30:00+09:00"),
   publishedLabel: at("2026-10-02T10:00:00+09:00"),
   description:
-    "<p>강의와 자료를 묶어 더 저렴하게. 구매 즉시 강의 수강이 시작되고 자료는 바로 내려받을 수 있습니다.</p>",
+    "강의와 자료를 묶어 더 저렴하게. 구매 즉시 강의 수강이 시작되고 자료는 바로 내려받을 수 있습니다.",
   files: [{ ...productFiles[0], id: "0195aa00-f103-7f11-8f11-f11111111103" }],
   courses: [
     {
@@ -566,7 +566,7 @@ export const question: QuestionView = {
   userName: student.name,
   title: "서버 액션에서 revalidatePath 가 안 먹어요",
   content:
-    "<p>폼 제출 후 목록이 갱신되지 않습니다. 강의 영상과 같은 코드인데 어디를 확인해야 할까요?</p>",
+    "폼 제출 후 목록이 갱신되지 않습니다. 강의 영상과 같은 코드인데 어디를 확인해야 할까요?",
   status: "answered",
   statusLabel: "답변 완료",
   pinned: false,
@@ -579,7 +579,7 @@ export const question: QuestionView = {
       authorType: "admin",
       authorName: instructor.name,
       content:
-        "<p>클라이언트에서 경로를 <code>/items</code> 로 넘기고 있는지 확인해 보세요. 동적 세그먼트는 실제 경로여야 합니다.</p>",
+        "클라이언트에서 경로를 `/items` 로 넘기고 있는지 확인해 보세요. 동적 세그먼트는 실제 경로여야 합니다.",
       isAnswer: true,
       createdLabel: at("2026-10-19T13:05:00+09:00"),
     },
@@ -591,7 +591,7 @@ export const notice: NoticeView = {
   id: "0195aa00-abab-7aaa-8aaa-aaaaaaaaaaaa",
   title: "10월 신규 강의 오픈 및 할인 안내",
   content:
-    "<p>10월 한 달간 신규 강의를 30% 할인합니다. 수강 기간 제한은 없습니다.</p>",
+    "10월 한 달간 신규 강의를 30% 할인합니다. 수강 기간 제한은 없습니다.",
   pinned: true,
   status: "published",
   statusLabel: "공개",

@@ -4,12 +4,11 @@ import { Pin, PinOff, Lock, LockOpen, Send } from "lucide-react";
 import { Button } from "@/lib/components/ui/button";
 import { Alert } from "@/lib/components/ui/alert";
 import { Badge } from "@/lib/components/ui/badge";
-import { Editor } from "@/lib/components/ui/editor";
+import { MarkdownViewer } from "@/lib/components/ui/markdown-viewer";
+import { ToolbarEditor } from "@/lib/components/ui/toolbar-editor";
 import { StatusBadge } from "@/services/admin/_components/course";
+import { isBlankMarkdown, QNA_TOOLBAR } from "@/lib/markdown-content";
 import type { QuestionView } from "@/lib/course";
-const isBlankHtml = (html: string) =>
-  !html.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim() &&
-  !/<img\b/i.test(html);
 export function QuestionDetails(props: {
   question: QuestionView;
   busy: boolean;
@@ -74,9 +73,9 @@ export function QuestionDetails(props: {
           </Button>
         </div>
       </div>
-      <div
-        className="prose prose-sm max-w-none rounded-control bg-secondary px-4 py-3 text-body-sm text-soft-foreground [&_img]:max-w-full"
-        dangerouslySetInnerHTML={{ __html: q.content }}
+      <MarkdownViewer
+        value={q.content}
+        className="rounded-control bg-secondary px-4 py-3 text-body-sm text-soft-foreground"
       />
       <section className="space-y-2">
         <h3 className="text-title-sm">
@@ -101,9 +100,9 @@ export function QuestionDetails(props: {
                   ) : null}
                   <span>{c.createdLabel}</span>
                 </p>
-                <div
-                  className="prose prose-sm max-w-none text-body-sm text-soft-foreground [&_img]:max-w-full"
-                  dangerouslySetInnerHTML={{ __html: c.content }}
+                <MarkdownViewer
+                  value={c.content}
+                  className="text-body-sm text-soft-foreground"
                 />
               </div>
             ))}
@@ -118,7 +117,7 @@ export function QuestionDetails(props: {
         className="space-y-3"
         onSubmit={(e) => {
           e.preventDefault();
-          if (isBlankHtml(content)) return;
+          if (isBlankMarkdown(content)) return;
           void props.onAnswer(content).then((ok) => {
             if (!ok) return;
             setContent("");
@@ -127,9 +126,9 @@ export function QuestionDetails(props: {
         }}
       >
         <h3 className="text-title-sm">답변 작성</h3>
-        <Editor
+        <ToolbarEditor
           key={editorKey}
-          value={content}
+          toolbar={QNA_TOOLBAR}
           onChange={setContent}
           placeholder="수강생에게 보이는 답변을 작성하세요."
           aria-label="답변 내용"
@@ -139,7 +138,7 @@ export function QuestionDetails(props: {
           <Button
             type="submit"
             size="sm"
-            disabled={props.busy || isBlankHtml(content)}
+            disabled={props.busy || isBlankMarkdown(content)}
           >
             <Send className="size-4" aria-hidden="true" />
             {props.busy ? "등록 중…" : "답변 등록"}
