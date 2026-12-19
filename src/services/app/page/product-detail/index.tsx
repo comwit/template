@@ -6,6 +6,9 @@ import { useParams } from "next/navigation";
 import { useCatalog } from "@/services/app/state/catalog";
 import { siteText } from "@/lib/ui-text";
 import { Button } from "@/lib/components/ui/button";
+import { MarkdownViewer } from "@/lib/components/ui/markdown-viewer";
+import { sectionMarkdown } from "@/lib/markdown-content";
+import { cn } from "@/lib/utils/cn";
 import { ProductNotFound } from "./not-found";
 import { ProductActionBones, ProductSectionBones } from "./skeleton";
 
@@ -102,9 +105,9 @@ export default function ProductDetail({ productId }: { productId: string | undef
         full.description ? (
           <section className="mt-10">
             <h2 className="text-title-lg">상품 소개</h2>
-            <div
-              className="mt-2 text-body"
-              dangerouslySetInnerHTML={{ __html: full.description }}
+            <MarkdownViewer
+              value={full.description}
+              className={cn("mt-2", sectionMarkdown)}
             />
           </section>
         ) : null

@@ -77,7 +77,7 @@ page/layout/
 - **Labels:** default labels, screen-reader names, and picker date locale are centralized in the Korean resource `src/lib/ui-text.ts`. Edit it for app-wide defaults; use `labels`/`placeholder`/`title` props for individual screens.
 - **No native interactive elements (enforced by Oxlint):** `<button>`, `<input>`, `<select>`, and `<textarea>` are forbidden by `custom/no-native-interactive` in `src/services/**/*.tsx`, except `_components` folders. Use installed components:
   - Actions/inputs: `Button`, `Chip`, `Input`, `InputGroup`, `Textarea`, `TextField` (label/help/error), `Form` (react-hook-form), `Select`, `Autocomplete`, `Checkbox`, `RadioGroup`, `Switch`, `SegmentedControl`.
-  - Dates/rich text: `DatePicker`, `TimePicker`, `MonthPicker`, `Calendar`, `Editor` (Tiptap).
+  - Dates/rich text: `DatePicker`, `TimePicker`, `MonthPicker`, `Calendar`, `ToolbarEditor` for writing and `MarkdownViewer` for showing what it saved. Course descriptions, lesson materials, notices, questions and comments are stored as markdown strings: never store or render HTML (`dangerouslySetInnerHTML` is not used). Bind the editor with `defaultValue` + `value` + `onChange`; `QNA_TOOLBAR` and `isBlankMarkdown` in `@/lib/markdown-content` serve short community text.
   - Overlays: `Dialog`, `Sheet`, `BottomSheet` (drag to dismiss), `Popover`, `DropdownMenu`, and `popup.confirm`/`popup.alert`/`popup.sheet` from `@/lib/popup`.
   - Notifications: `toast` from `@/lib/components/ui/toast` (never import `sonner` directly), `Alert`.
   - Display/data: `Card`, `Badge`, `Avatar`, `Skeleton`, `EmptyState`, `Separator`, `Tabs`, `Accordion`, `Collapsible`, `Table`, `DataTable` (server pagination), `Pagination`, `Pager`.

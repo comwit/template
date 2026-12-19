@@ -15,6 +15,8 @@ import {
 } from "@/lib/components/ui/select";
 import { LessonPlayer } from "./lesson-player";
 import { LessonList } from "./lesson-list";
+import { MarkdownViewer } from "@/lib/components/ui/markdown-viewer";
+import { sectionMarkdown } from "@/lib/markdown-content";
 import { QnaPanel } from "./qna-panel";
 import { ReviewForm } from "./review-form";
 import { LearnSkeleton } from "./skeleton";
@@ -236,9 +238,9 @@ export default function Learn({
                 )}
               </div>
               {lesson.content ? (
-                <div
-                  className="text-body"
-                  dangerouslySetInnerHTML={{ __html: lesson.content }}
+                <MarkdownViewer
+                  value={lesson.content}
+                  className={sectionMarkdown}
                 />
               ) : null}
             </>

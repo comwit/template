@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { useContent } from "@/services/app/state/content";
+import { MarkdownViewer } from "@/lib/components/ui/markdown-viewer";
+import { sectionMarkdown } from "@/lib/markdown-content";
+import { cn } from "@/lib/utils/cn";
 import { siteText, courseText } from "@/lib/ui-text";
 
 export { NoticeDetailSkeleton } from "./skeleton";
@@ -30,9 +33,9 @@ export default function NoticeDetail({ noticeId }: { noticeId: string }) {
           <p className="mt-1 text-body-sm text-muted-foreground">
             {notice.publishedLabel ?? notice.createdLabel}
           </p>
-          <div
-            className="mt-6 text-body"
-            dangerouslySetInnerHTML={{ __html: notice.content }}
+          <MarkdownViewer
+            value={notice.content}
+            className={cn("mt-6", sectionMarkdown)}
           />
         </>
       )}

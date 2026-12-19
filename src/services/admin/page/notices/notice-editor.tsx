@@ -3,7 +3,7 @@ import { Button } from "@/lib/components/ui/button";
 import { Input } from "@/lib/components/ui/input";
 import { TextField } from "@/lib/components/ui/text-field";
 import { Checkbox } from "@/lib/components/ui/checkbox";
-import { Editor } from "@/lib/components/ui/editor";
+import { ToolbarEditor } from "@/lib/components/ui/toolbar-editor";
 import { Alert } from "@/lib/components/ui/alert";
 import {
   Dialog,
@@ -91,7 +91,8 @@ export function NoticeEditor(props: {
           </div>
           <div className="space-y-1.5">
             <p className="text-label font-medium">내용</p>
-            <Editor
+            <ToolbarEditor
+              defaultValue={d.content}
               value={d.content}
               onChange={(content) => props.onChange({ ...d, content })}
               aria-label="공지 내용"

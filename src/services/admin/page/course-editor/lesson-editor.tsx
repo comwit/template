@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
 import { Input } from "@/lib/components/ui/input";
 import { TextField } from "@/lib/components/ui/text-field";
 import { Checkbox } from "@/lib/components/ui/checkbox";
-import { Editor } from "@/lib/components/ui/editor";
+import { ToolbarEditor } from "@/lib/components/ui/toolbar-editor";
 import {
   Select,
   SelectTrigger,
@@ -152,8 +152,9 @@ export function LessonEditor(props: {
             레슨 자료
           </AccordionTrigger>
           <AccordionContent>
-            <Editor
+            <ToolbarEditor
               aria-label={`${name} 자료`}
+              defaultValue={l.content}
               value={l.content}
               onChange={(content) => props.onChange({ content })}
             />
