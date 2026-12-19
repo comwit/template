@@ -6,7 +6,9 @@ import { useCommunity } from "@/services/app/state/community";
 import { courseText } from "@/lib/ui-text";
 import { Button } from "@/lib/components/ui/button";
 import { Input } from "@/lib/components/ui/input";
-import { Editor } from "@/lib/components/ui/editor";
+import { MarkdownViewer } from "@/lib/components/ui/markdown-viewer";
+import { ToolbarEditor } from "@/lib/components/ui/toolbar-editor";
+import { isBlankMarkdown, QNA_TOOLBAR } from "@/lib/markdown-content";
 import { Pager } from "@/lib/components/ui/pager";
 
 // 읽는 상태: useCatalog questions(.load({ courseId, lessonId, page })), question(펼친 질문만 .load(id)) / useCommunity isSaving.
@@ -55,9 +57,9 @@ export function QnaPanel({
           value={title}
           onChange={(event) => setTitle(event.target.value)}
         />
-        <Editor
+        <ToolbarEditor
           key={askKey}
-          value={content}
+          toolbar={QNA_TOOLBAR}
           onChange={setContent}
           placeholder="궁금한 점을 적어주세요."
           aria-label="질문 내용"
@@ -65,7 +67,11 @@ export function QnaPanel({
         <Button
           type="button"
           className="w-fit"
-          disabled={community.isSaving || title.trim().length < 2 || !content.trim()}
+          disabled={
+            community.isSaving ||
+            title.trim().length < 2 ||
+            isBlankMarkdown(content)
+          }
           onClick={async () => {
             const id = await community.actions.askQuestion({
               courseId,
@@ -124,10 +130,7 @@ export function QnaPanel({
                     </p>
                   ) : (
                     <>
-                      <div
-                        className="text-body"
-                        dangerouslySetInnerHTML={{ __html: expanded.content }}
-                      />
+                      <MarkdownViewer value={expanded.content} />
                       <ul className="flex flex-col gap-2">
                         {expanded.comments.map((entry) => (
                           <li key={entry.id}>
@@ -136,16 +139,13 @@ export function QnaPanel({
                               {entry.authorName} · {entry.createdLabel}
                               {entry.isAnswer ? " · 답변" : ""}
                             </p>
-                            <div
-                              className="text-body"
-                              dangerouslySetInnerHTML={{ __html: entry.content }}
-                            />
+                            <MarkdownViewer value={entry.content} />
                           </li>
                         ))}
                       </ul>
-                      <Editor
+                      <ToolbarEditor
                         key={`${expanded.id}-${commentKey}`}
-                        value={comment}
+                        toolbar={QNA_TOOLBAR}
                         onChange={setComment}
                         placeholder="댓글을 남겨주세요."
                         aria-label="댓글 내용"
@@ -154,7 +154,7 @@ export function QnaPanel({
                         type="button"
                         variant="outline"
                         className="w-fit"
-                        disabled={community.isSaving || !comment.trim()}
+                        disabled={community.isSaving || isBlankMarkdown(comment)}
                         onClick={async () => {
                           const id = await community.actions.comment({
                             questionId: expanded.id,

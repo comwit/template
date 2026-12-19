@@ -1,5 +1,5 @@
 "use client";
-import { Editor } from "@/lib/components/ui/editor";
+import { ToolbarEditor } from "@/lib/components/ui/toolbar-editor";
 import { AdminSection } from "@/services/admin/_components";
 import { ImageUpload } from "@/services/admin/page/courses/image-upload";
 import type { ProductInput } from "@/services/admin/state/products";
@@ -23,8 +23,9 @@ export function DescriptionSection(props: {
         />
       </AdminSection>
       <AdminSection title="소개">
-        <Editor
+        <ToolbarEditor
           aria-label="상품 소개"
+          defaultValue={props.draft.description}
           value={props.draft.description}
           onChange={(description) => props.onChange({ description })}
         />
