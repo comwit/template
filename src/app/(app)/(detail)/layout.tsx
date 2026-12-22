@@ -1,3 +1,4 @@
+import { DesktopShopNavigation } from "@/services/app/page/layout/shop-header";
 import type { ReactNode } from "react";
 
 import { AppGroupLayout } from "@/lib/components/ui/app-group-layout";
@@ -8,5 +9,10 @@ import { AppGroupLayout } from "@/lib/components/ui/app-group-layout";
  * Keep it the top-most element; follow src/app/.ai.md for product routes and SEO variants.
  */
 export default function DetailLayout({ children }: { children: ReactNode }) {
-  return <AppGroupLayout>{children}</AppGroupLayout>;
+  return (
+    <AppGroupLayout>
+      <DesktopShopNavigation />
+      {children}
+    </AppGroupLayout>
+  );
 }

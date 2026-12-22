@@ -2,7 +2,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
 import { expect, userEvent, within, waitFor } from "storybook/test";
-import { TabShell } from "@/lib/components/ui/app-shell";
+import TopLevelLayout from "@/app/(app)/(top-level)/layout";
 import Products from "@/services/app/page/products";
 import { product } from "../fixtures";
 import { catalog } from "../mocks/app-api/catalog";
@@ -35,7 +35,7 @@ function FilterRoute() {
     Promise.resolve({ category: first.id, search: "코튼" }),
   );
   return (
-    <TabShell>
+    <TopLevelLayout>
       <div
         onClickCapture={(e) => {
           const link = (e.target as HTMLElement).closest<HTMLAnchorElement>(
@@ -54,7 +54,7 @@ function FilterRoute() {
       >
         <Products searchParams={params} />
       </div>
-    </TabShell>
+    </TopLevelLayout>
   );
 }
 const meta = {

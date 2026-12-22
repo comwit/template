@@ -2,7 +2,7 @@
 
 import { keepPreviousKey } from "@/lib/state";
 import { useCatalog } from "@/services/app/state/catalog";
-import { storefrontText } from "@/lib/ui-text";
+import { useMobile } from "@comwit/ui";
 import { Purchase } from "./purchase";
 import { ProductNotFound } from "./not-found";
 
@@ -23,6 +23,7 @@ export default function ProductDetail({
 }: {
   productId: string | undefined;
 }) {
+  const { isMobile } = useMobile();
   const catalog = useCatalog((state) => ({
     // 뒤로 가는 동안 라우터에서 ID가 사라져도 이 화면의 마지막 조회를 유지한다.
     detail: state.detail.suspend(productId ?? keepPreviousKey),
@@ -37,8 +38,15 @@ export default function ProductDetail({
 
   // 이 템플릿의 목록 항목은 곧 상세(같은 presentProduct)라 `isPartial` 동안에도 모든 필드가 있다.
   // 상세에만 있는 필드를 더하면 `catalog.detail.isPartial ? <SectionBones /> : <Section data={product.x} />` 로 가른다.
+  const purchase = (
+    <Purchase key={product.id} product={product} mobile={isMobile} />
+  );
   return (
-    <main aria-busy={catalog.detail.isPartial} className="shop-detail">
+    <main
+      aria-busy={catalog.detail.isPartial}
+      className="shop-detail"
+      data-mobile={isMobile || undefined}
+    >
       <div className="shop-gallery">
         {product.images.map((image, index) => (
           <img
@@ -55,8 +63,9 @@ export default function ProductDetail({
         <h1>{product.name}</h1>
         <p className="shop-price">{product.priceLabel}</p>
         <p className="shop-description">{product.description}</p>
-        <Purchase key={product.id} product={product} />
+        {!isMobile && purchase}
       </section>
+      {isMobile && purchase}
     </main>
   );
 }

@@ -34,8 +34,12 @@
   justify-content: space-between;
   gap: 24px;
   padding: 18px max(20px, calc((100vw - 1280px) / 2));
+  padding-top: calc(18px + env(safe-area-inset-top));
   border-bottom: 1px solid var(--border);
   background: var(--background);
+}
+[data-pwa-install-banner] + .shop-header {
+  padding-top: 14px;
 }
 .shop-wordmark {
   font-size: 24px;
@@ -152,15 +156,34 @@
 .shop-purchase-actions > * {
   flex: 1;
 }
+/* Give sticky actions a full-height parent even on a short product.
+   The action row owns the bottom inset and reserves its own space in flow. */
+.shop-product-screen:has(.shop-buy-bar) {
+  padding-bottom: 0;
+}
+.shop-product-screen > div:has(> .shop-detail[data-mobile]),
+.shop-detail[data-mobile] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.shop-detail[data-mobile] {
+  width: 100%;
+  gap: 0;
+  margin: 0 auto;
+  padding: 0;
+}
 .shop-buy-bar {
-  position: fixed;
-  z-index: 40;
-  inset: auto 0 0;
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  flex: none;
+  z-index: var(--z-appbar);
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+  padding: 12px max(20px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
   background: var(--background);
   border-top: 1px solid var(--border);
 }
@@ -204,7 +227,7 @@
 .shop-loading {
   padding: 32px;
 }
-@media (max-width: 767px) {
+@media (max-width: 768px) {
   .shop-product-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 28px 12px;
@@ -213,14 +236,18 @@
     padding: 24px 16px;
   }
   .shop-header {
-    padding: 14px 20px;
+    padding: calc(14px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 14px max(20px, env(safe-area-inset-left));
   }
   .shop-wordmark {
     font-size: 20px;
   }
   .shop-detail {
     display: block;
-    padding: 0 0 100px;
+    padding: 0;
+  }
+  .shop-detail > .shop-gallery,
+  .shop-detail > .shop-product-info {
+    flex: none;
   }
   .shop-product-info {
     padding: 24px 20px;

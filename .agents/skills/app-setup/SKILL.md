@@ -8,6 +8,14 @@ description: One-time mobile app setup with bottom tabs, fullscreen details, app
 Use once, before the first app screen, when the user asks for a mobile app, bottom navigation or tab screens.
 Read https://library.comwit.io/ui/llms/mobile.txt completely and follow it; its "Comwit Template projects" section runs this skill's installer and cleanup.
 
+Group chrome by its lifetime. Put a tab-only header and install banner in
+`TabShell top` under `(top-level)`. Details own one reveal bar. Keep a single
+app scroller and the unkeyed group/page boundaries. Read the
+[Next.js Cache Components guide](https://ssgoi.dev/llms/frameworks/nextjs.txt)
+and [scroll restoration guide](https://ssgoi.dev/llms/scroll-restoration.txt)
+before changing transitions. Check a scrolled tab → detail → Back, including
+the first frame and the restored list position.
+
 ## Shop branch
 
 This branch already installs the shell, route groups, PWA and boundary test.

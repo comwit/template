@@ -3,7 +3,6 @@
 import { AppShell } from "@/lib/components/ui/app-shell";
 import { APP_TABS } from "./app-tabs";
 
-import { ShopHeader } from "./shop-header";
 import { useUser, type User } from "@/services/app/state/user";
 
 /**
@@ -26,9 +25,5 @@ export function AppLayoutClient({
   // null is a successful confirmed anonymous result; do not skip it with hydrate(null).
   useUser.hydrate({ me: { data: initialUser } });
 
-  return (
-    <AppShell tabs={APP_TABS} top={<ShopHeader />}>
-      {children}
-    </AppShell>
-  );
+  return <AppShell tabs={APP_TABS}>{children}</AppShell>;
 }
