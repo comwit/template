@@ -1,6 +1,5 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   UserRoundCog,
@@ -56,17 +55,16 @@ export function AdminLayoutContent({
 }: {
   children: React.ReactNode;
 }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const adminUser = useAdminUser((state) => ({ actions: state.actions }));
+  const adminUser = useAdminUser((state) => ({
+    me: state.me.data,
+    actions: state.actions,
+  }));
 
   async function handleSignOut() {
     await adminUser.actions.signOut();
-    router.push(adminRoutes.login);
   }
 
-  if (decodeURIComponent(pathname) === adminRoutes.login)
-    return <>{children}</>;
+  if (!adminUser.me) return null;
 
   return (
     <AdminShell
