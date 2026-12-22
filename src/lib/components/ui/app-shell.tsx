@@ -124,7 +124,8 @@ function AppShell({
 function ExpandChromeOnRouteChange() {
   const pathname = usePathname();
   const { expand } = useScrollChrome();
-  React.useEffect(() => {
+  // Reset before paint so a detail never enters with the previous tab’s hidden bar.
+  React.useLayoutEffect(() => {
     expand();
   }, [expand, pathname]);
   return null;

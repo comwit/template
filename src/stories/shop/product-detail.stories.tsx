@@ -1,6 +1,8 @@
 /* oxlint-disable custom/kebab-case-filename -- Storybook CSF convention. */
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Suspense, useState } from "react";
+import DetailLayout from "@/app/(app)/(detail)/layout";
+import { DetailScreen } from "@/lib/components/ui/app-screen";
 import { Button } from "@/lib/components/ui/button";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import ProductDetail, {
@@ -13,9 +15,17 @@ import { product } from "../fixtures";
 /** 정식 라우트 `products/[id]` 와 같은 경계: 상세 뼈대 fallback 안에서 뷰 하나가 `.suspend(id)` 한다. */
 function Route({ productId }: { productId: string | undefined }) {
   return (
-    <Suspense fallback={<ProductDetailSkeleton />}>
-      <ProductDetail productId={productId} />
-    </Suspense>
+    <DetailLayout>
+      <DetailScreen
+        fallback="/products"
+        title="상품"
+        className="shop-product-screen"
+      >
+        <Suspense fallback={<ProductDetailSkeleton />}>
+          <ProductDetail productId={productId} />
+        </Suspense>
+      </DetailScreen>
+    </DetailLayout>
   );
 }
 
@@ -76,6 +86,19 @@ export const Default: Story = {
         name: product.name,
       }),
     ).toBeVisible();
+  },
+};
+
+export const LongProduct: Story = {
+  name: "긴 상품 설명 · 하단 구매 바",
+  parameters: {
+    apiMock: {
+      data: {
+        products: [
+          { ...product, description: (product.description + "\n").repeat(60) },
+        ],
+      },
+    },
   },
 };
 

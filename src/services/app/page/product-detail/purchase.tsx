@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useMobile } from "@comwit/ui";
 import type { ProductView } from "@/lib/commerce";
 import { useCart } from "@/services/app/state/cart";
 import { useUser } from "@/services/app/state/user";
@@ -15,8 +14,13 @@ import {
   BottomSheetHeader,
   BottomSheetTitle,
 } from "@/lib/components/ui/bottom-sheet";
-export function Purchase({ product }: { product: ProductView }) {
-  const { isMobile } = useMobile();
+export function Purchase({
+  product,
+  mobile,
+}: {
+  product: ProductView;
+  mobile: boolean;
+}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [skuId, setSkuId] = useState("");
@@ -119,19 +123,19 @@ export function Purchase({ product }: { product: ProductView }) {
       )}
     </div>
   );
-  return isMobile ? (
+  return mobile ? (
     <>
+      {added && (
+        <p role="status">
+          장바구니에 담았어요. <Link href="/cart">장바구니 보기</Link>
+        </p>
+      )}
       <div className="shop-buy-bar">
         <span>{product.priceLabel}</span>
         <Button disabled={!canBuy} onClick={() => setOpen(true)}>
           {canBuy ? "옵션 선택" : "품절"}
         </Button>
       </div>
-      {added && (
-        <p role="status">
-          장바구니에 담았어요. <Link href="/cart">장바구니 보기</Link>
-        </p>
-      )}
       <BottomSheet open={open} onOpenChange={setOpen}>
         <BottomSheetContent>
           <BottomSheetHeader>

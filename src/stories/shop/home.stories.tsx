@@ -6,13 +6,13 @@ import Home, {
   NewArrivals,
   NewArrivalsSkeleton,
 } from "@/services/app/page/home";
-import { TabShell } from "@/lib/components/ui/app-shell";
+import TopLevelLayout from "@/app/(app)/(top-level)/layout";
 import { product } from "../fixtures";
 const meta = {
   title: "쇼핑몰/홈",
   parameters: { nextjs: { navigation: { pathname: "/" } } },
   render: () => (
-    <TabShell>
+    <TopLevelLayout>
       <Home
         newArrivals={
           <Suspense fallback={<NewArrivalsSkeleton />}>
@@ -20,7 +20,7 @@ const meta = {
           </Suspense>
         }
       />
-    </TabShell>
+    </TopLevelLayout>
   ),
 } satisfies Meta;
 export default meta;
