@@ -15,8 +15,8 @@ importers:
         specifier: 2.8.1
         version: 2.8.1(react@19.2.4)
       '@comwit/ui':
-        specifier: 0.12.0
-        version: 0.12.0(6d81ffff785281af65cdd7777febfbd1)
+        specifier: 0.12.1
+        version: 0.12.1(6d81ffff785281af65cdd7777febfbd1)
       '@gsap/react':
         specifier: ^2.1.1
         version: 2.1.2(gsap@3.15.0)(react@19.2.4)
@@ -148,8 +148,8 @@ importers:
         specifier: ^19
         version: 19.2.3(@types/react@19.2.15)
       comwit-ui:
-        specifier: 0.16.0
-        version: 0.16.0
+        specifier: 0.16.1
+        version: 0.16.1
       drizzle-kit:
         specifier: ^0.31.10
         version: 0.31.10
@@ -357,8 +357,8 @@ packages:
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
 
-  '@comwit/ui@0.12.0':
-    resolution: {integrity: sha512-q+WXG5KqnqFu0PUa5JS64888H0LifWaLx7FE1quamhjdotatQuuPTcUGglxaD65+xiRuBqplNJRDN+gqcnZ7Kw==}
+  '@comwit/ui@0.12.1':
+    resolution: {integrity: sha512-vkERZrfRn9HUWgbRsuHTbe1n0KZCfPbKJ6+K9qq5YG9n6XQWY47mJfK5gPSvrCRIX+4EY45VEnQ95v/aae5gtw==}
     peerDependencies:
       '@codemirror/language': ^6.13.1
       '@lezer/highlight': ^1.2.5
@@ -2592,8 +2592,8 @@ packages:
     resolution: {integrity: sha512-H+y0Jo/T1RZ9qPP4Eh1pkcQcLRglraJaSLoyOtHxu6AapkjWVCy2Sit1QQ4x3Dng8qDlSsZEet7g5Pq06MvTgw==}
     engines: {node: '>=20'}
 
-  comwit-ui@0.16.0:
-    resolution: {integrity: sha512-qk0ZkMTm6MOjbgJ6fCmzA9M9HU5n6A8nNL29uP3ouUSovds8Xl/z8X/dkSncBARXcYAkn1yKf6vX9lD5TlBd5Q==}
+  comwit-ui@0.16.1:
+    resolution: {integrity: sha512-aX3ScLsukwjkwACO5f4HE61a7FfI5S7ROHfVsmlFlIfZbb3TzSvoPSrkwJhzPboJHTCM1lrymeLpmk2WHr0CXg==}
     engines: {node: '>=18'}
     hasBin: true
 
@@ -4479,7 +4479,7 @@ snapshots:
       es-toolkit: 1.46.1
       react: 19.2.4
 
-  '@comwit/ui@0.12.0(6d81ffff785281af65cdd7777febfbd1)':
+  '@comwit/ui@0.12.1(6d81ffff785281af65cdd7777febfbd1)':
     dependencies:
       '@floating-ui/react-dom': 2.1.8(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       '@react-aria/label': 3.8.1(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
@@ -6139,7 +6139,7 @@ snapshots:
 
   commander@14.0.3: {}
 
-  comwit-ui@0.16.0: {}
+  comwit-ui@0.16.1: {}
 
   concat-map@0.0.1: {}
 
