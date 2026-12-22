@@ -1,6 +1,5 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { LayoutDashboardIcon, UserRoundCogIcon } from '@comwit/ui/icons'
 
 import { BrandMark } from '@/lib/components/brand-mark'
@@ -13,11 +12,19 @@ import { AdminShell, type AdminNavGroup } from '@/services/admin/_components'
 const navGroups: AdminNavGroup[] = [
   {
     label: '운영',
-    items: [{ label: '대시보드', href: adminRoutes.dashboard, icon: LayoutDashboardIcon }],
+    items: [
+      {
+        label: '대시보드',
+        href: adminRoutes.dashboard,
+        icon: LayoutDashboardIcon,
+      },
+    ],
   },
   {
     label: '설정',
-    items: [{ label: '내 계정', href: adminRoutes.account, icon: UserRoundCogIcon }],
+    items: [
+      { label: '내 계정', href: adminRoutes.account, icon: UserRoundCogIcon },
+    ],
   },
 ]
 
@@ -31,14 +38,21 @@ const adminBrand = (
 )
 
 /** Keep user subscriptions and UI in children of the hydration adapter. */
-export function AdminLayoutContent({ children }: { children: React.ReactNode }) {
-  const router = useRouter()
-  const adminUser = useAdminUser((state) => ({ actions: state.actions }))
+export function AdminLayoutContent({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  const adminUser = useAdminUser((state) => ({
+    me: state.me.data,
+    actions: state.actions,
+  }))
 
   async function handleSignOut() {
     await adminUser.actions.signOut()
-    router.push(adminRoutes.login)
   }
+
+  if (!adminUser.me) return null
 
   return (
     <AdminShell

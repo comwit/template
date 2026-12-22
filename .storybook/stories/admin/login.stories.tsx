@@ -7,7 +7,10 @@ const meta = {
   id: 'admin-login',
   title: '어드민/로그인',
   component: Login,
-  parameters: { nextjs: { navigation: { pathname: adminRoutes.login } } },
+  parameters: {
+    serviceShell: 'none',
+    nextjs: { navigation: { pathname: adminRoutes.login } },
+  },
 } satisfies Meta<typeof Login>
 
 export default meta
@@ -17,9 +20,17 @@ export const Filled: Story = {
   name: '입력 완료',
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await userEvent.type(canvas.getByLabelText('이메일', { exact: false }), 'admin@example.com')
-    await userEvent.type(canvas.getByLabelText('비밀번호', { exact: false }), 'example-password')
-    await expect(canvas.getByLabelText('이메일', { exact: false })).toHaveValue('admin@example.com')
+    await userEvent.type(
+      canvas.getByLabelText('이메일', { exact: false }),
+      'admin@example.com',
+    )
+    await userEvent.type(
+      canvas.getByLabelText('비밀번호', { exact: false }),
+      'example-password',
+    )
+    await expect(canvas.getByLabelText('이메일', { exact: false })).toHaveValue(
+      'admin@example.com',
+    )
     await expect(canvas.getByRole('button', { name: '로그인' })).toBeEnabled()
   },
 }

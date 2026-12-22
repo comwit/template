@@ -223,12 +223,22 @@ If the project was scaffolded with mock state/auth files, swap them for the real
 
 The generic references use `{service}Auth` / `get{Service}ServerSession` you
 created in steps 5–6. Adapt the `User` shape and hook name if the state domain
-uses a prefixed hook (e.g. `useAdminUser`).
+uses a prefixed hook (e.g. `useAdminUser`). For admin `getMe`, return `null`
+unless `session.user.role === "admin"` and the user is not banned, matching
+the console and API authorization policy. Do not redirect public login to the
+console merely because a session/user exists.
 
 The admin auth action reference deliberately has no `signUp` action. It uses
 `adminRoutes.dashboard` / `adminRoutes.login` and connects
 `adminAuth.changePassword` with `revokeOtherSessions: true`. Keep the template's
-protected `adminRoutes.account` page and its navigation entry.
+protected `adminRoutes.account` page and its navigation entry. Auth actions own
+post-login/logout navigation; layout click handlers only await the action.
+A failed sign-out must keep the user seed and page until sign-out succeeds.
+
+For admin, preserve the existing guarded `services/admin/page/layout/index.tsx`
+when adapting the generic layout reference. Its only route-level parent is
+`src/app/(admin)/admin/(dashboard)/layout.tsx`; the shared admin layout and
+public login must never acquire the console shell or its hydration adapter.
 
 #### Resolve basic auth before rendering the service
 
@@ -375,7 +385,13 @@ session handling stay in a Server Component layout:
 - Group protected routes under a route group, e.g. `src/app/({service})/(protected)/...` or `src/app/({service})/{service}/(protected)/...`.
 - Keep the login page OUTSIDE that group. Admin account/password pages stay
   inside the protected group; there is no admin signup page.
-- Create `{...}/(protected)/layout.tsx`:
+- For **admin**, keep the existing `(dashboard)` route group. Its layout mounts
+  the null Suspense boundary and `services/admin/page/layout/index.tsx`; place
+  the real session, `role === "admin"`, and banned-user checks there **before**
+  `getMe` hydration and the console shell. The shared `/admin/layout.tsx` stays
+  metadata-only and `/admin/login` stays outside the protected group. Do not
+  wrap login in the console and hide it with pathname checks or client effects.
+- For another service, create `{...}/(protected)/layout.tsx`:
 
   ```tsx
   import { redirect } from 'next/navigation'
