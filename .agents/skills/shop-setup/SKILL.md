@@ -43,6 +43,10 @@ persisted document; verify its saved content appears through the public API.
 Preserve the shared `isMobile` decision: SSGOI transition callbacks use their
 `isMobile`, interactive components use the existing `useMobile().isMobile`.
 Never add UA checks, another matchMedia/innerWidth condition, or desktop app motion.
+Keep the mobile store header and install banner in the tab group. Check the
+single reveal bar on details, the transparent margins around the glass tabs,
+and the sticky purchase row on both short and long products. Verify a scrolled
+catalog → product → Back with its filter and scroll intact (see `docs/shop-design.md`).
 
 Follow the existing `src/stories/` CSF stories, `.storybook/main.ts` public API
 mock aliases and `src/stories/mocks/` fixtures. Add or update stories for the
