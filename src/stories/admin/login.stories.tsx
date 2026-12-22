@@ -2,7 +2,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import LoginPage from "@/services/admin/page/login";
 import { adminRoutes } from "@/lib/admin-routes";
-import { adminPageDecorators, adminPageParameters } from "./preview";
+import { adminPageParameters } from "./preview";
 import { expect, userEvent, within } from "storybook/test";
 import { adminAuth } from "../mocks/auth-client";
 
@@ -10,7 +10,6 @@ const meta = {
   id: "admin-login",
   title: "어드민/로그인",
   component: LoginPage,
-  decorators: adminPageDecorators,
   parameters: {
     ...adminPageParameters(adminRoutes.login),
     apiMock: { data: { adminUser: null } },

@@ -10,7 +10,9 @@ async function _getMe(): Promise<User | null> {
   // Preserve Better Auth's cookie cache and its session recheck on cache miss/expiry.
   // Admin retains DB-authoritative reads. No extra member/profile queries here.
   const session = await getAdminServerSession();
-  if (!session?.user) return null;
+  // Match the protected console/API policy; a user alone is not an administrator.
+  if (!session?.user || session.user.role !== "admin" || session.user.banned)
+    return null;
 
   // convert the auth user into the User type
   return {
