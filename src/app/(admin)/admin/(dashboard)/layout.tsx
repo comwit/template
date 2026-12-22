@@ -1,13 +1,17 @@
-import { redirect } from "next/navigation";
-import { getAdminServerSession } from "@/server/auth/admin";
-import { adminRoutes } from "@/lib/admin-routes";
-export default async function ProtectedAdminLayout({
+import { Suspense } from "react";
+import { AdminLayout } from "@/services/admin/page/layout";
+
+// Keep request-time authentication below a null boundary with Cache Components.
+export const instant = false;
+
+export default function ProtectedAdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const session = await getAdminServerSession();
-  if (!session?.user || session.user.role !== "admin" || session.user.banned)
-    redirect(adminRoutes.login);
-  return <>{children}</>;
+  return (
+    <Suspense fallback={null}>
+      <AdminLayout>{children}</AdminLayout>
+    </Suspense>
+  );
 }

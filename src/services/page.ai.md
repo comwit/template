@@ -28,6 +28,10 @@ page/layout/
   └── content.tsx     # Optional child: user subscriptions + App UI
 ```
 
+- Admin is split structurally: the shared `/admin/layout.tsx` is metadata-only;
+  public `login` is outside `(dashboard)`. Only `(dashboard)/layout.tsx` mounts
+  the guarded server `AdminLayout` and console chrome. Do not branch on pathname
+  to hide a shared shell; public-prefix rewrites differ between server and browser.
 - The app-router service wrapper renders `<Suspense fallback={null}>` above the async service layout. Keep the installed session API inside this boundary; do not rerun auth scaffolding.
 - Server component (`index.tsx`): awaits basic `getMe()` and passes `initialUser: User | null` to the client adapter. Only Better Auth session/user fields belong in this result.
 - Client component (`client.tsx`): only calls `useUser.hydrate({ me: { data: initialUser } })` and renders children. Keep normal user-hook subscriptions, account effects, and interactive UI in child components (e.g. `content.tsx`). This prevents user mutations from rerendering the adapter and replaying an old server seed after logout. Consumers read `state.me.data` without initiating another load.

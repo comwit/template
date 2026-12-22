@@ -14,6 +14,7 @@ import {
   SheetTitle,
 } from "@/lib/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { getPathSuffix, INTERNAL_ADMIN_BASE_PATH } from "@/lib/admin-routes";
 
 export type AdminNavItem = { label: string; href: string; icon: LucideIcon };
 export type AdminNavGroup = { label: string; items: AdminNavItem[] };
@@ -34,9 +35,8 @@ type AdminShellProps = {
 };
 
 function isNavActive(href: string, pathname: string, homeHref: string) {
-  return href === homeHref
-    ? pathname === href
-    : pathname === href || pathname.startsWith(`${href}/`);
+  const suffix = getPathSuffix(pathname, href);
+  return href === homeHref ? suffix === "" : suffix !== null;
 }
 
 /**
@@ -52,13 +52,14 @@ export function AdminShell({
   homeHref,
   children,
 }: AdminShellProps) {
-  const rawPathname = usePathname();
-  let pathname = rawPathname;
-  try {
-    pathname = decodeURIComponent(rawPathname);
-  } catch {
-    /* Preserve malformed paths for the router. */
-  }
+  const sourcePathname = usePathname();
+  // Server rewrites and the browser's public prefix identify the same console page.
+  const internalSuffix = getPathSuffix(
+    sourcePathname,
+    INTERNAL_ADMIN_BASE_PATH,
+  );
+  const pathname =
+    internalSuffix === null ? sourcePathname : `${homeHref}${internalSuffix}`;
   const [open, setOpen] = useState(false);
 
   const sectionLabel =
