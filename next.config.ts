@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 import { readAppVersion } from "./scripts/app-version.mjs";
+import { frameHeaderRules } from "./scripts/frame-policy.mjs";
 import { createRequire } from "node:module";
+import { ADMIN_BASE_PATH } from "./src/lib/admin-routes";
 import { withServerFn } from "./src/lib/server-action/next";
 
 const require = createRequire(import.meta.url);
@@ -8,20 +10,16 @@ const require = createRequire(import.meta.url);
 const appVersion = readAppVersion();
 const STATIC_SHELL_CACHE_SECONDS = 365 * 24 * 60 * 60;
 // `next dev` runs with NODE_ENV=development, so preview hosts can embed the dev
-// server in an iframe. Production builds (build/start/deploy) refuse
-// cross-origin framing without any extra configuration.
-const allowCrossOriginFraming = process.env.NODE_ENV === "development";
-const frameProtectionHeaders = allowCrossOriginFraming
-  ? []
-  : [
-      {
-        source: "/:path*",
-        headers: [
-          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
-          { key: "X-Frame-Options", value: "SAMEORIGIN" },
-        ],
-      },
-    ];
+// server in an iframe. Production builds (build/start/deploy) let only the site
+// itself and the Comwit console frame a page (scripts/frame-policy.mjs).
+// Pages for signing in, paying, a signed-in account or managing the site are
+// never framed by another origin, the console included. Add the path here when
+// such a page gets a different address.
+const SELF_ONLY_FRAME_PATHS = [ADMIN_BASE_PATH, "/login", "/signup", "/checkout", "/account"];
+const frameProtectionHeaders = frameHeaderRules({
+  development: process.env.NODE_ENV === "development",
+  selfOnlyPaths: SELF_ONLY_FRAME_PATHS,
+});
 
 const nextConfig: NextConfig = {
   // Comwit Cloud's brrrd build adapter emits dist/brrrd during `next build`.
