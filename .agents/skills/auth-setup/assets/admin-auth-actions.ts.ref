@@ -61,7 +61,8 @@ export const userAuthActions = action<UserAuthActions>(({ state }) => {
       this.model.isLoading = true
 
       try {
-        await adminAuth.signOut()
+        const { error } = await adminAuth.signOut()
+        if (error) throw new Error(error.message)
         this.model.me.set(null)
         window.location.href = adminRoutes.login
       } finally {

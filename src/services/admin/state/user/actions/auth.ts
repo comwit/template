@@ -1,4 +1,5 @@
 import { action } from '@comwit/state'
+import { adminRoutes } from '@/lib/admin-routes'
 import type { User, UserActions } from '../types'
 import { user } from '../model'
 
@@ -11,7 +12,13 @@ export const userAuthActions = action<UserAuthActions>(({ state }) => {
   class UserAuthActions {
     private model = state(user)
 
-    async signIn({ email, password }: { email: string; password: string }): Promise<void> {
+    async signIn({
+      email,
+      password,
+    }: {
+      email: string
+      password: string
+    }): Promise<void> {
       this.model.isLoading = true
       try {
         const nextUser: User = {
@@ -41,7 +48,8 @@ export const userAuthActions = action<UserAuthActions>(({ state }) => {
       this.model.isLoading = true
       try {
         if (!currentPassword) throw new Error('현재 비밀번호를 입력해주세요.')
-        if (newPassword.length < 8) throw new Error('새 비밀번호는 8자 이상이어야 합니다.')
+        if (newPassword.length < 8)
+          throw new Error('새 비밀번호는 8자 이상이어야 합니다.')
       } finally {
         this.model.isLoading = false
       }
@@ -51,6 +59,7 @@ export const userAuthActions = action<UserAuthActions>(({ state }) => {
       this.model.isLoading = true
       try {
         this.model.me.set(null)
+        window.location.href = adminRoutes.login
       } finally {
         this.model.isLoading = false
       }

@@ -14,6 +14,7 @@ import {
   SheetTitle,
 } from '@/lib/components/ui/sheet'
 import { cn } from '@/lib/utils'
+import { getPathSuffix, INTERNAL_ADMIN_BASE_PATH } from '@/lib/admin-routes'
 
 export type AdminNavItem = { label: string; href: string; icon: IconComponent }
 export type AdminNavGroup = { label: string; items: AdminNavItem[] }
@@ -34,9 +35,8 @@ type AdminShellProps = {
 }
 
 function isNavActive(href: string, pathname: string, homeHref: string) {
-  return href === homeHref
-    ? pathname === href
-    : pathname === href || pathname.startsWith(`${href}/`)
+  const suffix = getPathSuffix(pathname, href)
+  return href === homeHref ? suffix === '' : suffix !== null
 }
 
 /**
@@ -52,13 +52,19 @@ export function AdminShell({
   homeHref,
   children,
 }: AdminShellProps) {
-  const pathname = usePathname()
+  const sourcePathname = usePathname()
+  // Proxy rewrites expose /admin on the server and the public prefix in the browser.
+  // Normalize both to the same navigation identity before rendering labels/aria-current.
+  const internalSuffix = getPathSuffix(sourcePathname, INTERNAL_ADMIN_BASE_PATH)
+  const pathname =
+    internalSuffix === null ? sourcePathname : `${homeHref}${internalSuffix}`
   const [open, setOpen] = useState(false)
 
   const sectionLabel =
     navGroups
       .flatMap((group) => group.items)
-      .find((item) => isNavActive(item.href, pathname, homeHref))?.label ?? breadcrumbRoot
+      .find((item) => isNavActive(item.href, pathname, homeHref))?.label ??
+    breadcrumbRoot
 
   async function handleSignOut() {
     setOpen(false)
@@ -122,7 +128,10 @@ export function AdminShell({
 
       {/* Mobile drawer: the same navigation in a left-side sheet. */}
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="left" className="flex w-72 flex-col gap-0 p-0 lg:hidden">
+        <SheetContent
+          side="left"
+          className="flex w-72 flex-col gap-0 p-0 lg:hidden"
+        >
           <SheetHeader className="h-16 justify-center px-5">
             <SheetTitle asChild>
               <div>{brand}</div>
@@ -146,14 +155,21 @@ export function AdminShell({
           >
             <MenuIcon className="size-5" aria-hidden="true" />
           </Button>
-          <nav className="flex items-center gap-1.5 text-label" aria-label="현재 위치">
+          <nav
+            className="flex items-center gap-1.5 text-label"
+            aria-label="현재 위치"
+          >
             <span className="text-muted-foreground">{breadcrumbRoot}</span>
             <span className="text-muted-foreground">/</span>
-            <span className="font-semibold text-foreground">{sectionLabel}</span>
+            <span className="font-semibold text-foreground">
+              {sectionLabel}
+            </span>
           </nav>
         </header>
 
-        <main className="flex-1 overflow-y-auto [scrollbar-gutter:stable]">{children}</main>
+        <main className="flex-1 overflow-y-auto [scrollbar-gutter:stable]">
+          {children}
+        </main>
       </div>
     </div>
   )

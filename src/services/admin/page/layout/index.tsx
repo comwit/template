@@ -1,12 +1,15 @@
+import { redirect } from 'next/navigation'
+import { adminRoutes } from '@/lib/admin-routes'
 import { adminUser } from '@/services/admin/api/user'
 import { AdminLayoutClient } from './client'
 
-/**
- * Await basic admin data below the parent App Router Suspense(fallback=null).
- * TODO(auth-setup): Replace the getMe mock with Better Auth session/basic profile reads
- * and add server session guards to protected routes. Load separate tables lazily.
+/** Only the protected (dashboard) route group renders this session boundary.
+ * TODO(auth-setup): replace mock getMe and enforce the admin session, role and ban here.
  */
 export async function AdminLayout({ children }: { children: React.ReactNode }) {
   const initialUser = await adminUser.getMe()
-  return <AdminLayoutClient initialUser={initialUser}>{children}</AdminLayoutClient>
+  if (!initialUser) redirect(adminRoutes.login)
+  return (
+    <AdminLayoutClient initialUser={initialUser}>{children}</AdminLayoutClient>
+  )
 }
