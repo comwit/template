@@ -10,6 +10,15 @@ import {
 import { drizzle } from "drizzle-orm/libsql/web";
 import * as schema from "./schema";
 
+/**
+ * Whether this project has a database yet. A new project starts without one, and
+ * on the dev server `src/app/(app)/layout.tsx` shows the first screen until it is connected.
+ */
+export const hasDatabase = () =>
+  Boolean(
+    process.env.DATABASE_URL?.trim() && process.env.COMWIT_CLOUD_TOKEN?.trim(),
+  );
+
 const readClientConfig = (): Config => {
   const url = process.env.DATABASE_URL?.trim();
   const authToken = process.env.COMWIT_CLOUD_TOKEN?.trim();
