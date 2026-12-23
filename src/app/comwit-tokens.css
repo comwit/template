@@ -80,6 +80,7 @@
   --glass-veil: #ffffff; /* Film of the blur, frosted, and fade variants. */
   --glass-edge: rgba(255, 255, 255, 0.5); /* Hairline around the rim. */
   --glass-outline: rgba(16, 24, 40, 0.1); /* Dark hairline that outlines glass on white. */
+  --glass-drop: rgb(118 120 130 / 0.16); /* Marker behind the active tab of the tab bar. */
   --glass-split-cool: rgba(110, 190, 255, 0.6); /* Light split at the left edge. */
   --glass-split-warm: rgba(255, 160, 120, 0.5); /* Light split at the right edge. */
   --glass-glow: rgba(255, 255, 255, 0.5); /* Light gathered under a press. */
@@ -233,6 +234,7 @@
   --glass-veil: #1e1f22;
   --glass-edge: rgba(255, 255, 255, 0.16);
   --glass-outline: rgba(0, 0, 0, 0.3);
+  --glass-drop: rgb(150 152 162 / 0.22);
   --glass-split-cool: rgba(110, 190, 255, 0.4);
   --glass-split-warm: rgba(255, 160, 120, 0.34);
   --glass-glow: rgba(255, 255, 255, 0.26);
@@ -982,18 +984,15 @@
   }
 
   /*
-   * The liquid marker of the bottom navigation, moved by BottomNav.Indicator. At rest it sits in the bar
-   * behind the icon; held or travelling it lifts above the icons, larger than the bar, and bends them.
+   * Keep the moving marker behind icons. Limit deformation even when an app still
+   * uses an older engine with a stronger spring.
    */
   .nav-indicator {
     z-index: 0;
-    --lift: var(--indicator-lift, 0);
+    --lift: clamp(0, var(--indicator-lift, 0), 1);
     translate: var(--indicator-shift, 0) 0;
-    scale: calc(var(--indicator-stretch-x, 1) * (1 + var(--lift) * 0.26))
-      calc(var(--indicator-stretch-y, 1) * (1 + var(--lift) * 0.46));
-  }
-  .nav-indicator[data-lifted] {
-    z-index: var(--z-raised);
+    scale: clamp(0.98, calc(var(--indicator-stretch-x, 1) + var(--lift) * 0.04), 1.12)
+      clamp(0.96, calc(var(--indicator-stretch-y, 1) + var(--lift) * 0.06), 1.06);
   }
   /* Pressed, the switch thumb becomes a clear drop wider than its track. */
   .switch-thumb {
@@ -1016,15 +1015,15 @@
     backdrop-filter: blur(1px) saturate(150%);
   }
   /*
-   * One drop of glass from rest to lift and back: only its size, light and shadow follow the lift, so nothing is
-   * swapped when it settles.
+   * A light gray, slightly see-through pool behind the active tab, with no rim or lens of its own: the capsule is
+   * the one piece of glass. It casts a faint shadow only while it is lifted, under a finger or on its way to
+   * another tab.
    */
-  .nav-indicator-lens {
+  .nav-indicator-drop {
     --drop: clamp(0, var(--indicator-lift, 0), 1);
-    box-shadow:
-      var(--glass-rim),
-      0 calc(2px + var(--drop) * 4px) calc(7px + var(--drop) * 11px)
-        rgb(16 24 40 / calc(0.14 + var(--drop) * 0.08));
+    background-color: var(--glass-drop);
+    box-shadow: 0 calc(var(--drop) * 2px) calc(var(--drop) * 10px)
+      rgb(16 24 40 / calc(var(--drop) * 0.1));
   }
 }
 
