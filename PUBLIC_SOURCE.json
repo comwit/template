@@ -214,7 +214,7 @@
     "scripts/lint.mjs": "692326b9dc22e0b43aa7916c3a0cbb5695d8a2302384e018e1c6fbe10b0729d8",
     "scripts/patch-next-router.mjs": "ba632c0fe1c3b246c186c165f23fd9303c2c30f520b62a7ebe1f7016a7e85357",
     "scripts/provision-admin.ts": "e4bbe77d2436dd83aebed52683b11401d5a2a88b99425beaca157820689c3836",
-    "scripts/run-server-script.mjs": "4d6f87132a7aed690d92f38c15b7f33281b9f578bc653bcc062f571af57c3ba9",
+    "scripts/run-server-script.mjs": "198147cf056ee8627010a2630846c1dc10c2a596c811c360ace64ab1ffaf0934",
     "scripts/seed/images.ts": "8ba7b449a654df847dd6e4642d9c09dd45ded787cf935079d5517c974f0a4ab8",
     "scripts/typecheck.mjs": "c7cb9d4e32714eccd7b8820f62c70018b5c8bdd8862d2b55b14900cdca6bd45c",
     "scripts/write-version.mjs": "28152304c486448f0d37a346d680f41ac596bc80e80d8a4981458e486155a498",

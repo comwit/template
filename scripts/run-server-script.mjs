@@ -17,6 +17,10 @@ await build({
   platform: "node",
   format: "esm",
   packages: "external",
+  // Next's entry points are CommonJS, so the ESM runner needs a require of its own.
+  banner: {
+    js: 'import { createRequire as makeRequire } from "node:module"; const require = makeRequire(import.meta.url);',
+  },
   alias: {
     "server-only": require.resolve("next/dist/compiled/server-only/empty.js"),
     "next/server": require.resolve("next/server"),
