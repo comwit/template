@@ -126,6 +126,6 @@ Storybook:  같은 페이지 → 같은 state → app-api / admin-api mock
 
 어드민은 `어드민/페이지/스토리`로, 수강생 화면은 `src/stories/course/{페이지}.stories.tsx`에 `강의/{페이지}` 제목으로 둡니다. 파생 프로젝트에서 수강생 화면을 채울 때는 스토리를 먼저 만들고 그 화면을 보면서 작업합니다.
 
-## 로컬 배포
+## 배포
 
-**Comwit CLI 0.1.13 이상**을 사용합니다. `comwit version`으로 확인하고, 낮은 버전이면 npm 설치는 `npm install -g comwit-cli@latest`, 단독 바이너리는 `comwit update`로 올린 뒤 다시 확인합니다. 계정과 기존 Cloud 프로젝트·앱을 확인하고 `pnpm run validate` → 커밋·푸시 → `pnpm run build` → `comwit deploy --project "$COMWIT_PROJECT" --app "$COMWIT_APP" --package dist/brrrd` 순서로 진행합니다. 반환된 빌드가 활성 빌드와 같은지, 배포 페이지와 이미지가 열리는지 확인하고 링크를 전달합니다. 도메인 목록이 비어 있으면 앱 정보의 `default_url`을 사용하며 새 도메인을 만들지 않습니다. 대상 환경값 로드, 상태 조회와 실패 복구는 [AGENTS.md의 Deploy](AGENTS.md#deploy)를 따릅니다. 호스팅된 `sandbox` 배포와 DB·스토리지·환경변수·cron의 MCP 흐름은 유지합니다.
+배포와 배포 환경변수는 Comwit MCP로 합니다. 변경을 모두 커밋·푸시하고 `publish_project`로 배포한 뒤 `get_deployment_status`로 확인합니다. 환경변수는 `list_envs`·`upsert_envs`·`delete_env`를 씁니다. MCP로 배포할 수 없을 때만 **Comwit CLI 0.1.13 이상**을 사용합니다. `comwit version`으로 확인하고, 낮은 버전이면 npm 설치는 `npm install -g comwit-cli@latest`, 단독 바이너리는 `comwit update`로 올린 뒤 다시 확인합니다. 계정과 기존 Cloud 프로젝트·앱을 확인하고 `pnpm run validate` → 커밋·푸시 → `pnpm run build` → `comwit deploy --project "$COMWIT_PROJECT" --app "$COMWIT_APP" --package dist/brrrd` 순서로 진행합니다. 반환된 빌드가 활성 빌드와 같은지, 배포 페이지와 이미지가 열리는지 확인하고 링크를 전달합니다. 도메인 목록이 비어 있으면 앱 정보의 `default_url`을 사용하며 새 도메인을 만들지 않습니다. CLI를 쓰는 조건, 대상 환경값 로드, 상태 조회와 실패 복구는 [AGENTS.md의 Deploy](AGENTS.md#deploy)를 따릅니다.
