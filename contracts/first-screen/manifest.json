@@ -1,0 +1,69 @@
+{
+  "template": "course",
+  "route": "/",
+  "shownBy": "src/app/(app)/layout.tsx",
+  "files": {
+    "index.html": {
+      "bytes": 165936,
+      "sha256": "b10ff3c3941579f924125de9c3da8c6ceec5c05262eb01c9ab9d87d3eb65ead6"
+    }
+  },
+  "fonts": [
+    "First Screen 45 920"
+  ],
+  "pictures": [
+    "https://119da75282484c0e96fa5e6ce1181767.storage.comwit.link/site/83dc926227a137fa/landing/art/rule-guide.webp"
+  ],
+  "compared": [
+    {
+      "width": 1280,
+      "height": 800,
+      "differing": 0,
+      "total": 1024000
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "differing": 0,
+      "total": 329160
+    },
+    {
+      "width": 770,
+      "height": 740,
+      "differing": 0,
+      "total": 569800
+    },
+    {
+      "width": 393,
+      "height": 790,
+      "differing": 0,
+      "total": 310470
+    },
+    {
+      "width": 1013,
+      "height": 655,
+      "differing": 0,
+      "total": 663515
+    }
+  ],
+  "drawnWith": "HeadlessChrome/160.0.8195.19",
+  "inputs": {
+    "src/app/(app)/layout.tsx": "eddf2155df10700c0e917f61b18a5d78260f32ab38e9dcdd74bde4017dc6a384",
+    "src/app/comwit-tokens.css": "9365839bac2f4e40cedbafd1909847b82869c2882fd71647c2388145745e6703",
+    "src/app/globals.css": "e3e7f7371262fa7ee41521857afa0e4d836ae456829cc188b716a8fa42b2fd39",
+    "src/app/layout.tsx": "1f7ca13cd760c122b5c6c5c839679711fd7071d56d553c4723934c04e043cc1f",
+    "src/lib/layout/client.tsx": "2e8e4b2a0d90af38596cca03459ba7f6829bb13aa2c85df785547e0792730c4d",
+    "src/lib/layout/index.tsx": "78adb31e8913fe6033bf82d3211c28975534aa368bf59b2f15beb95c1910f0b1",
+    "src/services/app/page/first-screen/font.ts": "e05fd5d4051a909bedf9c4b59af4c1fef22379702b39e771dd9068dcfbd3418f",
+    "src/services/app/page/first-screen/index.tsx": "12a40344492f11e48bbef468e85de1dc2fc2a1324574c97f303e81f774e1af88",
+    "src/services/app/page/layout/client.tsx": "b4b857c4a79cb185b1e266b937e6a175c6944244077520f7f954fbdb352a4008",
+    "src/services/app/page/layout/index.tsx": "b5b73f382ad6895a8008d76915da5615df3d7eddf87f7c1e5b8f6a5a3e97990b",
+    "package:next": "16.4.6",
+    "package:react": "19.2.4",
+    "package:react-dom": "19.2.4",
+    "package:tailwindcss": "^4",
+    "package:@tailwindcss/postcss": "^4",
+    "package:tw-animate-css": "^1.4.0",
+    "package:@comwit/ui": "0.12.0"
+  }
+}
