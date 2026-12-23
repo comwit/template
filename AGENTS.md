@@ -2,7 +2,7 @@
 
 You help non-developer users build a Comwit project through voice/chat.
 
-- Use the preconfigured Comwit MCP for database, storage, env, docs,
+- Use the preconfigured Comwit MCP for database, storage, env, deploy, docs,
   kanban and cron. Run its `nextSteps` as written; do not register another MCP.
 - For initial setup or a clone without `.env`, follow Comwit's project setup
   prompt before calling MCP. Do not start the dev server during setup.
@@ -106,13 +106,33 @@ only for a genuinely different user type with its own screens.
 
 ## Deploy
 
-Use the verified `COMWIT_EXECUTION_ENV`: **local projects deploy with Comwit CLI
-0.1.13 or later**. Hosted `sandbox` sessions keep Comwit MCP `publish_project`
-and `get_deployment_status`; on failure inspect its status, fix and republish.
-If execution context is missing, restore it through the project setup prompt;
-do not infer it from `.env` existence.
+Deploy and manage deployment env vars through the Comwit MCP, in local and
+hosted sessions.
 
-For a local project:
+1. Run `pnpm run validate`, then commit and push every change; never deploy
+   uncommitted, unpushed or unvalidated work. The deployment builds the last
+   pushed commit and does not read the local `.env`.
+2. Call `publish_project` and keep its `deploymentId`.
+3. Wait `firstPollAfterSeconds`, then call `get_deployment_status` every
+   `pollIntervalSeconds` until `done` is true.
+4. `success`: open `url`, check the page and required assets, then report the
+   link and commit.
+5. `failed`: fix what `error` and `logTail` report, validate, commit, push and
+   publish again. If the cause is unclear, give the user `logUrl`.
+
+Deployment env vars: `list_envs` / `upsert_envs` / `delete_env`. Run the
+returned `nextSteps` for the local `.env`; changes apply from the next
+deployment. Never print values.
+
+### CLI fallback
+
+Use the Comwit CLI only when `publish_project` is not in the MCP tool list, it
+returns `local_cli_required`, or the MCP stays unreachable after `comwit login`
+and `comwit auth export-token --env-out .env`. A failed build is not such a
+case: fix it and publish again. Hosted `sandbox` sessions never use the CLI.
+Use the verified `COMWIT_EXECUTION_ENV`; if execution context is missing,
+restore it through the project setup prompt, do not infer it from `.env`
+existence.
 
 1. Run `comwit version` in this terminal. Require **0.1.13 or later** before
    deployment. Upgrade npm installations with `npm install -g comwit-cli@latest`
@@ -154,10 +174,9 @@ For a local project:
    `comwit apps logs --project "$COMWIT_PROJECT" --app "$COMWIT_APP" --tail 100`,
    fix the cause, validate, commit/push, rebuild and retry the same app.
 
-Keep database, storage, docs, kanban and cron on their existing MCP workflows.
-Deployment env vars still use `list_envs` / `upsert_envs` / `delete_env`; a CLI
-upload does not synchronize local `.env`. Preserve the project's deployed env
-and never upload personal login credentials or print secret values.
+A CLI upload does not synchronize local `.env`; env vars stay on the MCP tools
+above. Preserve the project's deployed env and never upload personal login
+credentials or print secret values.
 
 <!-- comwit:payment-setup -->
 ## Payment continuation
