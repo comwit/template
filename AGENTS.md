@@ -141,14 +141,21 @@ only for a genuinely different user type with its own screens.
 Deploy and manage deployment env vars through the Comwit MCP, in local and
 hosted sessions.
 
-1. Run `pnpm run validate`, then commit and push every change; never deploy
-   uncommitted, unpushed or unvalidated work. The deployment builds the last
-   pushed commit and does not read the local `.env`.
-2. Call `publish_project` and keep its `deploymentId`.
+1. Run `pnpm run validate`, then commit and push every change to the remote
+   default branch; never deploy uncommitted, unpushed or unvalidated work. The
+   server builds the last pushed commit and reads neither local files nor the
+   local `.env`.
+2. Call `publish_project` with `expectedCommit` set to `git rev-parse HEAD`
+   and keep its `deploymentId`. If `commitCheck` is `mismatch`, push the
+   missing commits and call it again; never report that deployment as the
+   requested version. If it is `not_checked` or absent, compare `commit` with
+   `HEAD` yourself. On `repository_not_linked` nothing was deployed: run its
+   `nextSteps` and tell the user if the repository cannot be linked; do not
+   create a repository.
 3. Wait `firstPollAfterSeconds`, then call `get_deployment_status` every
    `pollIntervalSeconds` until `done` is true.
-4. `success`: open `url`, check the page and required assets, then report the
-   link and commit.
+4. `success`: confirm `commit` is the pushed `HEAD`, open `url`, check the
+   page and required assets, then report the link and commit.
 5. `failed`: fix what `error` and `logTail` report, validate, commit, push and
    publish again. If the cause is unclear, give the user `logUrl`.
 
@@ -164,7 +171,8 @@ and `comwit auth export-token --env-out .env`. A failed build is not such a
 case: fix it and publish again. Hosted `sandbox` sessions never use the CLI.
 Use the verified `COMWIT_EXECUTION_ENV`; if execution context is missing,
 restore it through the project setup prompt, do not infer it from `.env`
-existence.
+existence. `get_local_deploy_guide` belongs to this fallback only: when it is
+listed, use it to confirm the existing app before uploading.
 
 1. Run `comwit version` in this terminal. Require **0.1.13 or later** before
    deployment. Upgrade npm installations with `npm install -g comwit-cli@latest`
