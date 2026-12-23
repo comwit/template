@@ -247,7 +247,7 @@
     "src/app/(app)/checkout/layout.tsx": "e89e3220d2f5f739ed086eddc5f5fd41c7f257355bd55c591ae37f11936979cd",
     "src/app/(app)/checkout/page.tsx": "83fbd1e13bf199962694f73c6182814741ac60b0eeeb408d067f6edaa3ce3620",
     "src/app/(app)/checkout/result/page.tsx": "b698bd5b59e9b2f9cc2057aae9b03ef0d96427e13740ab91b817fc03c8d5d5e4",
-    "src/app/(app)/layout.tsx": "c0f964ae9c6a0893ea0cd047edb4c4a4ee3ce35f4163ebe2800428e805d32b19",
+    "src/app/(app)/layout.tsx": "a795f8382c321291920fbe37dd39c4c6593ee0c4c8cf4a1dc4819d1650ee1de9",
     "src/app/.ai.md": "065532478d905018d44fa089fa11c95e03fe669d2b4b0ff2027483e8e8ae0ea1",
     "src/app/api/internal/server-fn/[...slug]/route.ts": "f0c955def0b61bd94bf5105365816aa6a092bb1e45f9abd3c48e9c90e2fdce5c",
     "src/app/api/payments/fail/route.ts": "230a7a5c41b600cba9c5bab9b1281ac8587188741f4b4f1d375b0ea9f0bc317c",
