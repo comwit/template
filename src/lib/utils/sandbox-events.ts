@@ -36,6 +36,8 @@ export interface SandboxEventPayloads {
   };
   ready: {
     path: string;
+    /** True while the page is still the template's first screen (`data-first-screen`). */
+    firstScreen?: boolean;
   };
   error: {
     message: string;

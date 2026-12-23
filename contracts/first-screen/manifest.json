@@ -1,0 +1,70 @@
+{
+  "template": "base",
+  "route": "/",
+  "shownBy": "src/app/(app)/page.tsx",
+  "files": {
+    "index.html": {
+      "bytes": 147939,
+      "sha256": "ed51bd4004fb8a58a6afcbee5fdd62fc02f23dd1fd76d4787d3e47b9db12735b"
+    }
+  },
+  "fonts": [
+    "First Screen 45 920"
+  ],
+  "pictures": [
+    "https://119da75282484c0e96fa5e6ce1181767.storage.comwit.link/site/a5e90ebad4790009/landing/art/kind-company.webp"
+  ],
+  "compared": [
+    {
+      "width": 1280,
+      "height": 800,
+      "differing": 0,
+      "total": 1024000
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "differing": 0,
+      "total": 329160
+    },
+    {
+      "width": 770,
+      "height": 740,
+      "differing": 0,
+      "total": 569800
+    },
+    {
+      "width": 393,
+      "height": 790,
+      "differing": 0,
+      "total": 310470
+    },
+    {
+      "width": 1013,
+      "height": 655,
+      "differing": 0,
+      "total": 663515
+    }
+  ],
+  "drawnWith": "HeadlessChrome/160.0.8195.19",
+  "inputs": {
+    "src/app/(app)/layout.tsx": "bdde69cb1354cbd6b941464d4f4accc7b19ced116330e40a5dee758bf2bba21a",
+    "src/app/(app)/page.tsx": "b071a3c8d974e1a670cd009af285ac757649e2f5e6ac50faff80a6c9048df2d4",
+    "src/app/comwit-tokens.css": "ff1dc3c51caebf7434ae602aaba765d93d429aa4be679eeefc8cde0cda7b7496",
+    "src/app/globals.css": "f75c043a2c4a8e3ceebaefe279d501b052cd8dcfa2e19e8976a5d4482474c1ba",
+    "src/app/layout.tsx": "1dccc45992f327c5c7c484fae702a00db2b1f58304897a45933230dfa2879f44",
+    "src/lib/layout/client.tsx": "2e8e4b2a0d90af38596cca03459ba7f6829bb13aa2c85df785547e0792730c4d",
+    "src/lib/layout/index.tsx": "78adb31e8913fe6033bf82d3211c28975534aa368bf59b2f15beb95c1910f0b1",
+    "src/services/app/page/first-screen/font.ts": "b49610535b07e07871a935dba2539d6b81f2870feb243c2f687dc949292ebe28",
+    "src/services/app/page/first-screen/index.tsx": "b8a657a7f96b4b6903c53a600a2b065c5da6559665efd27003ba129e7a2ccb8d",
+    "src/services/app/page/layout/client.tsx": "a1b78bd10be0781cedeb0d4c038806fe05ea4ba3d715222b100bed6113145353",
+    "src/services/app/page/layout/index.tsx": "761f8208b7a9e706e3c6ac337c4fb1bf76a5d47afa16d3acb72581ae9a5d0f2c",
+    "package:next": "16.4.6",
+    "package:react": "19.2.4",
+    "package:react-dom": "19.2.4",
+    "package:tailwindcss": "^4",
+    "package:@tailwindcss/postcss": "^4",
+    "package:tw-animate-css": "^1.4.0",
+    "package:@comwit/ui": "0.12.1"
+  }
+}

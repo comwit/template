@@ -28,6 +28,9 @@ const nextConfig: NextConfig = {
   // brrrd runtime loads it from the packaged node_modules tree.
   serverExternalPackages: ["@libsql/isomorphic-ws"],
   reactStrictMode: false,
+  // The dev badge is a developer tool, and the preview should look the same as the
+  // deployed screen. Build and runtime errors still open their overlay.
+  devIndicators: false,
   // `pnpm run build` type checks first in its own process (scripts/typecheck.mjs) and
   // stops on errors; Next's check inside `next build` would share the build's heap.
   typescript: { ignoreBuildErrors: true },

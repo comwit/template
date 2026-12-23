@@ -63,7 +63,11 @@ export function SandboxBridge() {
     window.addEventListener("message", handleParentCommand);
 
     // Announce app readiness.
-    emitReady({ path: window.location.pathname });
+    // The parent can keep showing its copy of the first screen only while the app still shows it.
+    emitReady({
+      path: window.location.pathname,
+      firstScreen: document.querySelector("[data-first-screen]") !== null,
+    });
 
     // Publish initial navigation.
     emitCurrentNavigation();

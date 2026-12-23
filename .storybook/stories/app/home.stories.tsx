@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
-import HomePage from '../../../src/services/app/page/vibe-coding-user-guide'
+import HomePage from '../../../src/services/app/page/first-screen'
 
 const meta = {
   id: 'app-home',
