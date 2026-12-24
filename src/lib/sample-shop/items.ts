@@ -27,6 +27,7 @@ export const pictureSizes: Record<string, [width: number, height: number]> = {
   "scene-desk.svg": [1200, 900],
   "scene-living.svg": [1200, 900],
   "scene-bag.svg": [1200, 900],
+  "section-desk.svg": [1200, 1500],
   "banner-1.svg": [1920, 720],
   "banner-2.svg": [1920, 720],
   "banner-3.svg": [1920, 720],
@@ -287,7 +288,7 @@ export const sections: { title: string; image?: string; items: string[] }[] = [
   },
   {
     title: "책상 위의 한 벌",
-    image: "scene-desk.svg",
+    image: "section-desk.svg",
     items: ["lamp", "notebook", "pencil", "clock"],
   },
   {

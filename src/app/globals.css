@@ -76,9 +76,9 @@
   position: relative;
 }
 .shop-banner[data-titled] img {
-  height: min(420px, 38vw);
+  height: min(360px, 34vw);
   object-fit: cover;
-  object-position: right center;
+  object-position: right 85%;
 }
 .shop-banner-text {
   position: absolute;

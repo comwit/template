@@ -71,7 +71,7 @@ export function Catalog({ params }: { params: URLSearchParams }) {
       {categoryId && !selected ? (
         <EmptyState title={text.empty} />
       ) : (
-        <Suspense key={params.toString()} fallback={<ProductListSkeleton />}>
+        <Suspense key={"list?" + params} fallback={<ProductListSkeleton />}>
           <ProductList params={params} />
         </Suspense>
       )}
