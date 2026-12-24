@@ -25,6 +25,7 @@
     "test:watch": "vitest",
     "admin:create": "node scripts/run-server-script.mjs admin:create",
     "seed:catalog": "node scripts/run-server-script.mjs seed:catalog",
+    "brand:icons": "node scripts/brand-icons.mjs",
     "reference:generate": "node scripts/export-shop-reference.mjs",
     "reference:check": "node scripts/export-shop-reference.mjs --check",
     "admin:path": "node .agents/scripts/setup-admin-path.mjs",
