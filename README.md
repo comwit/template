@@ -1,6 +1,29 @@
 # 강의 플랫폼(LMS) 공용 템플릿
 
-수강생 화면 디자인은 담지 않습니다. 수강생 라우트(`/`, `/courses`, `/courses/[id]`, `/products`, `/products/[id]`, `/checkout/[type]/[id]`, `/checkout/result`, `/learn/[courseId]/[lessonId]`, `/account`, `/account/courses`, `/account/products`, `/account/orders`, `/account/orders/[id]`, `/account/certificates/[id]`, `/notices`, `/notices/[id]`, `/login`, `/signup`)는 상태(state)가 연결된 최소 골격 컴포넌트이고, 강의·수강·주문·결제·쿠폰·수강평·Q&A API와 state, 운영 어드민은 완성된 상태로 제공합니다. 파생 프로젝트는 이 템플릿을 복사한 뒤 `src/services/design.md`와 `src/app/globals.css`의 프로젝트 테마 블록을 자기 브랜드에 맞게 고치고 수강생 화면을 채웁니다.
+받자마자 견본 강의로 열리는 강의 플랫폼입니다. 홈, 강의 목록과 상세, 강의실, 수강 신청, 내 강의실, 관리자가 모두 들어 있습니다. 견본은 분야와 상관없는 그림과 문구이니 자기 강의와 디자인으로 바꿔 씁니다.
+
+> **지금 상태**: 강의·수강·결제 테이블과 관리자는 준비돼 있고, **데이터베이스와 이미지 저장소는 아직 연결하지 않았습니다.** 화면에 보이는 강의, 가격, 강사, 운영자 정보는 모두 견본입니다.
+
+## 받은 뒤 이렇게 말해 주세요
+
+실제로 열 준비가 되면 아래 글을 그대로 복사해 AI 채팅에 보내세요. "DB 연동해줘"처럼 짧게 말해도 됩니다.
+
+```text
+지금은 견본으로 열려 있는 강의 플랫폼이야. 데이터베이스와 이미지 저장소를 연결하고,
+견본 강의와 커리큘럼, 강사, 배너, 공지를 관리자로 그대로 옮겨 줘.
+관리자 계정과 운영자 정보는 나한테 물어보고, 다 되면 실제 플랫폼으로 바꿔서 배포해 줘.
+```
+
+그러면 AI가 데이터베이스와 저장소를 만들고, 테이블을 만들고, 견본을 옮긴 뒤 배포합니다(`open-course` 스킬). 화면은 그대로이고, 그때부터 강의, 커리큘럼, 강사, 배너를 관리자에서 고칩니다. 견본은 `pnpm seed:catalog`로 옮기며, 다시 실행해도 고친 내용은 덮지 않습니다.
+
+연결하기 전에는 수강 신청, 진도, 질문, 수강평이 방문자의 브라우저에만 남고 로그인과 결제는 없습니다. 견본 레슨에는 영상이 없으며 관리자에서 레슨마다 영상 주소를 넣습니다. 실제 플랫폼은 `NEXT_PUBLIC_COURSE_MODE=live`일 때 열립니다. 이미 DB를 연결해 쓰던 프로젝트에 이 버전을 합칠 때는 이 값을 먼저 넣고 `migrations/0001`을 적용하세요.
+
+| 연결하기 전에 바꿀 것 | 파일 |
+| --- | --- |
+| 강의, 커리큘럼, 강사, 묶음 상품, 배너, 공지 | `src/lib/sample-course/items.ts` |
+| 사진 | `public/sample/` |
+| 플랫폼 이름, 소개, 운영자 정보 | `src/lib/site-info.ts` |
+| 색과 글씨 | `src/app/globals.css`, `src/services/design.md` |
 
 ## 앱 업데이트
 
@@ -71,7 +94,7 @@ pnpm storybook:build
 | `APP_URL`                                        | 현재 환경의 정확한 앱 주소. 로컬 포트와 일치해야 하며 운영은 HTTPS   |
 | `NEXT_PUBLIC_ADMIN_BASE_PATH`                    | 프로젝트별 관리자 공개 경로(`pnpm admin:path`). 변경 후 재빌드 필요 |
 | `APP_AUTH_SECRET`, `ADMIN_AUTH_SECRET`           | 프로젝트·서비스별 서로 다른 강한 인증 비밀키                         |
-| `PLATFORM_NAME`                                  | 플랫폼 이름                                                          |
+| `PLATFORM_NAME`                                  | 플랫폼 이름. 비우면 `src/lib/site-info.ts`의 이름                    |
 | `ORDER_EXPIRY_MINUTES`                           | 미결제 주문 자동 만료 시간, 5~120분                                  |
 | `REFUND_WINDOW_DAYS`                             | 결제 후 수강생이 환불을 신청할 수 있는 기간(일)                      |
 | `REFUND_PROGRESS_LIMIT`                          | 이 진도율(%) 이상이면 수강생 환불 신청 불가                          |

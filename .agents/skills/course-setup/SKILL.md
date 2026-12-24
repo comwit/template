@@ -26,7 +26,7 @@ photos or course content.
 Read `AGENTS.md`, `src/app/.ai.md`, `src/services/{page,state,api}.ai.md`,
 `src/server/repository/.ai.md`, `src/services/design.md` and
 `src/services/admin/.ai.md`. Keep routing in `src/app/` and screen implementations
-in `src/services/app/page/`. The learner routes are working skeletons: home,
+in `src/services/app/page/`. The learner routes work on the sample: home,
 `/courses`, `/courses/[id]`, `/products`, `/products/[id]`, `/checkout/[type]/[id]`, `/checkout/result`,
 `/learn/[courseId]/[lessonId]` (player), `/account`, `/account/courses`, `/account/products`,
 `/account/orders`, `/account/orders/[id]`, `/account/certificates/[id]`,
@@ -56,11 +56,19 @@ with a generic scaffold. A request for visuals alone does not authorize resource
 creation, schema migration or production deployment. Videos are not uploaded to
 project storage: lessons embed YouTube (unlisted) or a direct video URL.
 
-If the user wants a mock-only preview, record `deferred-by-user` for each resource
-and explain that it is not a connected production platform. Otherwise keep setup
-incomplete until required resources are connected. Never treat unavailable tools,
-failed auth or a pending resource as success. The persistent integration guide
-remains at `docs/course-resources.md` after this skill is removed.
+The platform opens on samples without a database (`src/lib/course-mode.ts`), so a
+design can be shown, published and shared before anything is connected. Record
+`deferred-by-user` for each resource then, and explain that nothing is sold yet. Shape
+the sample itself: courses, curriculum, instructors, bundles, banners and notices in
+`src/lib/sample-course/items.ts`, pictures in `public/sample/`, name and operator
+details in `src/lib/site-info.ts`. Everything visible needs a field in the admin; when a
+design adds one, extend its schema, admin form and `scripts/seed/catalog.ts` together.
+Never add a second switch or put a condition in `api/*/index.ts`: the build replaces
+those files. `state/source.ts` is the only place that chooses sample or live.
+
+To connect, continue with the `open-course` skill: it copies this sample into the
+database. Never treat unavailable tools, failed auth or a pending resource as success.
+Both that skill and `docs/course-resources.md` remain after this skill is removed.
 
 ## Verify and complete once
 
