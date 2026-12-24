@@ -1,6 +1,7 @@
 /* oxlint-disable custom/kebab-case-filename -- Storybook CSF convention. */
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import LoginPage from "@/services/admin/page/login";
+import { ConnectGuide } from "@/services/admin/page/login/connect-guide";
 import { adminRoutes } from "@/lib/admin-routes";
 import { adminPageParameters } from "./preview";
 import { expect, userEvent, within } from "storybook/test";
@@ -20,6 +21,17 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = { name: "기본" };
+
+/** 견본 상점에서 관리자 주소를 열면 로그인 대신 나오는 화면. */
+export const BeforeConnect: Story = {
+  name: "연결 전 안내",
+  render: () => <ConnectGuide />,
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole("button", { name: "글 복사하기" }),
+    ).toBeVisible();
+  },
+};
 
 export const Invalid: Story = {
   name: "로그인 오류",

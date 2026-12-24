@@ -15,6 +15,8 @@ import { Input } from "@/lib/components/ui/input";
 import { Button } from "@/lib/components/ui/button";
 import { TextField } from "@/lib/components/ui/text-field";
 import { Alert } from "@/lib/components/ui/alert";
+import { ImageField } from "@/services/admin/_components";
+import type { CategoryView } from "@/lib/commerce";
 export function ProductsContent() {
   const catalog = useAdminCatalog((s) => ({
     list: s.list.load({
@@ -33,6 +35,8 @@ export function ProductsContent() {
   const [categoryName, setCategoryName] = useState("");
   const [categorySlug, setCategorySlug] = useState("");
   const [categoryId, setCategoryId] = useState<string | undefined>();
+  const [categoryImage, setCategoryImage] =
+    useState<CategoryView["image"]>(null);
   return (
     <>
       <ProductsSection
@@ -78,6 +82,7 @@ export function ProductsContent() {
                   setCategoryId(c.id);
                   setCategoryName(c.name);
                   setCategorySlug(c.slug);
+                  setCategoryImage(c.image);
                 }}
               >
                 {c.name}
@@ -92,6 +97,7 @@ export function ProductsContent() {
                 id: categoryId,
                 name: categoryName,
                 slug: categorySlug,
+                image: categoryImage,
               });
             }}
           >
@@ -113,6 +119,30 @@ export function ProductsContent() {
                 required
               />
             </TextField>
+            {categoryImage ? (
+              <div className="flex items-center gap-3">
+                <img
+                  src={categoryImage.thumb ?? categoryImage.url}
+                  width={categoryImage.width}
+                  height={categoryImage.height}
+                  alt="카테고리 사진"
+                  className="size-16 rounded-control object-cover"
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setCategoryImage(null)}
+                >
+                  사진 제거
+                </Button>
+              </div>
+            ) : null}
+            <ImageField
+              label={categoryImage ? "사진 바꾸기" : "사진"}
+              helperText="홈의 카테고리 메뉴에 나옵니다. 비우면 이름만 나옵니다."
+              onImage={setCategoryImage}
+            />
             {catalog.error ? (
               <Alert tone="destructive">{catalog.error}</Alert>
             ) : null}
@@ -126,6 +156,7 @@ export function ProductsContent() {
                 setCategoryId(undefined);
                 setCategoryName("");
                 setCategorySlug("");
+                setCategoryImage(null);
               }}
             >
               새 카테고리

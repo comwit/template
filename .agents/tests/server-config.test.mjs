@@ -23,6 +23,7 @@ function loadConfig(env = {}) {
     exports,
     process: { env },
     require(name) {
+      if (name === "@/lib/shop-info") return { shopInfo: { name: "Shop" } };
       assert.equal(name, "server-only");
       return {};
     },

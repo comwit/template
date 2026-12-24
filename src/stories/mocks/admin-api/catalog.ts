@@ -51,8 +51,13 @@ export const adminCatalog = {
   }),
   categories: mockApi<AdminCatalogAPI["categories"]>((db) => db.categories),
   saveCategory: mockApi<AdminCatalogAPI["saveCategory"]>((db, input) => {
-    const category = { ...input, id: input.id ?? crypto.randomUUID() };
-    const previous = db.categories.find((item) => item.id === category.id);
+    const previous = db.categories.find((item) => item.id === input.id);
+    const category = {
+      ...input,
+      id: input.id ?? crypto.randomUUID(),
+      image:
+        input.image === undefined ? (previous?.image ?? null) : input.image,
+    };
     if (previous) Object.assign(previous, category);
     else db.categories.push(category);
     return category.id;

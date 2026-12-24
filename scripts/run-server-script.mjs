@@ -3,8 +3,10 @@ import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 const require = createRequire(import.meta.url);
-// 서버 전용 스크립트 레지스트리. 파생 프로젝트는 여기에 `seed:catalog`(scripts/seed/catalog.ts) 를 등록한다.
-const scripts = { "admin:create": "scripts/provision-admin.ts" };
+const scripts = {
+  "admin:create": "scripts/provision-admin.ts",
+  "seed:catalog": "scripts/seed/index.ts",
+};
 const name = process.argv[2];
 const entry = scripts[name];
 if (!entry) throw new Error("Unknown server script");
@@ -17,6 +19,10 @@ await build({
   platform: "node",
   format: "esm",
   packages: "external",
+  // Next's entry points are CommonJS, so the ESM runner needs a require of its own.
+  banner: {
+    js: 'import { createRequire as makeRequire } from "node:module"; const require = makeRequire(import.meta.url);',
+  },
   alias: {
     "server-only": require.resolve("next/dist/compiled/server-only/empty.js"),
     "next/server": require.resolve("next/server"),

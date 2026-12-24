@@ -9,12 +9,13 @@ export const instant = false;
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   // auth-setup 연결 전에도 유지: 기본 세션을 기다리는 최상단 경계는 빈 fallback을 쓴다.
+  // 설치 이벤트 스크립트는 이 경계 밖에 둔다. 안에 두면 스트리밍 HTML 에서 빠져 하이드레이션이 어긋난다.
   return (
-    <Suspense fallback={null}>
-      <>
-        <PwaInstallCapture />
+    <>
+      <PwaInstallCapture />
+      <Suspense fallback={null}>
         <AppLayout>{children}</AppLayout>
-      </>
-    </Suspense>
+      </Suspense>
+    </>
   );
 }

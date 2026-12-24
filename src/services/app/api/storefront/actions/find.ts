@@ -10,7 +10,11 @@ import {
   emptyStorefront,
   type StorefrontView,
 } from "@/lib/storefront";
-import { commerceAction, presentProduct } from "@/server/commerce";
+import {
+  commerceAction,
+  presentCategory,
+  presentProduct,
+} from "@/server/commerce";
 import { config } from "@/server/config";
 async function _find(): Promise<StorefrontView> {
   return commerceAction(async () => {
@@ -21,6 +25,7 @@ async function _find(): Promise<StorefrontView> {
     const collections = await Promise.all(
       content.collections.map(async (section) => ({
         title: section.title,
+        image: section.image,
         products: (
           await Promise.all(
             [...new Set(section.productIds)].map(async (id) => {
@@ -45,7 +50,9 @@ async function _find(): Promise<StorefrontView> {
       name: config.SHOP_NAME,
       banners: content.banners.filter((banner) => banner.enabled),
       collections: collections.filter((section) => section.products.length > 0),
-      categories: await catalogRepository.findCategories(),
+      categories: (await catalogRepository.findCategories()).map(
+        presentCategory,
+      ),
     };
   });
 }

@@ -16,6 +16,8 @@ async function _find(): Promise<Types.CartView> {
       totalLabel: input.formatMoney(result.total),
       items: result.items.map((r) => ({
         skuId: r.sku.id,
+        productId: r.product.id,
+        image: JSON.parse(r.product.images)[0] ?? null,
         name: r.product.name,
         optionLabel: optionsLabel(r.sku.options),
         quantity: r.item.quantity,

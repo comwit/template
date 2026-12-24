@@ -1,8 +1,10 @@
 import "server-only";
+import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { config } from "@/server/config";
 import type { Database } from "@/server/db";
-import { auditLogs } from "@/server/db/schema";
+import { auditLogs, mediaAssets } from "@/server/db/schema";
+import type { ImageAsset } from "@/lib/image";
 import { uuid } from "./id";
 import type { PageRequest, Pageable } from "./types";
 
@@ -23,6 +25,33 @@ export function ensure(
   code?: string,
 ): asserts condition {
   if (!condition) throw new CommerceError(message, code);
+}
+/** 관리자에서 올리고 검증을 마친 이미지인지 본다. 바깥 주소나 바꿔 쓴 크기는 저장하지 않는다. */
+export async function ensureUploaded(db: Executor, images: ImageAsset[]) {
+  const base = config.COMWIT_STORAGE_PUBLIC_BASE_URL?.replace(/\/$/, "");
+  for (const image of images) {
+    ensure(
+      base && image.url.startsWith(`${base}/products/`),
+      "업로드한 이미지만 사용할 수 있습니다.",
+    );
+    const [asset] = await db
+      .select()
+      .from(mediaAssets)
+      .where(
+        and(
+          eq(
+            mediaAssets.storageKey,
+            decodeURIComponent(image.url.slice(base.length + 1)),
+          ),
+          eq(mediaAssets.status, "ready"),
+          isNull(mediaAssets.deletedAt),
+        ),
+      );
+    ensure(
+      asset?.image === JSON.stringify(image),
+      "검증이 완료된 이미지를 선택해주세요.",
+    );
+  }
 }
 export const stamp = () => {
   const now = new Date();

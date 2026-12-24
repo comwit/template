@@ -62,6 +62,7 @@ export const manageActions = action<CatalogActions>(({ state }) => {
           description: product.description,
           status: product.status,
           images: product.images,
+          detail: product.detail,
           skus: product.skus.map((s) => ({
             id: s.id,
             code: s.code,

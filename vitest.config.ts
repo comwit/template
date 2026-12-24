@@ -12,6 +12,8 @@ export default defineConfig({
   test: {
     include: ["tests/**/*.test.ts"],
     environment: "node",
+    // 테스트는 실제 API 경로를 본다. 견본은 sample-shop 테스트가 직접 부른다.
+    env: { NEXT_PUBLIC_SHOP_MODE: "live" },
     testTimeout: 15000,
     fileParallelism: false,
     restoreMocks: true,

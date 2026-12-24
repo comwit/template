@@ -3,7 +3,6 @@ import { useState } from "react";
 import { useStorefront } from "@/services/admin/state/storefront";
 import { useAdminCatalog } from "@/services/admin/state/catalog";
 import { useMedia } from "@/services/admin/state/media";
-import { resizeImageVariants, uploadPresignedImage } from "@/lib/image";
 import { type StorefrontInput } from "@/lib/storefront";
 import { Button } from "@/lib/components/ui/button";
 import { Input } from "@/lib/components/ui/input";
@@ -11,7 +10,11 @@ import { TextField } from "@/lib/components/ui/text-field";
 import { Checkbox } from "@/lib/components/ui/checkbox";
 import { Alert } from "@/lib/components/ui/alert";
 import { Pager } from "@/lib/components/ui/pager";
-import { AdminPage, AdminSection } from "@/services/admin/_components";
+import {
+  AdminPage,
+  AdminSection,
+  ImageField,
+} from "@/services/admin/_components";
 
 export function StorefrontEditor() {
   const state = useStorefront((s) => ({
@@ -40,7 +43,6 @@ function Editor({ initial }: { initial: StorefrontInput }) {
   const media = useMedia((s) => ({
     busy: s.isSaving,
     error: s.error,
-    actions: s.actions,
   }));
   const catalog = useAdminCatalog((s) => ({
     list: s.list.load({
@@ -51,30 +53,6 @@ function Editor({ initial }: { initial: StorefrontInput }) {
     actions: s.actions,
   }));
   const [section, setSection] = useState(0);
-  async function upload(file?: File) {
-    if (!file) return;
-    try {
-      const { full } = await resizeImageVariants(file);
-      const ticket = await media.actions.prepare(full.blob.type);
-      await uploadPresignedImage(ticket, full.blob);
-      const image = await media.actions.complete(
-        ticket.id,
-        full.width,
-        full.height,
-      );
-      setDraft((old) => ({
-        ...old,
-        banners: [
-          ...old.banners,
-          { image, alt: "", href: "/products", enabled: false },
-        ],
-      }));
-    } catch (error) {
-      media.actions.fail(
-        error instanceof Error ? error.message : "배너 업로드 실패",
-      );
-    }
-  }
   function updateBanner(
     index: number,
     value: Partial<StorefrontInput["banners"][number]>,
@@ -83,6 +61,17 @@ function Editor({ initial }: { initial: StorefrontInput }) {
       ...old,
       banners: old.banners.map((banner, i) =>
         i === index ? { ...banner, ...value } : banner,
+      ),
+    }));
+  }
+  function updateCollection(
+    index: number,
+    value: Partial<StorefrontInput["collections"][number]>,
+  ) {
+    setDraft((old) => ({
+      ...old,
+      collections: old.collections.map((section, i) =>
+        i === index ? { ...section, ...value } : section,
       ),
     }));
   }
@@ -107,20 +96,20 @@ function Editor({ initial }: { initial: StorefrontInput }) {
           없으면 상품이 바로 이어집니다.
         </p>
         <fieldset disabled={settings.busy || media.busy} className="space-y-6">
-          <TextField
+          <ImageField
             label="배너 이미지 추가"
             helperText="최대 12장. 업로드 후 설명·연결 주소를 입력하고 노출을 켜주세요."
-          >
-            <Input
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              disabled={draft.banners.length >= 12}
-              onChange={(event) => {
-                void upload(event.target.files?.[0]);
-                event.target.value = "";
-              }}
-            />
-          </TextField>
+            disabled={draft.banners.length >= 12}
+            onImage={(image) =>
+              setDraft((old) => ({
+                ...old,
+                banners: [
+                  ...old.banners,
+                  { image, alt: "", href: "/products", enabled: false },
+                ],
+              }))
+            }
+          />
           {draft.banners.map((banner, index) => (
             <section
               key={banner.image.url + index}
@@ -138,6 +127,38 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                   value={banner.alt}
                   onChange={(event) =>
                     updateBanner(index, { alt: event.target.value })
+                  }
+                />
+              </TextField>
+              <TextField
+                label="제목"
+                helperText="비우면 사진만 나옵니다. 글자가 들어간 사진이면 비워두세요."
+              >
+                <Input
+                  value={banner.title ?? ""}
+                  maxLength={60}
+                  onChange={(event) =>
+                    updateBanner(index, { title: event.target.value })
+                  }
+                />
+              </TextField>
+              <TextField label="짧은 설명">
+                <Input
+                  value={banner.text ?? ""}
+                  maxLength={120}
+                  onChange={(event) =>
+                    updateBanner(index, { text: event.target.value })
+                  }
+                />
+              </TextField>
+              <TextField label="바탕색">
+                <Input
+                  bare
+                  type="color"
+                  className="size-9 cursor-pointer rounded-control"
+                  value={banner.color ?? "#f3f3f3"}
+                  onChange={(event) =>
+                    updateBanner(index, { color: event.target.value })
                   }
                 />
               </TextField>
@@ -187,7 +208,7 @@ function Editor({ initial }: { initial: StorefrontInput }) {
           ))}
           <Button
             variant="outline"
-            disabled={draft.collections.length >= 8}
+            disabled={draft.collections.length >= 24}
             onClick={() => {
               setSection(draft.collections.length);
               setDraft({
@@ -210,18 +231,34 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                 <Input
                   value={collection.title}
                   onChange={(event) =>
-                    setDraft({
-                      ...draft,
-                      collections: draft.collections.map((item, i) =>
-                        i === index
-                          ? { ...item, title: event.target.value }
-                          : item,
-                      ),
-                    })
+                    updateCollection(index, { title: event.target.value })
                   }
                 />
               </TextField>
               <p>{collection.productIds.length}개 선택 · 선택한 순서로 노출</p>
+              {collection.image ? (
+                <div className="flex items-end gap-3">
+                  <img
+                    src={collection.image.thumb ?? collection.image.url}
+                    width={collection.image.width}
+                    height={collection.image.height}
+                    alt={`진열 ${index + 1} 사진`}
+                    className="h-28 w-auto rounded-control"
+                  />
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => updateCollection(index, { image: undefined })}
+                  >
+                    사진 제거
+                  </Button>
+                </div>
+              ) : null}
+              <ImageField
+                label={collection.image ? "사진 바꾸기" : "큰 사진"}
+                helperText="상품 옆에 크게 놓입니다. 비우면 상품만 나옵니다."
+                onImage={(image) => updateCollection(index, { image })}
+              />
               <div className="flex flex-wrap gap-2">
                 <Button
                   aria-pressed={section === index}
@@ -264,12 +301,7 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                 <Button
                   variant="outline"
                   onClick={() =>
-                    setDraft({
-                      ...draft,
-                      collections: draft.collections.map((item, i) =>
-                        i === index ? { ...item, productIds: [] } : item,
-                      ),
-                    })
+                    updateCollection(index, { productIds: [] })
                   }
                 >
                   선택 초기화

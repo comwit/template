@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useUser } from "@/services/app/state/user";
 import { AppScreen } from "@/lib/components/ui/app-screen";
 import { Button } from "@/lib/components/ui/button";
+import { sampleShop } from "@/lib/shop-mode";
 export default function Account() {
   const user = useUser((s) => ({
     me: s.me.data,
@@ -19,13 +20,20 @@ export default function Account() {
             <Button asChild>
               <Link href="/account/orders">주문 내역</Link>
             </Button>
-            <Button
-              variant="outline"
-              disabled={user.busy}
-              onClick={() => void user.actions.signOut()}
-            >
-              로그아웃
-            </Button>
+            {sampleShop ? (
+              <p className="text-body-sm text-soft-foreground">
+                견본 상점이라 로그인 없이 볼 수 있어요. 주문은 이 브라우저에만
+                남아요.
+              </p>
+            ) : (
+              <Button
+                variant="outline"
+                disabled={user.busy}
+                onClick={() => void user.actions.signOut()}
+              >
+                로그아웃
+              </Button>
+            )}
           </div>
         ) : (
           <div className="flex gap-3">

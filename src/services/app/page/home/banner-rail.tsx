@@ -42,12 +42,20 @@ export function BannerRail({
             key={banner.image.url + i}
             href={banner.href}
             className="shop-banner"
+            data-titled={banner.title ? true : undefined}
+            style={{ background: banner.color }}
           >
+            {banner.title && (
+              <span className="shop-banner-text">
+                <strong>{banner.title}</strong>
+                {banner.text && <span>{banner.text}</span>}
+              </span>
+            )}
             <img
               src={banner.image.url}
               width={banner.image.width}
               height={banner.image.height}
-              alt={banner.alt}
+              alt={banner.title ? "" : banner.alt}
               loading={i === 0 ? "eager" : "lazy"}
               fetchPriority={i === 0 ? "high" : "auto"}
             />

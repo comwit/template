@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import SettingsPage from "@/services/admin/page/settings";
 import { adminRoutes } from "@/lib/admin-routes";
 import { adminPageDecorators, adminPageParameters } from "./preview";
-import { settings } from "../fixtures";
+import { sampleStore, settings } from "../fixtures";
 
 const meta = {
   id: "admin-settings",
@@ -17,6 +17,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = { name: "기본" };
+export const Sample: Story = {
+  name: "견본 상점의 홈 배너 · 진열",
+  parameters: { apiMock: { data: sampleStore } },
+};
 export const Loading: Story = {
   name: "로딩",
   parameters: { apiMock: { mode: "loading" } },

@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { entityId } from "@/lib/commerce";
+import { sampleCatalog } from "@/lib/sample-shop";
+import { sampleShop } from "@/lib/shop-mode";
 import { storefrontText } from "@/lib/ui-text";
 import { presentProduct } from "@/server/commerce";
 import { CommerceError, catalogRepository } from "@/server/repository";
@@ -18,6 +20,7 @@ type Params = Promise<{ id: string }>;
 
 // metadata 용 조회. 잘못된 id·없는·비공개 상품(NOT_FOUND)만 null, 다른 오류는 그대로 던진다.
 async function findProduct(id: string) {
+  if (sampleShop) return sampleCatalog.find(id);
   if (!entityId.safeParse(id).success) return null;
   try {
     return presentProduct(await catalogRepository.findById(id, true));
