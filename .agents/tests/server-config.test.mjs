@@ -17,6 +17,7 @@ function loadConfig(env = {}) {
     exports,
     process: { env },
     require(name) {
+      if (name === '@/lib/site-info') return { siteInfo: { name: 'Course' } };
       assert.equal(name, 'server-only');
       return {};
     },

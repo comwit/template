@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
+import { siteInfo } from "@/lib/site-info";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "App",
-    short_name: "App",
-    description: "",
+    name: siteInfo.name,
+    short_name: siteInfo.name,
+    description: siteInfo.description,
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",

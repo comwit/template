@@ -9,6 +9,7 @@ import { Button } from "@/lib/components/ui/button";
 import { MarkdownViewer } from "@/lib/components/ui/markdown-viewer";
 import { sectionMarkdown } from "@/lib/markdown-content";
 import { cn } from "@/lib/utils/cn";
+import { useVisitorRefresh } from "@/services/app/_components/visitor-only";
 import { ProductNotFound } from "./not-found";
 import { ProductActionBones, ProductSectionBones } from "./skeleton";
 
@@ -34,6 +35,7 @@ export default function ProductDetail({ productId }: { productId: string | undef
     product: state.product.suspend(productId ?? keepPreviousKey),
     actions: state.actions,
   }));
+  useVisitorRefresh(() => catalog.actions.refreshProduct(), productId);
   const product = catalog.product.data;
   if (productId == null && !product && !catalog.product.isSuccess) return null;
   if (!product) return <ProductNotFound />;

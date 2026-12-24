@@ -21,6 +21,8 @@
     "agents:test": "node --test .agents/tests/*.test.mjs",
     "storybook": "storybook dev -p 6006 --no-open",
     "storybook:build": "storybook build -o storybook-static",
+    "test": "vitest run",
+    "seed:catalog": "node scripts/run-server-script.mjs seed:catalog",
     "admin:create": "node scripts/run-server-script.mjs admin:create",
     "admin:path": "node .agents/scripts/setup-admin-path.mjs",
     "validate:storybook": "tsc --project .storybook/tsconfig.json --noEmit && oxlint .storybook",

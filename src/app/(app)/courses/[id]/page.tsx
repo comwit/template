@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { entityId } from "@/lib/course";
+import { sampleCourse } from "@/lib/course-mode";
+import { sampleCatalog } from "@/lib/sample-course";
 import { siteText } from "@/lib/ui-text";
 import { presentCourse } from "@/server/course";
 import { CourseError, catalogRepository } from "@/server/repository";
@@ -16,6 +18,7 @@ type Params = Promise<{ id: string }>;
 // 화면 데이터는 CourseDetail 의 `.suspend(id)` 가 읽는다 — 직접 진입은 같은 요청에서 SSR(SEO), 목록에서 들어오면
 // 모델의 seed 로 바로 그린다. 잘못된 id·없는·비공개 강의(NOT_FOUND)만 null(noindex), 다른 오류는 그대로 던진다.
 async function findCourse(id: string) {
+  if (sampleCourse) return sampleCatalog.find(id);
   if (!entityId.safeParse(id).success) return null;
   try {
     return presentCourse(await catalogRepository.findById(id, true));

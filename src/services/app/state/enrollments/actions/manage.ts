@@ -1,5 +1,5 @@
 import { action } from "@comwit/state";
-import { enrollments as api } from "@/services/app/api/enrollments";
+import { enrollments as api } from "../../source";
 import type { ProgressInput, ProgressResult } from "@/lib/course";
 import type { DomainActions } from "../types";
 import { domain } from "../model";

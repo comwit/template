@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { entityId } from "@/lib/course";
+import { sampleCourse } from "@/lib/course-mode";
+import { sampleCatalog } from "@/lib/sample-course";
 import { siteText } from "@/lib/ui-text";
 import { presentProduct } from "@/server/course";
 import { CourseError, productRepository } from "@/server/repository";
@@ -15,6 +17,7 @@ type Params = Promise<{ id: string }>;
 // 상품 상세의 유일한 라우트. 강의 상세(courses/[id])와 같은 구조: 본문은 정적, 서버 조회는 generateMetadata 하나.
 // 화면은 ProductDetail 의 `.suspend(id)` 가 읽고(직접 진입 SSR, 목록에서 들어오면 seed), 없는 상품은 null(noindex).
 async function findProduct(id: string) {
+  if (sampleCourse) return sampleCatalog.product(id);
   if (!entityId.safeParse(id).success) return null;
   try {
     return presentProduct(await productRepository.findById(id, true));

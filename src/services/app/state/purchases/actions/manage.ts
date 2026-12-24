@@ -1,5 +1,5 @@
 import { action } from "@comwit/state";
-import { purchases as api } from "@/services/app/api/purchases";
+import { purchases as api } from "../../source";
 import { mutate } from "@/lib/course-state";
 import { toast } from "@/lib/components/ui/toast";
 import type { DownloadLinkView } from "@/lib/course";

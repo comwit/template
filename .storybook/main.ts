@@ -10,6 +10,11 @@ const config: StorybookConfig = {
     const mockRoot = fileURLToPath(
       new URL("../src/stories/mocks", import.meta.url),
     );
+    // 스토리는 견본 플랫폼이 아니라 apiMock 데이터로 그린다.
+    config.define = {
+      ...config.define,
+      "process.env.NEXT_PUBLIC_COURSE_MODE": JSON.stringify("live"),
+    };
     const existingAliases = config.resolve?.alias ?? [];
     config.resolve = {
       ...config.resolve,

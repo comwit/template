@@ -1,5 +1,5 @@
 import { model, query } from "@comwit/state";
-import { checkout as api } from "@/services/app/api/checkout";
+import { checkout as api } from "../source";
 import type { QuoteInput, QuoteView } from "@/lib/course";
 import type { CheckoutState } from "./types";
 export const checkout = model<CheckoutState>({
