@@ -10,7 +10,9 @@ export function SiteFooter() {
         {siteInfo.company} · 대표 {siteInfo.owner} · 사업자등록번호{" "}
         {siteInfo.businessNumber} · 통신판매업 {siteInfo.mailOrderNumber}
         <br />
-        {siteInfo.address} · {siteInfo.phone} · {siteInfo.email}
+        {[siteInfo.address, siteInfo.hours, siteInfo.phone, siteInfo.email]
+          .filter(Boolean)
+          .join(" · ")}
       </p>
       {sampleCourse && (
         <p>견본 플랫폼이에요. 실제로 결제되거나 수강이 등록되지 않아요.</p>

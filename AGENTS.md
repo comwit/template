@@ -33,8 +33,8 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
   progress, questions and reviews stay in the visitor's browser. There is no login or
   payment, and the account pages render only in the browser (`VisitorOnly`).
 - Until then, change courses, curriculum, instructors, bundles, banners and notices in
-  `src/lib/sample-course/items.ts`, pictures in `public/sample/`, and the platform name
-  and operator details in `src/lib/site-info.ts`.
+  `src/lib/sample-course/items.ts`, pictures in `public/sample/`, and the platform name,
+  contact hours and operator details in `src/lib/site-info.ts`.
 - Before the first deployment, register `SITE_URL` with `upsert_envs` (Deploy, step 1).
   Share images need it; without it they point to `localhost`.
 - The admin address shows how to connect instead of a login (`ConnectGuide`), with the
@@ -42,16 +42,27 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 - **Tell a new owner where they are.** When a conversation starts without a clear task,
   or after the first request is done, say once in two short sentences that the platform
   is running on samples with no database or image storage yet, and give this message to
-  copy:
+  copy and fill in:
 
-  > 지금은 견본으로 열려 있는 강의 플랫폼이야. 데이터베이스와 이미지 저장소를 연결하고,
-  > 견본 강의와 커리큘럼, 강사, 배너, 공지를 관리자로 그대로 옮겨 줘.
-  > 관리자 계정과 운영자 정보는 나한테 물어보고, 다 되면 실제 플랫폼으로 바꿔서 배포해 줘.
+  > 이 사이트를 우리 강의에 맞게 바꿔 줘.
+  >
+  > 상호:
+  > 하는 일:
+  > 전화번호와 이메일:
+  > 주소와 문의 시간:
+  > 대표 강의와 가격:
+  > 강사 이름과 소개:
+  > 원하는 색이나 분위기:
+  >
+  > 빈칸은 나한테 물어봐 줘. 견본으로 들어 있는 이름, 글, 사진, 강의를 이 정보에 맞게 전부 맞춰 줘. 다 되면 데이터베이스와 이미지 저장소를 연결해 관리자에서 고칠 수 있게 하고, 실제로 수강 신청을 받게 바꿔서 배포해 줘.
 
   Do not repeat it in the same conversation, and skip it once `NEXT_PUBLIC_COURSE_MODE=live`.
-- "DB 연동해줘", "스토리지 연동해줘", the message above, or a request to edit courses in the
-  admin, start selling or take enrolments all mean the whole `open-course` skill: connect
-  both, copy this sample with `pnpm seed:catalog`, prepare the admin, switch and publish.
+- That message, filled in or not, means the whole `open-course` skill: check what was
+  given, ask for the blanks once, fit the platform to the business, connect both
+  resources, copy it with `pnpm seed:catalog`, prepare the admin, switch and publish.
+- "DB 연동해줘", "스토리지 연동해줘", or a request to edit courses in the admin, start
+  selling or take enrolments mean the same skill from its connect step, with the sample
+  as it is.
 - Never add a second sample path or connect sample enrolments to payment.
 - The home shows the admin's banners first (low, swipeable, with optional text), then
   categories and courses straight after. Do not fill the first screen with one static
@@ -258,7 +269,7 @@ credentials or print secret values.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
