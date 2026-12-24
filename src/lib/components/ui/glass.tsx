@@ -103,7 +103,6 @@ function Glass({
         VARIANT_CLASS[variant],
         (variant === 'morphing' || variant === 'frosted') && shape === 'panel' && 'glass-panel',
         lens && 'glass-lens',
-        interactive && 'glass-live',
         pressed && 'glass-pressed',
         !shadow && 'glass-shadowless',
         dense && 'glass-dense',
@@ -235,7 +234,7 @@ function GlassButton({
       <span
         data-glass-motion="content"
         className={cn(
-          'glass-live-content relative z-raised inline-flex size-full transform-gpu items-center justify-center gap-1 text-foreground',
+          'relative z-raised inline-flex size-full transform-gpu items-center justify-center gap-1 text-foreground',
           contentClassName
         )}
       >
