@@ -8,6 +8,13 @@
       "when": 1793274727277,
       "tag": "0000_course_platform",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798085938528,
+      "tag": "0001_banner_text",
+      "breakpoints": true
     }
   ]
 }

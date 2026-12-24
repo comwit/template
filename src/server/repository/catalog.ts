@@ -393,7 +393,7 @@ export async function findCategories() {
     .select()
     .from(categories)
     .where(isNull(categories.deletedAt))
-    .orderBy(asc(categories.name));
+    .orderBy(asc(categories.createdAt), asc(categories.id));
 }
 export async function saveCategory(input: CategoryInput, actorId: string) {
   const db = await getDb();
