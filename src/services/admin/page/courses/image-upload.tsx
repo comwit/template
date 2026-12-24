@@ -1,14 +1,13 @@
 "use client";
-import { Trash2 } from "lucide-react";
-import { Input } from "@/lib/components/ui/input";
+import { ImagePlus, Trash2 } from "lucide-react";
 import { Alert } from "@/lib/components/ui/alert";
-import { TextField } from "@/lib/components/ui/text-field";
 import {
   resizeImageVariants,
   uploadPresignedImage,
   type ImageAsset,
 } from "@/lib/image";
 import { useMedia, type UploadFolder } from "@/services/admin/state/media";
+import { FileButton } from "@/services/admin/_components";
 import { IconAction } from "@/services/admin/_components/course";
 /** 한 장짜리 이미지 업로드. 썸네일을 먼저 완료하고 본 이미지 complete 에 그 id 를 넘긴다. */
 export function ImageUpload(props: {
@@ -54,19 +53,18 @@ export function ImageUpload(props: {
   }
   return (
     <div className="space-y-3">
-      <TextField label={props.label} helperText="업로드 시 자동으로 축소됩니다.">
-        <Input
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          disabled={props.disabled || media.isSaving}
-          onChange={(e) => {
-            void upload(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
-      </TextField>
+      <FileButton
+        label={props.label}
+        text="사진 고르기"
+        helperText="업로드 시 자동으로 축소됩니다."
+        accept="image/png,image/jpeg,image/webp"
+        disabled={props.disabled}
+        busy={media.isSaving}
+        icon={<ImagePlus aria-hidden="true" />}
+        onFile={(file) => void upload(file)}
+      />
       {media.isSaving ? (
-        <p role="status" className="text-body-sm">
+        <p role="status" className="sr-only">
           업로드 중…
         </p>
       ) : null}

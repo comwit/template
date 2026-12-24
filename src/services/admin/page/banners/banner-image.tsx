@@ -1,8 +1,8 @@
 "use client";
-import { Input } from "@/lib/components/ui/input";
+import { ImagePlus } from "lucide-react";
 import { Button } from "@/lib/components/ui/button";
 import { Alert } from "@/lib/components/ui/alert";
-import { TextField } from "@/lib/components/ui/text-field";
+import { FileButton } from "@/services/admin/_components";
 import { resizeImageVariants, uploadPresignedImage } from "@/lib/image";
 import { useMedia } from "@/services/admin/state/media";
 import { useAdminBanners } from "@/services/admin/state/banners";
@@ -43,23 +43,18 @@ export function BannerImage() {
   }
   return (
     <section className="space-y-3">
-      <TextField
+      <FileButton
         label="배너 이미지"
+        text="사진 고르기"
         helperText="업로드 시 자동으로 축소됩니다."
+        accept="image/png,image/jpeg,image/webp"
         required
-      >
-        <Input
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          disabled={media.isSaving}
-          onChange={(e) => {
-            void upload(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
-      </TextField>
+        busy={media.isSaving}
+        icon={<ImagePlus aria-hidden="true" />}
+        onFile={(file) => void upload(file)}
+      />
       {media.isSaving ? (
-        <p role="status" className="text-body-sm">
+        <p role="status" className="sr-only">
           업로드 중…
         </p>
       ) : null}
