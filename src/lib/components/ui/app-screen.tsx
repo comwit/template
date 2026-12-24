@@ -7,6 +7,7 @@
  * bar picks the app bar; omit it for none:
  * - bar="tab": tab root. Without a title/actions, only the top safe-area space remains. Uses flow behavior.
  * - bar="back": detail screen. Glass back button goes back with in-app history or replaces with fallback on direct entry. Uses reveal.
+ *   The bar itself is filled with the page background, so scrolled text never shows through the title.
  * - bar="sheet": temporary task (creating/selecting). Close X on the right. Uses pinned behavior.
  * - bar="floating": full-bleed hero detail. No app-bar surface and no safe-area spacing; only a glass back button
  *   floats over the content, inside the screen, and hides on downward scroll.
@@ -97,7 +98,8 @@ function AppScreen({
           aria-hidden="true"
         />
       ) : (
-        <AppBar behavior={behavior}>
+        // Filled, not glass: a bar that stays over the page would let body text show through its title.
+        <AppBar behavior={behavior} glass={false} className="bg-background">
           {bar === "back" ? <AppBarBackButton onClick={back} /> : null}
           {leading ??
             (title ? (
