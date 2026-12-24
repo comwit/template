@@ -1,5 +1,5 @@
 import { model, query, keepPreviousData } from "@comwit/state";
-import { customerOrders as api } from "@/services/app/api/orders";
+import { customerOrders as api } from "../source";
 import {
   emptyPage,
   type OrderSummary,

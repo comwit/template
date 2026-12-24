@@ -12,6 +12,7 @@ import { Input } from "@/lib/components/ui/input";
 import { formatMoney, addressSchema } from "@/lib/commerce";
 import { toast } from "@/lib/components/ui/toast";
 import { newRequestKey } from "@/lib/commerce-state";
+import { OrderLines } from "./order-lines";
 
 export function CheckoutSection() {
   const [session, setSession] = useState<WidgetSession | null>(null);
@@ -52,23 +53,7 @@ export function CheckoutSection() {
   return (
     <section className="mx-auto max-w-xl space-y-5 px-5 py-12">
       <h1 className="text-display-sm">주문서</h1>
-      {items.map((line) => (
-        <div
-          key={line.skuId}
-          className="flex items-center justify-between gap-3 border-t border-border pt-4"
-        >
-          <span>
-            {line.name}
-            <small className="block text-muted-foreground">
-              {line.optionLabel} × {line.quantity}
-            </small>
-          </span>
-          <b>{formatMoney(line.unitPrice * line.quantity)}</b>
-        </div>
-      ))}
-      <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
-        배송비<b>{formatMoney(shipping)}</b>
-      </div>
+      <OrderLines items={items} shippingFee={shipping} />
       {widget.isLoading ? (
         <p>결제 설정을 확인하고 있습니다.</p>
       ) : !widget.data ? (

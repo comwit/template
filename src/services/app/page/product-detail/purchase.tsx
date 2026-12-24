@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import type { ProductView } from "@/lib/commerce";
+import type { ProductView, SkuView } from "@/lib/commerce";
 import { useCart } from "@/services/app/state/cart";
 import { useUser } from "@/services/app/state/user";
 import { Button } from "@/lib/components/ui/button";
@@ -14,12 +14,19 @@ import {
   BottomSheetHeader,
   BottomSheetTitle,
 } from "@/lib/components/ui/bottom-sheet";
+const swatchColor = (product: ProductView, sku: SkuView) =>
+  product.detail.swatches.find(
+    ({ value, color }) =>
+      color && sku.options.some((option) => option.value === value),
+  )?.color;
 export function Purchase({
   product,
   mobile,
+  onSelect,
 }: {
   product: ProductView;
   mobile: boolean;
+  onSelect?(sku: SkuView): void;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -63,8 +70,16 @@ export function Purchase({
                 setSkuId(item.id);
                 setQuantity(1);
                 setAdded(false);
+                onSelect?.(item);
               }}
             >
+              {swatchColor(product, item) && (
+                <span
+                  aria-hidden="true"
+                  className="size-4 rounded-full border border-border"
+                  style={{ background: swatchColor(product, item) }}
+                />
+              )}
               {item.optionLabel || item.code} · {item.priceLabel}
               {!item.active || item.available < 1 ? " · 품절" : ""}
             </Button>

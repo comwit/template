@@ -1,6 +1,5 @@
 import { model, query, type QuerySeedContext } from "@comwit/state";
-import { storefront } from "@/services/app/api/storefront";
-import { catalog as api } from "@/services/app/api/catalog";
+import { catalog as api, storefront } from "../source";
 import {
   emptyPage,
   type ProductView,

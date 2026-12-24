@@ -1,5 +1,5 @@
 import { model, query } from "@comwit/state";
-import { cart as api } from "@/services/app/api/cart";
+import { cart as api } from "../source";
 import type { CartView } from "@/lib/commerce";
 import type { CartState } from "./types";
 export const cart = model<CartState>({

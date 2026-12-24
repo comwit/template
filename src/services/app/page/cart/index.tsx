@@ -54,8 +54,22 @@ function CartItems({ userId }: { userId: string }) {
           <ul className="shop-cart-list">
             {cart.items.map((item) => (
               <li key={item.skuId}>
+                {item.image && (
+                  <Link href={`/products/${item.productId}`}>
+                    <img
+                      src={item.image.thumb ?? item.image.url}
+                      width={item.image.width}
+                      height={item.image.height}
+                      alt=""
+                    />
+                  </Link>
+                )}
                 <div>
-                  <h2>{item.name}</h2>
+                  <h2>
+                    <Link href={`/products/${item.productId}`}>
+                      {item.name}
+                    </Link>
+                  </h2>
                   <p>{item.optionLabel}</p>
                   <strong>{item.priceLabel}</strong>
                   {!item.purchasable && (
