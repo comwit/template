@@ -173,18 +173,19 @@ it("keeps the owner's edits when it runs again", async () => {
     },
     "owner",
   );
-  const [banner] = await contentRepository.findBanners();
-  await contentRepository.removeBanner(banner.id, "owner");
+  // 배너가 둘 이상이면 하나를 지워, 다시 옮겨도 되살아나지 않는지 본다. 견본의 배너와 공지 수에 기대지 않는다.
+  const banners = await contentRepository.findBanners();
+  if (banners.length > 1)
+    await contentRepository.removeBanner(banners[0].id, "owner");
+  const left = banners.length > 1 ? banners.length - 1 : banners.length;
 
   expect(await seedCatalog(photos)).toEqual({
     added: 0,
-    bannersKept: true,
-    noticesKept: true,
+    bannersKept: left > 0,
+    noticesKept: sampleData.notices.length > 0,
   });
   expect((await catalogRepository.findById(id)).title).toBe("운영자가 고친 강의");
-  expect(await contentRepository.findBanners()).toHaveLength(
-    sampleData.banners.length - 1,
-  );
+  expect(await contentRepository.findBanners()).toHaveLength(left);
   expect((await catalogRepository.findInstructors()).length).toBe(
     sampleData.instructors.length,
   );

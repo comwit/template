@@ -1,9 +1,7 @@
 "use client";
-import { ArrowDown, ArrowUp, FileText, Trash2 } from "lucide-react";
-import { Input } from "@/lib/components/ui/input";
-import { TextField } from "@/lib/components/ui/text-field";
+import { ArrowDown, ArrowUp, FileText, Trash2, Upload } from "lucide-react";
 import { EmptyState } from "@/lib/components/ui/empty-state";
-import { AdminSection } from "@/services/admin/_components";
+import { AdminSection, FileButton } from "@/services/admin/_components";
 import { IconAction, StatusBadge } from "@/services/admin/_components/course";
 import type { ProductFileView } from "@/services/admin/state/products";
 const ACCEPT =
@@ -24,20 +22,18 @@ export function FilesSection(props: {
       meta={`${props.files.length}개`}
       description="구매자가 내려받는 파일입니다. 올린 순서대로 보여집니다."
     >
-      <TextField label="파일 추가" helperText="최대 2GB. 원본 그대로 저장됩니다.">
-        <Input
-          type="file"
-          accept={ACCEPT}
-          disabled={disabled}
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) props.onUpload(file);
-            e.target.value = "";
-          }}
-        />
-      </TextField>
+      <FileButton
+        label="파일 추가"
+        text="파일 고르기"
+        helperText="최대 2GB. 원본 그대로 저장됩니다."
+        accept={ACCEPT}
+        disabled={props.busy}
+        busy={props.uploading}
+        icon={<Upload aria-hidden="true" />}
+        onFile={props.onUpload}
+      />
       {props.uploading ? (
-        <p role="status" className="text-body-sm">
+        <p role="status" className="sr-only">
           업로드 중…
         </p>
       ) : null}

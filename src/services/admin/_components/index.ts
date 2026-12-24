@@ -22,6 +22,7 @@ export {
 } from './admin-charts'
 export { AdminListRow } from './admin-list-row'
 export { AdminReasonDialog } from './admin-reason-dialog'
+export { FileButton } from './file-button'
 export {
   AdminShell,
   type AdminNavItem,

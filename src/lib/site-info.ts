@@ -8,6 +8,8 @@ export const siteInfo = {
   businessNumber: "000-00-00000",
   mailOrderNumber: "0000-지역-0000",
   address: "사업장 주소",
+  /** 문의를 받는 시간. 하단에 나온다. 비우면 나오지 않는다. */
+  hours: "평일 10:00–18:00",
   phone: "00-0000-0000",
   email: "hello@example.com",
 } as const;
