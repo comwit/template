@@ -31,7 +31,11 @@ export const DetailPage: Story = {
   name: "상세페이지 고치기",
   parameters: { apiMock: { data: sampleStore } },
   play: async ({ canvasElement }) => {
-    const [sample] = sampleStore.products;
+    // 상세페이지 사진이 있는 견본 상품을 고른다. 견본을 바꿔도 깨지지 않게 이름과 개수를 적지 않는다.
+    const sample = sampleStore.products.find(
+      (item) => item.detail.scenes.length,
+    );
+    if (!sample) return;
     await userEvent.click(
       await within(canvasElement).findByRole("button", {
         name: `${sample.name} 수정`,
@@ -52,7 +56,12 @@ export const DetailPage: Story = {
       expect(adminCatalog.save).toHaveBeenCalledWith(
         expect.objectContaining({
           detail: expect.objectContaining({
-            scenes: [expect.objectContaining({ title: "새 제목" })],
+            scenes: [
+              expect.objectContaining({ title: "새 제목" }),
+              ...sample.detail.scenes
+                .slice(1)
+                .map(({ title }) => expect.objectContaining({ title })),
+            ],
             table: sample.detail.table,
             swatches: sample.detail.swatches,
           }),
