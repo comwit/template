@@ -11,7 +11,7 @@ import { ProductNotFound } from "./not-found";
 export { ProductDetailSkeleton } from "./skeleton";
 export { ProductNotFound } from "./not-found";
 
-// 빈 깡통. 파생 프로젝트에서 섹션 파일로 나눠 채운다(page.ai.md). 담기는 useCart.actions.
+// 상품 상세. 디자인은 섹션 파일로 나눠 바꾼다(page.ai.md). 담기는 useCart.actions.
 //
 // 진입 셋이 같은 `.suspend(id)` 한 줄을 탄다(state.ai.md → Detail seed).
 //   - 직접 진입·새로고침·공유·봇: suspend → 같은 요청에서 SSR(SEO), 결과는 클라 캐시로 스트리밍.

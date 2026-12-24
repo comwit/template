@@ -24,11 +24,37 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 
 ---
 
+## Current state: sample shop, database not connected
+
+- Tables, migrations and the admin are ready. **The database and storage are not
+  connected yet**, and every product, price and stock number on screen is a sample.
+- `src/lib/shop-mode.ts` decides. Unless `NEXT_PUBLIC_SHOP_MODE=live`,
+  `src/services/app/state/source.ts` picks `src/lib/sample-shop`, and the cart and
+  orders stay in the visitor's browser. There is no login or payment.
+- Until then, change products, detail pages, banners and home sections in
+  `src/lib/sample-shop/items.ts`, pictures in `public/sample/`, and the shop name and
+  business details in `src/lib/shop-info.ts`.
+- After the first deployment, register the live address as `SITE_URL` with `upsert_envs`
+  and publish once more. Share images need it.
+- **Tell a new owner where they are.** When a conversation starts without a clear task,
+  or after the first request is done, say once in two short sentences that the shop is
+  running on samples with no database or photo storage yet, and give this message to copy:
+
+  > 지금은 견본으로 열려 있는 쇼핑몰이야. 데이터베이스와 사진 저장소를 연결하고,
+  > 견본 상품과 상세페이지, 홈 배너와 진열을 관리자로 그대로 옮겨 줘.
+  > 관리자 계정과 가게 정보는 나한테 물어보고, 다 되면 실제 상점으로 바꿔서 배포해 줘.
+
+  Do not repeat it in the same conversation, and skip it once `NEXT_PUBLIC_SHOP_MODE=live`.
+- "DB 연동해줘", "스토리지 연동해줘", the message above, or a request to edit products in the
+  admin, start selling or take orders all mean the whole `open-shop` skill: connect both,
+  copy this sample with `pnpm seed:catalog`, prepare the admin, switch and publish.
+- Never add a second sample path or connect sample orders to payment.
+
 ## First shop request
 
 For the first storefront request in a generated project, use the `shop-setup` skill
 while it is installed. It selects a brand reference, preserves commerce/admin
-behavior, guides MCP resource setup and removes only its own bootstrap files
+behavior, shapes the sample shop and removes only its own bootstrap files
 after successful checks. Do not run that one-time cleanup in this source repository.
 
 ## Development Flow
@@ -70,7 +96,8 @@ loads `.env` itself and never imports `config.ts` or `server-only`.
 
 Schema changes: edit `src/server/db/schema.ts`, run `pnpm drizzle-kit generate`,
 read and summarize the generated SQL, and run `pnpm drizzle-kit migrate` only
-after explicit user approval. It applies to the remote Cloud database at once.
+after explicit user approval (a request to connect the database through `open-shop`
+is one). It applies to the remote Cloud database at once.
 Never edit generated migrations or the database directly. Seed and query only
 through project-owned server-only scripts or repositories, never a CLI.
 
@@ -231,8 +258,13 @@ Before shopping UI work, read `docs/shop-design.md`. Keep the home page driven b
 administrator-managed banners, categories and real product listings. Reuse the
 existing `isMobile` decisions and installed mobile shell/route groups; do not run
 first-time app setup again. Preserve checkout's layout and payment widget lifecycle
-when extending navigation. The `0003` storefront migration is source-only until
-separate authorization to apply it to a target database.
+when extending navigation. No migration in `migrations/` is applied by the template;
+`open-shop` applies them once the user has agreed.
+
+A detail page body is `products.detail` (`src/lib/commerce/product-detail.ts`): scenes,
+swatches, facts, table, notice. A home section with an `image` shows it large beside its
+products, so it also serves as a lookbook entry. Whatever a design adds to a screen must
+be editable in the admin and copied by `pnpm seed:catalog`.
 
 <!-- comwit:payment-setup -->
 ## Payment continuation

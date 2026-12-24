@@ -37,7 +37,7 @@ Extend the existing home, product list and product detail before adding routes.
 Reuse the real state/API contracts, not a parallel static storefront.
 Read `docs/shop-design.md`: the first home content is always administrator-managed
 banners. No static hero photos, invented marketing copy, fake products or empty
-promotional sections (a mock-only preview may show sample products, see below). If banners are absent, real categories/products follow
+promotional sections. Sample products live only in `src/lib/sample-shop`. If banners are absent, real categories/products follow
 without a reserved hero gap. Admin Settings → Home banners/display edits the
 persisted document; verify its saved content appears through the public API.
 Preserve the shared `isMobile` decision: SSGOI transition callbacks use their
@@ -65,30 +65,19 @@ Cloud CLI to create them, re-register MCP or replace this project's commerce
 schema with a generic scaffold. A request for visuals alone does not authorize
 resource creation, schema migration or production deployment.
 
-If the user wants a mock-only preview, record `deferred-by-user` for each resource
-and explain that it is not a connected production shop. The template cannot open
-without a database (the service layout reads the session and home reads the
-storefront document), so add one switch before showing or publishing it:
+The shop opens on samples without a database (`src/lib/shop-mode.ts`), so a design can
+be shown, published and shared before anything is connected. Record `deferred-by-user`
+for each resource then, and explain that nothing is sold yet. Shape the sample itself:
+products, detail pages, banners and sections in `src/lib/sample-shop/items.ts`, pictures
+in `public/sample/`, name and business details in `src/lib/shop-info.ts`. Everything
+visible needs a field in the admin; extend `productDetailSchema` or `storefrontSchema`
+together with its admin form, and `scripts/seed/catalog.ts` when a picture is added.
+Never add a second switch or put a condition in `api/*/index.ts`: the build replaces
+those files. `state/source.ts` is the only place that chooses sample or live.
 
-- `src/lib/shop-mode.ts` exports `sampleShop = process.env.NEXT_PUBLIC_SHOP_MODE !== "live"`.
-- `src/lib/sample-shop/` implements the existing `CatalogAPI`, `StorefrontAPI` and
-  `CartAPI` types. Keep the cart and orders in the browser and call no server action.
-- Choose sample or live in the state models (`state/catalog/model.ts`,
-  `state/cart/model.ts`, `state/cart/actions/manage.ts`), not in `api/*/index.ts`:
-  the build replaces those index files and lint accepts only `resolveActions()`.
-- In sample mode the server layout passes `initialUser = null` without calling
-  `getMe()`, product metadata reads the sample catalog, and checkout says that
-  nothing is charged or shipped. Never open an admin or payment path for it.
-- Storybook and tests keep the live path: set
-  `config.define["process.env.NEXT_PUBLIC_SHOP_MODE"]` to `"live"` in `viteFinal`
-  (Storybook's `env` option does not reach the bundle) and `test.env` in Vitest.
-- Use placeholder business details and say in `AGENTS.md` how to switch to live.
-
-[comwit-template/butcher-shop](https://github.com/comwit-template/butcher-shop) is a
-working example of this switch. Otherwise keep setup
-incomplete until required resources are connected. Never treat unavailable tools,
-failed auth or a pending resource as success. The persistent integration guide
-remains at `docs/shop-resources.md` after this skill is removed.
+To connect, continue with the `open-shop` skill: it copies this sample into the
+database. Never treat unavailable tools, failed auth or a pending resource as success.
+Both that skill and `docs/shop-resources.md` remain after this skill is removed.
 
 ## Verify and complete once
 

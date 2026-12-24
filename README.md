@@ -1,6 +1,30 @@
 # SKU 쇼핑몰 공용 템플릿
 
-고객 디자인은 담지 않습니다. 고객 라우트(`/`, `/products`, `/products/[id]`, `/cart`, `/checkout`, `/checkout/result`, `/login`, `/signup`, `/account`, `/account/orders`, `/account/orders/[id]`)는 제목만 있는 빈 깡통 컴포넌트이고, 상품·장바구니·주문·결제 API와 state, 운영 어드민은 완성된 상태로 제공합니다. 파생 프로젝트는 이 템플릿을 복사한 뒤 `.storybook/stories/design-system/design.mdx`와 `src/app/globals.css`의 프로젝트 테마 블록을 자기 브랜드에 맞게 고치고 고객 화면을 채웁니다.
+받자마자 견본 상품으로 열리는 쇼핑몰입니다. 고객 화면, 상품·장바구니·주문·결제, 운영 어드민이 모두 들어 있습니다. 견본은 업종과 상관없는 그림과 문구이니 자기 상품과 디자인으로 바꿔 씁니다.
+
+> **지금 상태**: 상품·주문·재고 테이블과 관리자는 준비돼 있고, **데이터베이스와 사진 저장소는 아직 연결하지 않았습니다.** 화면에 보이는 상품, 가격, 재고, 가게 정보는 모두 견본입니다.
+
+## 받은 뒤 이렇게 말해 주세요
+
+가게를 실제로 열 준비가 되면 아래 글을 그대로 복사해 AI 채팅에 보내세요. "DB 연동해줘"처럼 짧게 말해도 됩니다.
+
+```text
+지금은 견본으로 열려 있는 쇼핑몰이야. 데이터베이스와 사진 저장소를 연결하고,
+견본 상품과 상세페이지, 홈 배너와 진열을 관리자로 그대로 옮겨 줘.
+관리자 계정과 가게 정보는 나한테 물어보고, 다 되면 실제 상점으로 바꿔서 배포해 줘.
+```
+
+그러면 AI가 데이터베이스와 저장소를 만들고, 테이블을 만들고, 견본을 옮긴 뒤 배포합니다(`open-shop` 스킬). 화면은 그대로이고, 그때부터 상품, 사진, 글, 재고를 관리자에서 고칩니다. 견본은 `pnpm seed:catalog`로 옮기며, 다시 실행해도 고친 내용은 덮지 않습니다.
+
+연결하기 전에는 장바구니와 주문이 방문자의 브라우저에만 남고 로그인, 결제, 배송은 없습니다. 실제 상점은 `NEXT_PUBLIC_SHOP_MODE=live`일 때 열립니다. 이미 DB를 연결해 쓰던 프로젝트에 이 버전을 합칠 때는 이 값을 먼저 넣고 `migrations/0004`를 적용하세요.
+
+| 연결하기 전에 바꿀 것 | 파일 |
+| --- | --- |
+| 상품, 상세페이지, 배너, 홈 진열 | `src/lib/sample-shop/items.ts` |
+| 사진 | `public/sample/` |
+| 가게 이름, 소개, 사업자 정보 | `src/lib/shop-info.ts` |
+| 앱 아이콘 | `public/pwa/`, `src/app/favicon.ico` |
+| 색과 글씨 | `src/app/globals.css`, `.storybook/stories/design-system/design.mdx` |
 
 ## 앱 업데이트
 
@@ -11,6 +35,7 @@
 ## 포함 기능
 
 - 상품·카테고리·SKU 옵션/가격/판매 상태 관리, 상품 이미지 업로드
+- 상세페이지 본문(큰 사진과 글, 옵션별 색과 사진, 상품 정보, 표), 카테고리 사진, 홈 배너와 진열 편집
 - SKU별 실재고·예약·판매 가능 수량, 입출고 사유와 이력
 - 고객별 장바구니, 서버 가격 계산, 주문 당시 상품·옵션·가격·배송지 보존
 - 주문 조회, 결제 대기 만료, 미결제 취소, 송장 등록, 배송 완료
@@ -54,7 +79,7 @@ pnpm storybook:build
 | `APP_URL`                                        | 현재 환경의 정확한 앱 주소. 로컬 포트와 일치해야 하며 운영은 HTTPS |
 | `NEXT_PUBLIC_ADMIN_BASE_PATH`                    | 프로젝트별 관리자 공개 경로. 변경 후 재빌드 필요                   |
 | `APP_AUTH_SECRET`, `ADMIN_AUTH_SECRET`           | 프로젝트·서비스별 서로 다른 강한 인증 비밀키                       |
-| `SHOP_NAME`                                      | 쇼핑몰 이름                                                        |
+| `SHOP_NAME`                                      | 쇼핑몰 이름. 비우면 `src/lib/shop-info.ts`의 이름                  |
 | `SHOP_SHIPPING_FEE`                              | 기본 배송비, 원 단위 정수                                          |
 | `SHOP_FREE_SHIPPING_THRESHOLD`                   | 무료배송 기준 금액                                                 |
 | `STOCK_RESERVATION_MINUTES`                      | 결제 대기 재고 예약 시간, 5~120분                                  |
@@ -94,9 +119,9 @@ src/stories                     운영 DB와 분리된 문서용 예시
 
 의존 방향은 `page → state → api → repository`입니다. 실제 고객 화면을 만들 때 `useCatalog`, `useCart`, `useCheckout`, `useOrders`, `useUser`를 연결합니다. 서버는 로그인 사용자와 관리자 권한을 직접 확인합니다. 고객 ID를 클라이언트의 권한 증명으로 사용하지 않습니다.
 
-`useCheckout.actions.prepare()`에 SKU/수량/배송지와 재시도 동안 유지하는 `requestKey`를 전달한 뒤 `pay()`를 호출합니다. 결제 성공·실패 콜백은 서버 경로에서 처리하며, 고객 메인으로 `payment`/`order` 쿼리와 함께 돌아옵니다. 결과 화면은 파생 프로젝트가 `checkout-result` 깡통을 채워 완성합니다.
+`useCheckout.actions.prepare()`에 SKU/수량/배송지와 재시도 동안 유지하는 `requestKey`를 전달한 뒤 `pay()`를 호출합니다. 결제 성공·실패 콜백은 서버 경로에서 처리하며, `/checkout/result`로 `payment`/`order` 쿼리와 함께 돌아와 주문 확인 링크를 보여줍니다.
 
-화면별 `*-section.tsx`, `*-form.tsx`는 표시와 입력 컴포넌트이고 `*-content.tsx`가 state를 연결합니다. Storybook은 실제 페이지와 기존 state를 사용하고, Vite가 API import를 전용 mock에 연결합니다. 가짜 상품·고객 데이터는 `src/stories`와 `tests`에서만 사용하며 운영 데이터를 자동 생성하지 않습니다.
+화면별 `*-section.tsx`, `*-form.tsx`는 표시와 입력 컴포넌트이고 `*-content.tsx`가 state를 연결합니다. Storybook은 실제 페이지와 기존 state를 사용하고, Vite가 API import를 전용 mock에 연결합니다. 견본 상품은 `src/lib/sample-shop`에만 두고, `pnpm seed:catalog`를 실행할 때만 DB로 옮깁니다.
 
 ## Storybook API 모킹
 
@@ -172,7 +197,7 @@ pnpm drizzle-kit migrate
 
 ## SOLAPI 알림 / 문자
 
-주문 결제 완료, 배송 시작·완료, 누적 환불 완료, 미결제 주문 취소를 SOLAPI로 발송합니다. `repository → api → state → page` 흐름으로 `/notifications` 어드민에 기록·결과 조회·확정 실패 재발송을 제공합니다. 고객 홈은 빈 깡통 컴포넌트입니다.
+주문 결제 완료, 배송 시작·완료, 누적 환불 완료, 미결제 주문 취소를 SOLAPI로 발송합니다. `repository → api → state → page` 흐름으로 `/notifications` 어드민에 기록·결과 조회·확정 실패 재발송을 제공합니다.
 
 - 문자: `SOLAPI_API_KEY`, `SOLAPI_API_SECRET`, 사전 등록된 `SOLAPI_SENDER_NUMBER`를 넣고 `SOLAPI_CHANNEL=sms`, `SOLAPI_ENABLED=true`로 활성화합니다. 길이에 따라 SOLAPI가 SMS/LMS를 구분합니다. Toss의 `PAYMENT_MODE=test`와 무관하게 실제 발송·요금이 발생합니다.
 - 알림톡: `SOLAPI_CHANNEL=alimtalk`, `SOLAPI_KAKAO_PF_ID`, `SOLAPI_TEMPLATE_{PAID,SHIPPED,DELIVERED,REFUNDED,CANCELLED}`를 추가합니다. 승인된 템플릿 변수는 공통 `#{상점명}`, `#{주문번호}`, 결제·환불은 `#{금액}`, 배송 시작은 `#{택배사}`, `#{운송장번호}`입니다. 환불 금액은 누적 환불액입니다. 알림톡의 자동 문자 대체 발송은 끕니다. 문자 발송은 `sms` 채널로 선택합니다.
