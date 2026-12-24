@@ -56,13 +56,18 @@ export async function planPwa({ projectRoot, skillRoot, options, startUrl, write
   const layoutPath = 'src/app/(app)/layout.tsx'
   const layout = fs.readFileSync(target(layoutPath), 'utf8')
   const anchor = '<AppLayout>{children}</AppLayout>'
+  // Keep the inline capture script outside the streamed boundary. Inside it the
+  // script is missing from the streamed HTML, so hydration fails on a direct visit.
+  const boundary = /<Suspense fallback=\{null\}>\s*<AppLayout>\{children\}<\/AppLayout>\s*<\/Suspense>/
   if (!layout.includes('PwaInstallCapture')) {
     if (layout.split(anchor).length === 2 && !/export\s+(?:const|function|async function)\s+(?:metadata|viewport|generateMetadata|generateViewport)\b/.test(layout) &&
         !/\bas\s+(?:metadata|viewport)\b/.test(layout)) {
       writes.push({ relative: layoutPath, content:
         "import { PwaInstallCapture } from '@/lib/pwa'\n" +
         "export { pwaMetadata as metadata, pwaViewport as viewport } from '@/lib/pwa'\n\n" +
-        layout.replace(anchor, '<><PwaInstallCapture /><AppLayout>{children}</AppLayout></>'),
+        (boundary.test(layout)
+          ? layout.replace(boundary, (match) => `<><PwaInstallCapture />${match}</>`)
+          : layout.replace(anchor, '<><PwaInstallCapture /><AppLayout>{children}</AppLayout></>')),
       })
     } else review.push('Merge pwaMetadata/pwaViewport and PwaInstallCapture into the existing src/app/(app)/layout.tsx')
   }

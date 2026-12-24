@@ -5,6 +5,7 @@ import { Noto_Sans_KR, Noto_Sans_Mono } from "next/font/google";
 import "./globals.css";
 // Let Client Component SSR .suspend() queryFn execute Server Functions in the same request scope.
 import "@/lib/server-action/ssr-bridge";
+import { config } from "@/server/config";
 import { RootLayout } from "@/lib/layout";
 import { ReactGrabInit } from "@/lib/components/react-grab-init";
 import { SandboxBridge } from "@/lib/components/sandbox-bridge";
@@ -43,10 +44,11 @@ export const viewport: Viewport = {
  * SEO & Open Graph Metadata
  *
  * TODO: Set the service title/description and add an OG image when needed.
- * Add metadataBase and service-specific values during SEO setup. Basic metadata
+ * metadataBase turns relative image paths into absolute share links. Basic metadata
  * does not depend on request data, so Cache Components can include it in the static app shell.
  */
 export const metadata: Metadata = {
+  ...(config.SITE_URL ? { metadataBase: new URL(config.SITE_URL) } : {}),
   title: {
     default: "App",
     template: "%s | App", // Page titles will be "Page Title | App"

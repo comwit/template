@@ -54,6 +54,9 @@ test('NODE_ENV fallback and derived SITE_URL are recalculated on access', () => 
   assert.equal(config.SITE_URL, 'https://first.app.comwit.link');
   env.COMWIT_APP = 'second';
   assert.equal(config.SITE_URL, 'https://second.app.comwit.link');
+  env.SITE_URL = 'https://shop.example.test';
+  assert.equal(config.SITE_URL, 'https://shop.example.test');
+  delete env.SITE_URL;
   env.COMWIT_APP = '';
   assert.equal(config.SITE_URL, undefined);
   delete env.NODE_ENV;

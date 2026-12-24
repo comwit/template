@@ -47,7 +47,8 @@ Replace inline metadata with the shared utilities.
   export const metadata: Metadata = rootMetadata(config.SITE_URL);
   ```
 - `config.SITE_URL` is the deployment URL. It defaults to the Comwit app address
-  `https://<COMWIT_APP without svc_>.app.comwit.link`; update that line in `src/server/config.ts` when adding a custom domain.
+  `https://<COMWIT_APP without svc_>.app.comwit.link`; register `SITE_URL` with `upsert_envs` and publish again when adding a custom domain
+  or when shared links still point at localhost.
   It supplies `metadataBase`, resolving paths such as `/og.png` to absolute URLs required by KakaoTalk/Facebook previews.
 - **Never read the host with `headers()` in metadata, sitemap, or robots.** With Cache Components (`cacheComponents: true`), request-dependent metadata blocks static builds. Workarounds can stream OG tags outside `<head>` for `kakaotalk-scrap`, which is absent from Next's default bot list.
 - `rootMetadata` omits canonical and og:url so child pages do not all inherit "/". Each page sets these with `buildMetadata({ path })`.
