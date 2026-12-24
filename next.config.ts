@@ -52,6 +52,17 @@ const nextConfig: NextConfig = {
     "**.mvpstar.ai",
   ],
   experimental: {
+    // The deploy server builds with about 4 GB of memory and starts clean every time.
+    // It never reads the build cache back, and the compiling process keeps its memory
+    // while workers start, so skip the cache, use one worker and emit no source maps.
+    // With 340 screens the peak fell from 5.3 GB to about 3-4 GB.
+    turbopackFileSystemCacheForBuild: false,
+    cpus: 1,
+    ...(isProductionBuild && {
+      turbopackSourceMaps: false,
+      turbopackInputSourceMaps: false,
+      serverSourceMaps: false,
+    }),
     // 서비스 레이아웃의 클라이언트 셸이 세션을 `.suspend()`로 받으므로 암묵 instant 검증이
     // 하위 페이지마다 "Could not validate instant" 경고를 낸다. `instant`를 명시한 세그먼트만 검증한다.
     instantInsights: {
