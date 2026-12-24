@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { productDetailSchema } from "@/lib/commerce";
 import {
@@ -7,6 +7,7 @@ import {
   sampleData,
   sampleOrders,
 } from "@/lib/sample-shop";
+import { SETUP_PROMPT } from "@/lib/setup-prompt";
 import { samplePhotos } from "../scripts/seed/catalog";
 
 vi.mock("@/server/repository", () => ({}));
@@ -107,3 +108,10 @@ it.each([
     await expect(sampleOrders.place()).rejects.toThrow("장바구니");
   },
 );
+
+it("shows the same setup message in the admin guide, README and AGENTS", () => {
+  for (const file of ["README.md", "AGENTS.md"]) {
+    const text = readFileSync(file, "utf8").replaceAll(/\n\s*>? ?/g, " ");
+    expect(text, file).toContain(SETUP_PROMPT);
+  }
+});

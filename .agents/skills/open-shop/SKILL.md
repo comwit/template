@@ -41,7 +41,8 @@ Run only the missing steps. Never print environment values.
    sections. It never overwrites a product the owner edited or a saved home.
 5. **Settings.** Put these in the local `.env` and in `upsert_envs`:
    `NEXT_PUBLIC_SHOP_MODE=live`, `APP_URL` and `SITE_URL` (the deployed address in
-   `upsert_envs`; the local one in `.env`, without `SITE_URL`), `SHOP_NAME`, and
+   `upsert_envs`, see Deploy step 1 in `AGENTS.md`; the local one in `.env`, without
+   `SITE_URL`), `SHOP_NAME`, and
    different long random values for `APP_AUTH_SECRET` and `ADMIN_AUTH_SECRET` if
    missing. Keep existing secrets, since changing them signs everyone out. Set the admin
    path with `pnpm admin:path` and register `NEXT_PUBLIC_ADMIN_BASE_PATH` too.
