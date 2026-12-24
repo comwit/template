@@ -30,8 +30,10 @@ export const config = {
   },
 
   // Deployment URL: base for absolute URLs such as og:image and sitemap. The default is
-  // https://<COMWIT_APP without svc_>.app.comwit.link. Change this line for a custom domain.
+  // https://<COMWIT_APP without svc_>.app.comwit.link. Set SITE_URL for a custom domain, or when a
+  // build cannot see COMWIT_APP: static metadata would otherwise point share images at localhost.
   get SITE_URL() {
+    if (process.env.SITE_URL) return process.env.SITE_URL;
     const app = process.env.COMWIT_APP;
     return app ? `https://${app.replace(/^svc_/, "")}.app.comwit.link` : undefined;
   },

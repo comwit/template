@@ -112,7 +112,12 @@ hosted sessions.
 1. Run `pnpm run validate`, then commit and push every change to the remote
    default branch; never deploy uncommitted, unpushed or unvalidated work. The
    server builds the last pushed commit and reads neither local files nor the
-   local `.env`.
+   local `.env`. Before the first deployment, check `list_envs` for `SITE_URL`
+   and register it with `upsert_envs` when it is missing, so one deployment is
+   enough: the address is fixed when the project is created, as
+   `https://<COMWIT_APP in .env without the svc_ prefix>.app.comwit.link`, or
+   the custom domain when one is connected. Share images point to `localhost`
+   without it.
 2. Call `publish_project` with `expectedCommit` set to `git rev-parse HEAD`
    and keep its `deploymentId`. If `commitCheck` is `mismatch`, push the
    missing commits and call it again; never report that deployment as the
