@@ -1,9 +1,21 @@
 import "server-only";
 import { atomic, type AddStatement } from "./atomic";
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { getDb } from "@/server/db";
-import { cartItems, carts, products, skus } from "@/server/db/schema";
-import { ensure, shopSettings, stamp, updated } from "./commerce-support";
+import {
+  cartItems,
+  carts,
+  orderItems,
+  products,
+  skus,
+} from "@/server/db/schema";
+import {
+  ensure,
+  shopSettings,
+  stamp,
+  updated,
+  type Executor,
+} from "./commerce-support";
 import { uuid } from "./id";
 
 export async function find(customerId: string) {
@@ -105,4 +117,54 @@ export async function setQuantity(
       );
     }
   });
+}
+/**
+ * Takes the lines of a paid order out of the customer's cart. Stage it in the batch that
+ * approves the payment, so a failed or abandoned payment leaves the cart as it was.
+ * Only the ordered quantity leaves: what the customer added while paying stays.
+ */
+export async function removeOrdered(
+  tx: Executor,
+  add: AddStatement,
+  order: { id: string; customerId: string },
+) {
+  const [cart] = await tx
+    .select()
+    .from(carts)
+    .where(eq(carts.customerId, order.customerId));
+  if (!cart) return;
+  const ordered = await tx
+    .select({ skuId: orderItems.skuId, quantity: orderItems.quantity })
+    .from(orderItems)
+    .where(eq(orderItems.orderId, order.id));
+  if (!ordered.length) return;
+  const lines = await tx
+    .select()
+    .from(cartItems)
+    .where(
+      and(
+        eq(cartItems.cartId, cart.id),
+        isNull(cartItems.deletedAt),
+        inArray(
+          cartItems.skuId,
+          ordered.map((item) => item.skuId),
+        ),
+      ),
+    );
+  for (const line of lines) {
+    const bought = ordered
+      .filter((item) => item.skuId === line.skuId)
+      .reduce((sum, item) => sum + item.quantity, 0);
+    const left = line.quantity - bought;
+    add(
+      tx
+        .update(cartItems)
+        .set(
+          left > 0
+            ? { quantity: left, ...updated() }
+            : { deletedAt: new Date(), ...updated() },
+        )
+        .where(eq(cartItems.id, line.id)),
+    );
+  }
 }

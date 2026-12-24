@@ -28,6 +28,7 @@ import {
   stamp,
   updated,
 } from "./commerce-support";
+import { removeOrdered } from "./cart";
 import { consumeReservations, releaseReservations } from "./orders";
 import { uuid } from "./id";
 import { enqueue } from "./notifications";
@@ -140,6 +141,8 @@ export async function applyProvider(paymentId: string, remote: TossPayment) {
         "STOCK_REVIEW",
       );
       await consumeReservations(tx, add, order.id);
+      // The approval is the one place every path (return URL, webhook, reconciliation) passes once.
+      await removeOrdered(tx, add, order);
       if (remote.status === "DONE") enqueue(tx, add, "paid", order);
       add(
         audit(tx, "payment", "payment.approved", order.id, {

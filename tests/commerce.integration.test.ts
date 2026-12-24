@@ -48,6 +48,7 @@ vi.mock("@/server/config", () => ({
 import * as notifications from "@/server/repository/notifications";
 import { solapi, SolapiError } from "@/server/notifications";
 import { atomic } from "@/server/repository/atomic";
+import * as cart from "@/server/repository/cart";
 import * as catalog from "@/server/repository/catalog";
 import * as orders from "@/server/repository/orders";
 import * as payments from "@/server/repository/payments";
@@ -355,6 +356,94 @@ describe("payment reconciliation and refunds", () => {
         .from(schema.inventoryMovements)
         .where(eq(schema.inventoryMovements.kind, "sale")),
     ).toHaveLength(1);
+  });
+  it("takes only the paid quantity out of the cart, once", async () => {
+    const capId = await catalog.save(
+      {
+        ...draft,
+        name: "Cap",
+        slug: "cap",
+        skus: [{ ...draft.skus[0], code: "CAP" }],
+      },
+      "admin-test",
+    );
+    const capSku = (await catalog.findById(capId)).skus[0].id;
+    await catalog.adjustStock(
+      { skuId: capSku, quantity: 5, reason: "초기 입고", requestKey: uuid() },
+      "admin-test",
+    );
+    await cart.setQuantity(customer.id, skuId, 2);
+    const order = await orders.create(input(2), customer);
+    // While the payment window is open the customer adds one more tee and a cap.
+    await cart.setQuantity(customer.id, skuId, 3);
+    await cart.setQuantity(customer.id, capSku, 1);
+    const data = remote(order);
+    vi.spyOn(toss, "confirm").mockResolvedValue(data);
+    vi.spyOn(toss, "find").mockImplementation(async () => data);
+    const confirmation = {
+      orderId: order.number,
+      paymentKey: data.paymentKey,
+      amount: order.total,
+    };
+    await payments.confirm(confirmation, customer.id);
+    await payments.confirm(confirmation, customer.id);
+    await payments.queueWebhook("event-cart", data.paymentKey);
+    await payments.receiveWebhook("event-cart", data.paymentKey);
+    const left = (await cart.find(customer.id)).items;
+    expect(
+      left.map((row) => [row.sku.code, row.item.quantity]).sort(),
+    ).toEqual([
+      ["CAP", 1],
+      ["TEE-M", 1],
+    ]);
+  });
+  it("empties the cart line when everything in it was paid", async () => {
+    await cart.setQuantity(customer.id, skuId, 2);
+    await paid(2);
+    expect((await cart.find(customer.id)).items).toHaveLength(0);
+    // The line can be filled again afterwards.
+    await cart.setQuantity(customer.id, skuId, 1);
+    expect((await cart.find(customer.id)).items[0].item.quantity).toBe(1);
+  });
+  it("keeps the cart when the payment fails, stays unknown or expires", async () => {
+    await cart.setQuantity(customer.id, skuId, 2);
+    const failed = await orders.create(input(2), customer);
+    const aborted = { ...remote(failed), status: "ABORTED" as const };
+    await context
+      .db!.update(schema.payments)
+      .set({ paymentKey: aborted.paymentKey })
+      .where(eq(schema.payments.orderId, failed.id));
+    await payments.applyProvider((await orderPayment(failed.id)).id, aborted);
+    expect((await orderPayment(failed.id)).status).toBe("failed");
+    expect((await cart.find(customer.id)).items[0].item.quantity).toBe(2);
+
+    const unknown = await orders.create(input(2), customer);
+    vi.spyOn(toss, "confirm").mockRejectedValue(
+      new TossError("NETWORK_UNKNOWN", true),
+    );
+    vi.spyOn(toss, "find").mockRejectedValue(
+      new TossError("NETWORK_UNKNOWN", true),
+    );
+    await expect(
+      payments.confirm(
+        {
+          orderId: unknown.number,
+          paymentKey: `payment-${unknown.id}`,
+          amount: unknown.total,
+        },
+        customer.id,
+      ),
+    ).rejects.toThrow();
+    expect((await cart.find(customer.id)).items[0].item.quantity).toBe(2);
+
+    // The window was closed: the order is never confirmed and expires.
+    const closed = await orders.create(input(2), customer);
+    await context
+      .db!.update(schema.orders)
+      .set({ expiresAt: new Date(Date.now() - 1000) })
+      .where(eq(schema.orders.id, closed.id));
+    await orders.expirePending();
+    expect((await cart.find(customer.id)).items[0].item.quantity).toBe(2);
   });
   it("recovers a lost approval response by querying the payment", async () => {
     const order = await orders.create(input(), customer);
