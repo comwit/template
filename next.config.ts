@@ -8,6 +8,8 @@ import { withServerFn } from "./src/lib/server-action/next";
 const require = createRequire(import.meta.url);
 
 const appVersion = readAppVersion();
+// `pnpm run build` loads this config with NODE_ENV=production; `next dev` keeps source maps.
+const isProductionBuild = process.env.NODE_ENV === "production";
 const STATIC_SHELL_CACHE_SECONDS = 365 * 24 * 60 * 60;
 // `next dev` runs with NODE_ENV=development, so preview hosts can embed the dev
 // server in an iframe. Production builds (build/start/deploy) let only the site
@@ -22,8 +24,9 @@ const frameProtectionHeaders = frameHeaderRules({
 });
 
 const nextConfig: NextConfig = {
-  // Comwit Cloud's brrrd build adapter emits dist/brrrd during `next build`.
-  adapterPath: require.resolve("@brrrd/adapter"),
+  // Comwit Cloud's brrrd build adapter emits dist/brrrd. `next build` only saves its
+  // input; `pnpm run build` then packages it in a fresh process to save memory.
+  adapterPath: require.resolve("./scripts/brrrd-package.mjs"),
   // Keep libSQL's websocket implementation outside the server bundle. The
   // brrrd runtime loads it from the packaged node_modules tree.
   serverExternalPackages: ["@libsql/isomorphic-ws"],
@@ -45,6 +48,17 @@ const nextConfig: NextConfig = {
     "**.mvpstar.ai",
   ],
   experimental: {
+    // The deploy server builds with about 4 GB of memory and starts clean every time.
+    // It never reads the build cache back, and the compiling process keeps its memory
+    // while workers start, so skip the cache, use one worker and emit no source maps.
+    // With 340 screens the peak fell from 5.3 GB to about 3-4 GB.
+    turbopackFileSystemCacheForBuild: false,
+    cpus: 1,
+    ...(isProductionBuild && {
+      turbopackSourceMaps: false,
+      turbopackInputSourceMaps: false,
+      serverSourceMaps: false,
+    }),
     // Reuse static RSC payloads for the lifetime of this deployment. Dynamic
     // payloads always revalidate, matching the service worker's cache boundary.
     staleTimes: {

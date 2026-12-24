@@ -12,7 +12,7 @@
   "scripts": {
     "postinstall": "node scripts/patch-next-router.mjs",
     "dev": "node scripts/patch-next-router.mjs && node ./.tools/dev.js",
-    "build": "node scripts/patch-next-router.mjs && pnpm run sw:build && pnpm run typecheck && next build",
+    "build": "node scripts/patch-next-router.mjs && pnpm run sw:build && pnpm run typecheck && NODE_ENV=production next build && NODE_ENV=production node scripts/brrrd-package.mjs",
     "sw:build": "node scripts/write-version.mjs && node scripts/build-service-worker.mjs",
     "lint": "node scripts/lint.mjs",
     "typecheck": "node scripts/typecheck.mjs",
@@ -25,7 +25,7 @@
     "build-storybook": "pnpm run validate:storybook && storybook build"
   },
   "dependencies": {
-    "@brrrd/adapter": "^0.2.0",
+    "@brrrd/adapter": "^0.2.1",
     "@comwit/state": "2.8.1",
     "@comwit/ui": "0.13.0",
     "@gsap/react": "^2.1.1",
