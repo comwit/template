@@ -191,6 +191,7 @@
     "public/globe.svg": "b614b9bf183925957661ac851498fe1d8029fd43a62fbfed86f9e2624a57e7cf",
     "public/window.svg": "644768c4aaeb4767bce293344eeb0c125fb804a94d801440424072202d85e3a1",
     "scripts/app-version.mjs": "3197321a079522ac06477f830d0f457d43d4ebec2670f64183db84ed19dcaf19",
+    "scripts/brrrd-package.mjs": "67cabd6fd457536bd15ea77a5e4ee9a02eba278365bb641ef92acf1ccf4f1bf2",
     "scripts/build-service-worker.mjs": "7c40398ec312a9e779ad4782009a5d665c0a8832ec067aaed20d0bdb4f6555b3",
     "scripts/frame-policy.mjs": "e6a29e24f08f34f5fa93f593d330a2e1374092cbff907cf81d8cbc595266ab7a",
     "scripts/lint.mjs": "692326b9dc22e0b43aa7916c3a0cbb5695d8a2302384e018e1c6fbe10b0729d8",
