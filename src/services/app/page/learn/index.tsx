@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEnrollments } from "@/services/app/state/enrollments";
+import { sampleCourse } from "@/lib/course-mode";
 import { siteText, courseText } from "@/lib/ui-text";
 import { Button } from "@/lib/components/ui/button";
 import {
@@ -189,8 +190,10 @@ export default function Learn({
                   onEnded={onEnded}
                 />
               ) : (
-                <p className="text-body-sm text-muted-foreground">
-                  이 레슨에는 영상이 없습니다.
+                <p className="flex aspect-video w-full items-center justify-center rounded-card bg-muted text-body-sm text-muted-foreground">
+                  {sampleCourse
+                    ? "견본 레슨이에요. 영상은 관리자에서 주소를 넣으면 여기에 나와요."
+                    : "이 레슨에는 영상이 없습니다."}
                 </p>
               )}
               <div className="flex flex-wrap items-center gap-2">

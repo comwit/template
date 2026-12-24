@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCheckout, type ItemType } from "@/services/app/state/checkout";
 import { useUser } from "@/services/app/state/user";
+import { sampleCourse } from "@/lib/course-mode";
 import { siteText, courseText } from "@/lib/ui-text";
 import { Button } from "@/lib/components/ui/button";
 import { Input } from "@/lib/components/ui/input";
@@ -145,7 +146,10 @@ export default function Checkout({
           ) : (
             <>
               {/* 쿠폰은 항상 보인다. 쿠폰으로 0원이 되어 requiresContact 로 바뀌어도 제거해 되돌릴 수 있어야 한다. */}
-              <section className="mt-6 flex max-w-md flex-col gap-2">
+              <section
+                className="mt-6 flex max-w-md flex-col gap-2"
+                hidden={sampleCourse}
+              >
                 <div className="flex gap-2">
                   <Input
                     placeholder="쿠폰 코드"
@@ -205,6 +209,12 @@ export default function Checkout({
                 </section>
               ) : null}
 
+              {sampleCourse ? (
+                <Alert className="mt-6 max-w-md">
+                  견본 플랫폼이라 결제 없이 바로 열려요. 신청과 진도는 이
+                  브라우저에만 남아요.
+                </Alert>
+              ) : null}
               {checkout.error ? (
                 <Alert tone="destructive" className="mt-6">
                   {checkout.error}
@@ -219,7 +229,9 @@ export default function Checkout({
                     disabled={checkout.isSaving || !contactReady}
                     onClick={startPayment}
                   >
-                    {data.isFree
+                    {sampleCourse
+                      ? "견본으로 신청하기"
+                      : data.isFree
                       ? data.itemType === "course"
                         ? "무료로 수강 신청"
                         : "무료로 받기"

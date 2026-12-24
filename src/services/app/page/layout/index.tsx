@@ -1,4 +1,4 @@
-import { user } from '@/services/app/api/user'
+import { user } from '@/services/app/state/source'
 import { AppLayoutClient } from './client'
 
 /**

@@ -1,5 +1,5 @@
 import { model, query } from '@comwit/state'
-import { user as userApi } from '@/services/app/api/user'
+import { user as userApi } from '../source'
 import type { User, UserState } from './types'
 
 export const user = model<UserState>({

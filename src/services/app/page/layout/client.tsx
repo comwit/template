@@ -1,6 +1,7 @@
 'use client'
 
 import { useUser, type User } from '@/services/app/state/user'
+import { SiteHeader } from '@/services/app/_components/site-header'
 
 /**
  * AppLayoutClient Component
@@ -19,5 +20,10 @@ export function AppLayoutClient({ children, initialUser }: {
   // null is a successful confirmed anonymous result; do not skip it with hydrate(null).
   useUser.hydrate({ me: { data: initialUser } })
 
-  return <>{children}</>
+  return (
+    <>
+      <SiteHeader />
+      {children}
+    </>
+  )
 }

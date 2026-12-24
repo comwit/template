@@ -1,5 +1,5 @@
 import { model, query, keepPreviousData } from "@comwit/state";
-import { content as api } from "@/services/app/api/content";
+import { content as api } from "../source";
 import { emptyPage, type NoticeView, type BannerView } from "@/lib/course";
 import type { Pageable } from "@/server/repository/types";
 import type { DomainState } from "./types";

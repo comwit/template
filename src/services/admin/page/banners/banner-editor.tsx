@@ -64,6 +64,32 @@ export function BannerEditor(props: {
             />
           </TextField>
           {props.image}
+          <TextField
+            label="사진 위 제목"
+            helperText="비우면 사진만 나옵니다. 글자가 들어간 사진이면 비워두세요."
+          >
+            <Input
+              value={d.headline}
+              maxLength={60}
+              onChange={(e) => props.onChange({ ...d, headline: e.target.value })}
+            />
+          </TextField>
+          <TextField label="사진 위 짧은 설명">
+            <Input
+              value={d.text}
+              maxLength={120}
+              onChange={(e) => props.onChange({ ...d, text: e.target.value })}
+            />
+          </TextField>
+          <TextField label="바탕색">
+            <Input
+              bare
+              type="color"
+              className="size-9 cursor-pointer rounded-control"
+              value={d.color || "#f3f3f3"}
+              onChange={(e) => props.onChange({ ...d, color: e.target.value })}
+            />
+          </TextField>
           <TextField label="링크 주소" helperText="비워두면 클릭해도 이동하지 않습니다.">
             <Input
               value={d.linkUrl}

@@ -1,5 +1,5 @@
 import { action } from "@comwit/state";
-import { orders as api } from "@/services/app/api/orders";
+import { orders as api } from "../../source";
 import { mutate } from "@/lib/course-state";
 import { popup } from "@/lib/popup";
 import type { DomainActions } from "../types";

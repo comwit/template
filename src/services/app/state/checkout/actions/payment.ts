@@ -4,7 +4,7 @@ import type {
   WidgetAgreementWidget,
   WidgetPaymentMethodWidget,
 } from "@tosspayments/tosspayments-sdk";
-import { checkout as api } from "@/services/app/api/checkout";
+import { checkout as api } from "../../source";
 import { mutate, newRequestKey } from "@/lib/course-state";
 import type {
   CheckoutView,

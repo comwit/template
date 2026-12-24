@@ -1,4 +1,5 @@
 import "server-only";
+import { siteInfo } from "@/lib/site-info";
 
 /**
  * Server-side configuration
@@ -49,7 +50,7 @@ export const config = {
     return process.env.PAYMENT_MODE ?? "test";
   },
   get PLATFORM_NAME() {
-    return process.env.PLATFORM_NAME ?? "강의 플랫폼";
+    return process.env.PLATFORM_NAME || siteInfo.name;
   },
   /** 미결제 주문이 자동 만료되기까지의 시간(분) */
   get ORDER_EXPIRY_MINUTES() {

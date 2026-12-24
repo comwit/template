@@ -317,6 +317,13 @@ export const bannerSchema = z.object({
   title: z.string().trim().min(1).max(80),
   image: imageSchema,
   linkUrl: z.string().trim().max(500).default(""),
+  headline: z.string().trim().max(60).default(""),
+  text: z.string().trim().max(120).default(""),
+  color: z
+    .string()
+    .regex(/^#[0-9a-f]{6}$/i)
+    .or(z.literal(""))
+    .default(""),
   position: z.number().int().min(0).max(1000).default(0),
   active: z.boolean().default(true),
   startsAt: dateInput,

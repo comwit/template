@@ -333,6 +333,10 @@ export type BannerView = {
   title: string;
   image: ImageAsset;
   linkUrl: string;
+  /** 사진 위 문구. 비우면 사진만 나온다. */
+  headline: string;
+  text: string;
+  color: string;
   position: number;
   active: boolean;
   startsLabel: string | null;

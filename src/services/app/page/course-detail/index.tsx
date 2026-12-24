@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { useCatalog } from "@/services/app/state/catalog";
 import { siteText } from "@/lib/ui-text";
 import { Button } from "@/lib/components/ui/button";
+import { useVisitorRefresh } from "@/services/app/_components/visitor-only";
 import { CourseNotFound } from "./not-found";
 import { MarkdownViewer } from "@/lib/components/ui/markdown-viewer";
 import { sectionMarkdown } from "@/lib/markdown-content";
@@ -30,7 +31,7 @@ export function CourseDetailRoute() {
   return <CourseDetail courseId={id} />;
 }
 
-// 빈 깡통. 파생 프로젝트에서 섹션 파일로 나눠 채운다(page.ai.md).
+// 강의 상세. 디자인은 섹션 파일로 나눠 바꾼다(page.ai.md).
 // 읽는 상태: useCatalog detail(.suspend(courseId)) — 리소스 하나, `.suspend` 하나. 수강평은 reviews-section 이 별도 query 로 지연 로드한다.
 //
 // 진입 셋이 같은 `.suspend(id)` 한 줄을 탄다. 무엇을 그릴지는 모델의 `seed` 가 정한다(state.ai.md → Detail seed).
@@ -45,6 +46,14 @@ export default function CourseDetail({ courseId }: { courseId: string | undefine
     detail: state.detail.suspend(courseId ?? keepPreviousKey),
     actions: state.actions,
   }));
+  useVisitorRefresh(
+    () =>
+      Promise.all([
+        catalog.actions.refreshDetail(),
+        catalog.actions.refreshReviews(),
+      ]),
+    courseId,
+  );
   const course = catalog.detail.data;
   if (courseId == null && !course && !catalog.detail.isSuccess) return null;
   if (!course) return <CourseNotFound />;
@@ -54,6 +63,15 @@ export default function CourseDetail({ courseId }: { courseId: string | undefine
 
   return (
     <main className="mx-auto w-full max-w-5xl px-6 py-16">
+      {course.thumbnail ? (
+        <img
+          src={course.thumbnail.url}
+          width={course.thumbnail.width}
+          height={course.thumbnail.height}
+          alt=""
+          className="mb-8 aspect-video w-full max-w-3xl rounded-card object-cover"
+        />
+      ) : null}
       <p className="text-body-sm text-muted-foreground">
         {siteText.pages["course-detail"]}
       </p>
@@ -91,7 +109,7 @@ export default function CourseDetail({ courseId }: { courseId: string | undefine
           ) : (
             <Button asChild>
               <Link href={`/checkout/course/${course.id}`}>
-                {siteText.pages["checkout"]}
+                {course.isFree ? "무료로 수강 신청" : siteText.pages["checkout"]}
               </Link>
             </Button>
           )
@@ -116,6 +134,15 @@ export default function CourseDetail({ courseId }: { courseId: string | undefine
         full.instructor ? (
           <section className="mt-10">
             <h2 className="text-title-lg">강사</h2>
+            {full.instructor.image ? (
+              <img
+                src={full.instructor.image.thumb ?? full.instructor.image.url}
+                width={full.instructor.image.width}
+                height={full.instructor.image.height}
+                alt=""
+                className="mt-3 size-20 rounded-full object-cover"
+              />
+            ) : null}
             <p className="mt-2 text-body">
               {full.instructor.name}
               {full.instructor.title ? (

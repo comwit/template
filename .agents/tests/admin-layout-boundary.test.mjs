@@ -57,6 +57,7 @@ function protectedLayout({
   session = { user: sessionUser },
   profile = { id: 'fixture-admin' },
   fail,
+  sample = false,
 } = {}) {
   let reads = 0
   const redirect = (url) => {
@@ -65,6 +66,9 @@ function protectedLayout({
   const mocks = {
     'next/navigation': { redirect },
     '@/lib/admin-routes': routes,
+    // The sample site has no database: the layout must leave before reading a session.
+    'next/server': { connection: async () => {} },
+    '@/lib/course-mode': { sampleCourse: sample },
     '@/services/admin/api/user': {
       adminUser: {
         getMe: async () => {
@@ -89,6 +93,15 @@ function protectedLayout({
     },
   }
 }
+
+test('the sample site sends the admin address to the connect guide without reading a session', async () => {
+  const layout = protectedLayout({ sample: true, fail: Error('no database') })
+  await assert.rejects(
+    layout.render({ children: h('main') }),
+    new RegExp('REDIRECT:' + publicRoot + '/login'),
+  )
+  assert.equal(layout.reads, 0)
+})
 
 test('public login has no console/session ancestor under internal or rewritten entry', () => {
   // Loading this module fails if it imports the protected layout/session at all.
