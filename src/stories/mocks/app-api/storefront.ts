@@ -8,6 +8,7 @@ export const storefront = {
     collections: db.storefront.collections
       .map((section) => ({
         title: section.title,
+        image: section.image,
         products: section.productIds.flatMap((id) =>
           db.products.filter(
             (product) => product.id === id && product.status === "active",

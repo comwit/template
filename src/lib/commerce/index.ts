@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { imageSchema } from "./image";
+import { emptyProductDetail, productDetailSchema } from "./product-detail";
 
 export const entityId = z.string().uuid();
 export const requestKey = z
@@ -15,12 +17,6 @@ export const optionSchema = z.object({
   name: z.string().trim().min(1).max(30),
   value: z.string().trim().min(1).max(60),
 });
-export const imageSchema = z.object({
-  url: z.string().url(),
-  width: z.number().int().positive().max(10000),
-  height: z.number().int().positive().max(10000),
-  thumb: z.string().url().optional(),
-});
 export const productSchema = z
   .object({
     id: entityId.optional(),
@@ -35,6 +31,7 @@ export const productSchema = z
     description: z.string().max(10000).default(""),
     status: z.enum(["draft", "active", "archived"]),
     images: z.array(imageSchema).max(10).default([]),
+    detail: productDetailSchema.default(emptyProductDetail),
     skus: z
       .array(
         z.object({
@@ -87,6 +84,8 @@ export const categorySchema = z.object({
     .string()
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
     .max(80),
+  /** 보내지 않으면 저장된 사진을 그대로 두고, null 이면 지운다. */
+  image: imageSchema.nullish(),
 });
 export const stockSchema = z.object({
   skuId: entityId,
@@ -214,4 +213,10 @@ export const emptyPage = <T,>() => ({
   limit: 20,
   totalPages: 0,
 });
+export { imageSchema } from "./image";
+export {
+  emptyProductDetail,
+  productDetailSchema,
+  type ProductDetail,
+} from "./product-detail";
 export type * from "./types";

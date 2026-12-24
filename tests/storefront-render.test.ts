@@ -28,7 +28,12 @@ it("puts administrator banners before the real shopping content and omits the ba
     ],
     collections: [],
     categories: [
-      { id: "category", name: "Registered category", slug: "category" },
+      {
+        id: "category",
+        name: "Registered category",
+        slug: "category",
+        image: null,
+      },
     ],
   };
   const render = () =>

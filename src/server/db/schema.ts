@@ -24,6 +24,8 @@ export const categories = sqliteTable(
     id: id(),
     name: text("name").notNull(),
     slug: text("slug").notNull(),
+    /** `ImageAsset` JSON. 사진이 없으면 null. */
+    image: text("image"),
     ...timestamps(),
   },
   (t) => [
@@ -44,6 +46,8 @@ export const products = sqliteTable(
       .notNull()
       .default("draft"),
     images: text("images").notNull().default("[]"),
+    /** 상세페이지 본문(`ProductDetail`) JSON. */
+    detail: text("detail").notNull().default("{}"),
     ...timestamps(),
   },
   (t) => [

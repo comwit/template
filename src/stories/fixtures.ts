@@ -1,4 +1,5 @@
 import {
+  emptyProductDetail,
   formatMoney,
   formatPriceRange,
   formatOptions,
@@ -24,6 +25,7 @@ export const product: ProductView = {
   status: "active",
   statusLabel: "판매 중",
   images: [],
+  detail: emptyProductDetail(),
   createdLabel: kstCompactDateTime(new Date("2026-10-14T09:00:00+09:00")),
   priceLabel: formatPriceRange([29000]),
   skus: [

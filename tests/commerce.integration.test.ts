@@ -9,7 +9,12 @@ import { eq } from "drizzle-orm";
 import { v7 as uuid } from "uuid";
 import type { Database } from "@/server/db";
 import * as schema from "@/server/db/schema";
-import type { CheckoutInput, ProductInput, RefundInput } from "@/lib/commerce";
+import {
+  emptyProductDetail,
+  type CheckoutInput,
+  type ProductInput,
+  type RefundInput,
+} from "@/lib/commerce";
 import type { TossPayment } from "@/server/payments";
 
 const context = vi.hoisted(() => ({
@@ -70,6 +75,7 @@ const draft: ProductInput = {
   description: "",
   status: "active",
   images: [],
+  detail: emptyProductDetail(),
   skus: [
     {
       code: "TEE-M",

@@ -186,6 +186,7 @@ Table categories {
   id text [pk, not null]
   name text [not null]
   slug text [not null]
+  image text
   created_at integer [not null]
   updated_at integer [not null]
   deleted_at integer
@@ -344,6 +345,7 @@ Table products {
   description text [not null]
   status text [not null]
   images text [not null]
+  detail text [not null]
   created_at integer [not null]
   updated_at integer [not null]
   deleted_at integer
