@@ -1,5 +1,5 @@
 import { model, query, keepPreviousData } from "@comwit/state";
-import { orders as api } from "@/services/app/api/orders";
+import { orders as api } from "../source";
 import { emptyPage, type OrderSummary, type OrderView } from "@/lib/course";
 import type { Pageable } from "@/server/repository/types";
 import type { DomainState } from "./types";

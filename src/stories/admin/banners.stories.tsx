@@ -2,6 +2,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import BannersPage from "@/services/admin/page/banners";
 import { adminRoutes } from "@/lib/admin-routes";
+import { sampleStore } from "../fixtures";
 import { adminPageDecorators, adminPageParameters } from "./preview";
 import { bannerRows } from "./fixtures";
 
@@ -19,6 +20,10 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   name: "목록",
   parameters: { apiMock: { data: { banners: bannerRows } } },
+};
+export const Sample: Story = {
+  name: "견본 플랫폼의 배너",
+  parameters: { apiMock: { data: sampleStore } },
 };
 export const Empty: Story = {
   name: "빈 화면",

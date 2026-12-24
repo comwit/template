@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCatalog } from "@/services/app/state/catalog";
 import type { CourseFilter } from "@/lib/course";
 import { courseText } from "@/lib/ui-text";
@@ -14,6 +13,7 @@ import {
 } from "@/lib/components/ui/select";
 import { Pager } from "@/lib/components/ui/pager";
 import { EmptyState } from "@/lib/components/ui/empty-state";
+import { CourseCard } from "@/services/app/_components/course-card";
 
 // 읽는 상태: useCatalog list(.suspend — 필터·페이지는 모델의 filter/page), categories(.suspend).
 // 둘 다 `.suspend()` 라 직접 진입·봇은 같은 요청에서 SSR 된 목록을 받는다(SEO). 다른 화면에 갔다가 돌아오면
@@ -95,40 +95,10 @@ export function CourseList() {
       ) : list.data.items.length === 0 ? (
         <EmptyState className="mt-8" title={courseText.empty} />
       ) : (
-        <ul
-          aria-busy={list.isFetching}
-          className="mt-8 flex flex-col gap-4"
-        >
+        <ul aria-busy={list.isFetching} className="course-grid mt-8">
           {list.data.items.map((course) => (
             <li key={course.id}>
-              <Link href={`/courses/${course.id}`} className="block">
-                {course.thumbnail ? (
-                  <img
-                    src={course.thumbnail.thumb ?? course.thumbnail.url}
-                    width={course.thumbnail.width}
-                    height={course.thumbnail.height}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    className="h-32 w-auto"
-                  />
-                ) : null}
-                <p className="text-title-md">{course.title}</p>
-                <p className="text-body-sm text-soft-foreground">{course.summary}</p>
-                <p className="text-body-sm text-muted-foreground">
-                  {course.instructorName ?? "—"} · {course.levelLabel} ·{" "}
-                  {course.totalDurationLabel} · {course.ratingLabel} (
-                  {course.reviewCount})
-                </p>
-                <p className="text-body">
-                  {course.priceLabel}
-                  {course.originalPriceLabel ? (
-                    <span className="ml-2 text-muted-foreground line-through">
-                      {course.originalPriceLabel}
-                    </span>
-                  ) : null}
-                </p>
-              </Link>
+              <CourseCard course={course} />
             </li>
           ))}
         </ul>

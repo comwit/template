@@ -1,5 +1,5 @@
 import { model, query, keepPreviousData } from "@comwit/state";
-import { enrollments as api } from "@/services/app/api/enrollments";
+import { enrollments as api } from "../source";
 import {
   emptyPage,
   type EnrollmentView,

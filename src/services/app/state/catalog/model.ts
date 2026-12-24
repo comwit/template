@@ -4,7 +4,7 @@ import {
   keepPreviousData,
   type QuerySeedContext,
 } from "@comwit/state";
-import { catalog as api } from "@/services/app/api/catalog";
+import { catalog as api } from "../source";
 import {
   emptyPage,
   type CourseSummary,

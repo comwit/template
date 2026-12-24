@@ -5,6 +5,7 @@ import {
   formatRating,
 } from "@/lib/course";
 import { kstCompactDateTime } from "@/lib/kst";
+import { sampleData } from "@/lib/sample-course";
 import type { ImageAsset } from "@/lib/image";
 import type {
   BannerView,
@@ -603,6 +604,9 @@ export const banner: BannerView = {
   title: "가을 맞이 전 강의 30% 할인",
   image: { url: "/globe.svg", width: 1600, height: 600, thumb: "/globe.svg" },
   linkUrl: "/courses",
+  headline: "",
+  text: "",
+  color: "",
   position: 0,
   active: true,
   startsLabel: at("2026-10-01T00:00:00+09:00"),
@@ -661,6 +665,19 @@ export const settings: SettingsView = {
   appUrl: "https://academy.example.test",
 };
 
+/** 견본 플랫폼을 채운 화면. 관리자 화면을 소개용으로 찍을 때도 쓴다: `parameters: { apiMock: { data: sampleStore } }` */
+export const sampleStore = {
+  ...sampleData,
+  courses: sampleData.courses.map((item) => ({
+    ...item,
+    createdLabel: course.createdLabel,
+    publishedLabel: course.publishedLabel,
+  })),
+  enrollments: [],
+  purchases: [],
+  reviews: [],
+  questions: [],
+};
 export function listQuery<T>(
   items: T[],
   state: "ready" | "loading" | "error" = "ready",

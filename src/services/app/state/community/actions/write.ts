@@ -1,5 +1,5 @@
 import { action } from "@comwit/state";
-import { community as api } from "@/services/app/api/community";
+import { community as api } from "../../source";
 import { mutate } from "@/lib/course-state";
 import type { ReviewInput, QuestionInput, CommentInput } from "@/lib/course";
 import type { DomainActions } from "../types";
