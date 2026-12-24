@@ -6,7 +6,12 @@ import { Button } from "@/lib/components/ui/button";
 import { Input } from "@/lib/components/ui/input";
 import { TextField } from "@/lib/components/ui/text-field";
 import { Alert } from "@/lib/components/ui/alert";
-export default function AuthForm() {
+import { sampleShop } from "@/lib/shop-mode";
+import { SampleNotice } from "@/services/app/_components/sample-notice";
+export default function Signup() {
+  return sampleShop ? <SampleNotice title="회원가입" /> : <AuthForm />;
+}
+function AuthForm() {
   const user = useUser((s) => ({ busy: s.isLoading, actions: s.actions }));
   const [error, setError] = useState("");
   return (

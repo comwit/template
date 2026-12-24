@@ -9,6 +9,8 @@ export function cartView(db: MockData, quantities = db.cart): CartView {
       if (quantity > 0)
         items.push({
           skuId: sku.id,
+          productId: product.id,
+          image: product.images[0] ?? null,
           name: product.name,
           optionLabel: sku.optionLabel,
           quantity,

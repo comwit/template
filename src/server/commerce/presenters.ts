@@ -5,6 +5,8 @@ import {
   formatPriceRange,
   formatOptions,
   formatOrderNumber,
+  productDetailSchema,
+  type CategoryView,
   type ProductView,
   type SkuView,
   type OrderSummary,
@@ -14,7 +16,13 @@ import {
   type SkuOption,
 } from "@/lib/commerce";
 import type { ImageAsset } from "@/lib/image";
-import type { products, skus, orders, payments } from "@/server/db/schema";
+import type {
+  categories,
+  products,
+  skus,
+  orders,
+  payments,
+} from "@/server/db/schema";
 import type { orderRepository } from "@/server/repository";
 
 const labels: Record<string, string> = {
@@ -75,6 +83,17 @@ export function presentSku(sku: typeof skus.$inferSelect): SkuView {
     active: sku.active,
   };
 }
+export const presentCategory = ({
+  id,
+  name,
+  slug,
+  image,
+}: typeof categories.$inferSelect): CategoryView => ({
+  id,
+  name,
+  slug,
+  image: image ? JSON.parse(image) : null,
+});
 export function presentProduct(
   product: typeof products.$inferSelect & {
     skus: (typeof skus.$inferSelect)[];
@@ -89,6 +108,7 @@ export function presentProduct(
     status: product.status,
     statusLabel: statusLabel(product.status),
     images: JSON.parse(product.images),
+    detail: productDetailSchema.parse(JSON.parse(product.detail)),
     skus: product.skus.map(presentSku),
     priceLabel: formatPriceRange(product.skus.map((sku) => sku.price)),
     createdLabel: kstCompactDateTime(product.createdAt),

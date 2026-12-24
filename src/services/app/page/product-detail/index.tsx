@@ -1,15 +1,17 @@
 "use client";
 
+import { useRef, useState } from "react";
 import { keepPreviousKey } from "@/lib/state";
 import { useCatalog } from "@/services/app/state/catalog";
 import { useMobile } from "@comwit/ui";
 import { Purchase } from "./purchase";
+import { Story } from "./story";
 import { ProductNotFound } from "./not-found";
 
 export { ProductDetailSkeleton } from "./skeleton";
 export { ProductNotFound } from "./not-found";
 
-// 빈 깡통. 파생 프로젝트에서 섹션 파일로 나눠 채운다(page.ai.md). 담기는 useCart.actions.
+// 상품 상세. 디자인은 섹션 파일로 나눠 바꾼다(page.ai.md). 담기는 useCart.actions.
 //
 // 진입 셋이 같은 `.suspend(id)` 한 줄을 탄다(state.ai.md → Detail seed).
 //   - 직접 진입·새로고침·공유·봇: suspend → 같은 요청에서 SSR(SEO), 결과는 클라 캐시로 스트리밍.
@@ -29,6 +31,9 @@ export default function ProductDetail({
     detail: state.detail.suspend(productId ?? keepPreviousKey),
     actions: state.actions,
   }));
+  const gallery = useRef<HTMLDivElement>(null);
+  // 옵션을 고르면 관리자에서 연결한 사진을 맨 앞에 둔다.
+  const [chosen, setChosen] = useState<string>();
   const product = catalog.detail.data;
   if (productId == null && !product && !catalog.detail.isSuccess) return null;
 
@@ -39,7 +44,23 @@ export default function ProductDetail({
   // 이 템플릿의 목록 항목은 곧 상세(같은 presentProduct)라 `isPartial` 동안에도 모든 필드가 있다.
   // 상세에만 있는 필드를 더하면 `catalog.detail.isPartial ? <SectionBones /> : <Section data={product.x} />` 로 가른다.
   const purchase = (
-    <Purchase key={product.id} product={product} mobile={isMobile} />
+    <Purchase
+      key={product.id}
+      product={product}
+      mobile={isMobile}
+      onSelect={(sku) => {
+        const photo = product.detail.swatches.find(
+          ({ value, image }) =>
+            image && sku.options.some((option) => option.value === value),
+        )?.image;
+        if (!photo) return;
+        setChosen(photo);
+        gallery.current?.scrollTo({ left: 0 });
+      }}
+    />
+  );
+  const images = product.images.toSorted(
+    (a, b) => Number(b.url === chosen) - Number(a.url === chosen),
   );
   return (
     <main
@@ -47,8 +68,8 @@ export default function ProductDetail({
       className="shop-detail"
       data-mobile={isMobile || undefined}
     >
-      <div className="shop-gallery">
-        {product.images.map((image, index) => (
+      <div className="shop-gallery" ref={gallery}>
+        {images.map((image, index) => (
           <img
             key={image.url}
             src={image.url}
@@ -65,6 +86,7 @@ export default function ProductDetail({
         <p className="shop-description">{product.description}</p>
         {!isMobile && purchase}
       </section>
+      <Story detail={product.detail} />
       {isMobile && purchase}
     </main>
   );

@@ -1,10 +1,12 @@
 import {
+  emptyProductDetail,
   formatMoney,
   formatPriceRange,
   formatOptions,
   formatOrderNumber,
 } from "@/lib/commerce";
 import { kstCompactDateTime } from "@/lib/kst";
+import { sampleData } from "@/lib/sample-shop";
 import type {
   ProductView,
   InventoryView,
@@ -24,6 +26,7 @@ export const product: ProductView = {
   status: "active",
   statusLabel: "판매 중",
   images: [],
+  detail: emptyProductDetail(),
   createdLabel: kstCompactDateTime(new Date("2026-10-14T09:00:00+09:00")),
   priceLabel: formatPriceRange([29000]),
   skus: [
@@ -158,6 +161,22 @@ export const settings: SettingsView = {
   databaseReady: true,
   storageReady: true,
   appUrl: "https://shop.example.test",
+};
+/** 견본 상점을 채운 화면. 관리자 화면을 소개용으로 찍을 때도 쓴다: `parameters: { apiMock: { data: sampleStore } }` */
+export const sampleStore = {
+  products: sampleData.products.map((item) => ({
+    ...item,
+    createdLabel: product.createdLabel,
+  })),
+  categories: sampleData.categories,
+  storefront: {
+    banners: sampleData.home.banners,
+    collections: sampleData.home.collections.map(({ products, ...section }) => ({
+      ...section,
+      productIds: products.map((item) => item.id),
+    })),
+  },
+  cart: {},
 };
 export function listQuery<T>(
   items: T[],

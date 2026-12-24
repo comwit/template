@@ -36,6 +36,7 @@ const meta = base ? load('.storybook/stories/admin/login.stories.tsx', {
   'storybook/test': {},
 }).default : load('src/stories/admin/login.stories.tsx', {
   '@/services/admin/page/login': { default: Page }, '@/lib/admin-routes': routes,
+  '@/services/admin/page/login/connect-guide': { ConnectGuide: Page },
   './preview': preview, '../mocks/auth-client': {}, 'storybook/test': {},
 }).default
 

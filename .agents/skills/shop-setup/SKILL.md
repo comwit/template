@@ -37,7 +37,7 @@ Extend the existing home, product list and product detail before adding routes.
 Reuse the real state/API contracts, not a parallel static storefront.
 Read `docs/shop-design.md`: the first home content is always administrator-managed
 banners. No static hero photos, invented marketing copy, fake products or empty
-promotional sections. If banners are absent, real categories/products follow
+promotional sections. Sample products live only in `src/lib/sample-shop`. If banners are absent, real categories/products follow
 without a reserved hero gap. Admin Settings → Home banners/display edits the
 persisted document; verify its saved content appears through the public API.
 Preserve the shared `isMobile` decision: SSGOI transition callbacks use their
@@ -65,11 +65,19 @@ Cloud CLI to create them, re-register MCP or replace this project's commerce
 schema with a generic scaffold. A request for visuals alone does not authorize
 resource creation, schema migration or production deployment.
 
-If the user wants a mock-only preview, record `deferred-by-user` for each resource
-and explain that it is not a connected production shop. Otherwise keep setup
-incomplete until required resources are connected. Never treat unavailable tools,
-failed auth or a pending resource as success. The persistent integration guide
-remains at `docs/shop-resources.md` after this skill is removed.
+The shop opens on samples without a database (`src/lib/shop-mode.ts`), so a design can
+be shown, published and shared before anything is connected. Record `deferred-by-user`
+for each resource then, and explain that nothing is sold yet. Shape the sample itself:
+products, detail pages, banners and sections in `src/lib/sample-shop/items.ts`, pictures
+in `public/sample/`, name and business details in `src/lib/shop-info.ts`. Everything
+visible needs a field in the admin; extend `productDetailSchema` or `storefrontSchema`
+together with its admin form, and `scripts/seed/catalog.ts` when a picture is added.
+Never add a second switch or put a condition in `api/*/index.ts`: the build replaces
+those files. `state/source.ts` is the only place that chooses sample or live.
+
+To connect, continue with the `open-shop` skill: it copies this sample into the
+database. Never treat unavailable tools, failed auth or a pending resource as success.
+Both that skill and `docs/shop-resources.md` remain after this skill is removed.
 
 ## Verify and complete once
 
@@ -99,7 +107,11 @@ source remote (`comwit/template`, including maintenance branches, or the legacy
 references into this skill before removing anything. A failing check leaves the
 skill and its assets installed. Re-run after fixing the issue.
 
-Before cleanup, move any genuinely used asset to a persistent project path and
+Import a font package from `src/app/layout.tsx` and `.storybook/preview.tsx`, not with
+`@import` in `globals.css`: Storybook does not rewrite the font URLs there.
+
+After cleanup, delete the "First shop request" section of `AGENTS.md`; it points at
+the removed skill. Before cleanup, move any genuinely used asset to a persistent project path and
 update its imports. The helper removes only this skill directory and its Claude
 stub; it never deletes pages, stories, public assets, other skills or service
 configuration. Unused screenshots inside this skill disappear with it. Completion

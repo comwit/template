@@ -25,6 +25,7 @@ export async function commerceAction<T>(work: () => Promise<T>): Promise<T> {
 }
 export {
   presentNotification,
+  presentCategory,
   presentProduct,
   presentSku,
   presentOrder,

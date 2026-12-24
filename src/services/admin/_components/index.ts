@@ -27,3 +27,5 @@ export {
   type AdminNavItem,
   type AdminNavGroup,
 } from './admin-shell'
+export { ImageField } from './image-field'
+export { useImageUpload } from './use-image-upload'

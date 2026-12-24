@@ -1,5 +1,5 @@
 import { action } from "@comwit/state";
-import { cart as api } from "@/services/app/api/cart";
+import { cart as api } from "../../source";
 import { mutate } from "@/lib/commerce-state";
 import { cart } from "../model";
 import type { CartActions } from "../types";

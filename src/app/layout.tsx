@@ -4,6 +4,8 @@ import localFont from "next/font/local";
 import "./globals.css";
 // Client Component SSR의 `.suspend()` queryFn이 Server Function을 같은 요청 scope로 실행하게 한다.
 import "@/lib/server-action/ssr-bridge";
+import { config } from "@/server/config";
+import { shopInfo } from "@/lib/shop-info";
 import { RootLayout } from "@/lib/layout";
 import { ReactGrabInit } from "@/lib/components/react-grab-init";
 import { SandboxBridge } from "@/lib/components/sandbox-bridge";
@@ -29,41 +31,23 @@ export const viewport: Viewport = {
 };
 
 /**
- * SEO & Open Graph Metadata
- *
- * TODO: 서비스에 맞게 title/description 을 채우고, 필요하면 og 이미지를 추가하세요.
- * metadataBase와 서비스별 값은 SEO 설정 단계에서 추가합니다. 기본 메타데이터는
- * Cache Components가 정적 App Shell에 포함할 수 있도록 요청 데이터에 의존하지 않습니다.
+ * 이름과 소개는 `src/lib/shop-info.ts` 에서 고친다. 공유 이미지 주소는 `config.SITE_URL` 을 기준으로 만들고,
+ * 요청 데이터를 읽지 않아 정적 App Shell 에 들어간다. 공유 이미지·사이트맵은 `seo-optimize` 스킬이 더한다.
  */
 export const metadata: Metadata = {
-  title: {
-    default: "App",
-    template: "%s | App", // Page titles will be "Page Title | App"
-  },
-  description: "",
+  ...(config.SITE_URL ? { metadataBase: new URL(config.SITE_URL) } : {}),
+  title: { default: shopInfo.name, template: `%s | ${shopInfo.name}` },
+  description: shopInfo.description,
   manifest: "/manifest.webmanifest",
-
-  // Open Graph metadata for social sharing
   openGraph: {
     type: "website",
     locale: "ko_KR",
-    title: "App",
-    description: "",
-    siteName: "App",
+    title: shopInfo.name,
+    description: shopInfo.description,
+    siteName: shopInfo.name,
   },
-
-  // Twitter Card metadata
-  twitter: {
-    card: "summary_large_image",
-    title: "App",
-    description: "",
-  },
-
-  // Additional metadata
-  robots: {
-    index: true,
-    follow: true,
-  },
+  twitter: { card: "summary_large_image" },
+  robots: { index: true, follow: true },
 };
 
 export default function Layout({
