@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { bannerSchema, courseSchema } from "@/lib/course";
 import {
@@ -10,6 +10,7 @@ import {
   sampleOrders,
   samplePurchases,
 } from "@/lib/sample-course";
+import { SETUP_PROMPT } from "@/lib/setup-prompt";
 import { samplePhotos } from "../scripts/seed/catalog";
 
 vi.mock("@/server/repository", () => ({}));
@@ -170,3 +171,10 @@ it.each([
     expect((await sampleCatalog.find(course.id))!.ratingLabel).toBe("4.0");
   },
 );
+
+it("shows the same setup message in the admin guide, README and AGENTS", () => {
+  for (const file of ["README.md", "AGENTS.md"]) {
+    const text = readFileSync(file, "utf8").replaceAll(/\n\s*>? ?/g, " ");
+    expect(text, file).toContain(SETUP_PROMPT);
+  }
+});

@@ -35,8 +35,10 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 - Until then, change courses, curriculum, instructors, bundles, banners and notices in
   `src/lib/sample-course/items.ts`, pictures in `public/sample/`, and the platform name
   and operator details in `src/lib/site-info.ts`.
-- After the first deployment, register the live address as `SITE_URL` with `upsert_envs`
-  and publish once more. Share images need it.
+- Before the first deployment, register `SITE_URL` with `upsert_envs` (Deploy, step 1).
+  Share images need it; without it they point to `localhost`.
+- The admin address shows how to connect instead of a login (`ConnectGuide`), with the
+  message below (`src/lib/setup-prompt.ts`). Keep the three copies identical.
 - **Tell a new owner where they are.** When a conversation starts without a clear task,
   or after the first request is done, say once in two short sentences that the platform
   is running on samples with no database or image storage yet, and give this message to
@@ -176,7 +178,11 @@ hosted sessions.
 1. Run `pnpm run validate`, then commit and push every change to the remote
    default branch; never deploy uncommitted, unpushed or unvalidated work. The
    server builds the last pushed commit and reads neither local files nor the
-   local `.env`.
+   local `.env`. Before the first deployment, check `list_envs` for `SITE_URL`
+   and register it with `upsert_envs` when it is missing, so one deployment is
+   enough: the address is fixed when the project is created, as
+   `https://<COMWIT_APP in .env without the svc_ prefix>.app.comwit.link`, or
+   the custom domain when one is connected.
 2. Call `publish_project` with `expectedCommit` set to `git rev-parse HEAD`
    and keep its `deploymentId`. If `commitCheck` is `mismatch`, push the
    missing commits and call it again; never report that deployment as the
