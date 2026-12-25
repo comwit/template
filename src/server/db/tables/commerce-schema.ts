@@ -37,7 +37,17 @@ export const orders = sqliteTable(
       .notNull()
       .default("pending"),
     paymentStatus: text("payment_status", {
-      enum: ["free", "unpaid", "processing", "paid", "refunded", "failed", "review"],
+      enum: [
+        "free",
+        "unpaid",
+        "processing",
+        "paid",
+        // 결제 금액의 일부만 돌려준 주문. 수강이 끝났는지는 status 가 말한다.
+        "partially_refunded",
+        "refunded",
+        "failed",
+        "review",
+      ],
     })
       .notNull()
       .default("unpaid"),
@@ -108,7 +118,7 @@ export const payments = sqliteTable(
   ],
 );
 
-/** 환불은 주문 1건 전액만 처리한다. */
+/** 결제에서 돌려준 돈 한 건. 들은 만큼 빼고 일부만 돌려줄 수 있다. */
 export const refunds = sqliteTable(
   "refunds",
   {

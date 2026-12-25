@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { config } from "@/server/config";
+import { refundPolicy } from "@/lib/course";
 import type { Database } from "@/server/db";
 import { auditLogs } from "@/server/db/schema";
 import { uuid } from "./id";
@@ -66,15 +67,22 @@ export function platformSettings() {
     .object({
       orderExpiryMinutes: z.coerce.number().int().min(5).max(120),
       refundWindowDays: z.coerce.number().int().min(0).max(365),
-      refundProgressLimit: z.coerce.number().int().min(0).max(100),
+      refundFullProgress: z.coerce.number().min(0).max(100),
       mode: z.enum(["test", "live"]),
     })
     .safeParse({
       orderExpiryMinutes: config.ORDER_EXPIRY_MINUTES,
       refundWindowDays: config.REFUND_WINDOW_DAYS,
-      refundProgressLimit: config.REFUND_PROGRESS_LIMIT,
+      refundFullProgress: config.REFUND_FULL_PROGRESS,
       mode: config.PAYMENT_MODE,
     });
   ensure(parsed.success, "플랫폼 환경설정을 확인해주세요.", "CONFIGURATION");
-  return { ...parsed.data, name: config.PLATFORM_NAME };
+  return {
+    ...parsed.data,
+    name: config.PLATFORM_NAME,
+    refund: refundPolicy({
+      windowDays: parsed.data.refundWindowDays,
+      fullProgress: parsed.data.refundFullProgress,
+    }),
+  };
 }

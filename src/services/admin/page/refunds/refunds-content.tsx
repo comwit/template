@@ -31,13 +31,17 @@ export function RefundsContent() {
         onDecide={(id, approve) => refunds.actions.select({ id, approve })}
       />
       <DecisionDialog
-        key={refunds.selected ? `${refunds.selected.id}-${refunds.selected.approve}` : "none"}
+        key={
+          refunds.selected
+            ? `${refunds.selected.id}-${refunds.selected.approve}-${target?.quote?.amount ?? 0}`
+            : "none"
+        }
         open={Boolean(refunds.selected && target)}
         approve={refunds.selected?.approve ?? true}
         request={target}
         busy={refunds.busy}
         error={refunds.error}
-        onConfirm={(note) => void refunds.actions.decide(note)}
+        onConfirm={(note, amount) => void refunds.actions.decide(note, amount)}
         onClose={() => refunds.actions.select(null)}
       />
     </>

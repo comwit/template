@@ -14,7 +14,7 @@ import {
   StatusBadge,
   type ListQuery,
 } from "@/services/admin/_components/course";
-import { courseText } from "@/lib/ui-text";
+import { adminText, courseText } from "@/lib/ui-text";
 import type { ListFilter, RefundRequestView } from "@/lib/course";
 export function RefundsSection(props: {
   query: ListQuery<RefundRequestView>;
@@ -55,8 +55,17 @@ export function RefundsSection(props: {
     },
     {
       accessorKey: "amountLabel",
-      header: () => <div className="text-right">금액</div>,
-      cell: ({ row }) => <NumberValue>{row.original.amountLabel}</NumberValue>,
+      header: () => <div className="text-right">환불 금액</div>,
+      cell: ({ row }) => (
+        <NumberValue>
+          {row.original.status === "rejected"
+            ? adminText.noRefund
+            : (row.original.quote?.amountLabel ?? row.original.refundedLabel)}
+          <span className="block text-caption font-normal text-muted-foreground">
+            결제 {row.original.amountLabel}
+          </span>
+        </NumberValue>
+      ),
     },
     {
       accessorKey: "reason",

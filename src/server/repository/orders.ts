@@ -44,6 +44,7 @@ import {
   updated,
   type Executor,
 } from "./support";
+import { quoteRefund } from "./refund-quote";
 import { uuid } from "./id";
 import type { PageRequest } from "./types";
 
@@ -120,23 +121,19 @@ export async function findById(id: string, customerId?: string) {
         .orderBy(desc(auditLogs.createdAt))
         .limit(100),
     ]);
-  const settings = platformSettings();
   const payment = paymentRows[0] ?? null;
   const enrollment = enrollmentRows[0] ?? null;
-  const withinWindow =
-    payment?.approvedAt !== null &&
-    payment?.approvedAt !== undefined &&
-    Date.now() - payment.approvedAt.getTime() <=
-      settings.refundWindowDays * 24 * 60 * 60_000;
-  const canRequestRefund = Boolean(
-    order.status === "confirmed" &&
-      order.paymentStatus === "paid" &&
-      payment?.status === "done" &&
-      !payment.pendingRefundId &&
-      withinWindow &&
-      (enrollment?.progressPercent ?? 0) < settings.refundProgressLimit &&
-      requestRows[0]?.status !== "pending",
-  );
+  const pending = requestRows[0]?.status === "pending" ? requestRows[0] : null;
+  const refundable =
+    payment?.approvedAt &&
+    payment.status === "done" &&
+    payment.refundedAmount < payment.amount;
+  const quote =
+    refundable && order.status === "confirmed"
+      ? await quoteRefund(db, order, payment, pending?.createdAt)
+      : null;
+  // 지난 날이나 들은 양으로 신청을 막지 않는다. 얼마를 돌려줄지만 달라진다.
+  const canRequestRefund = Boolean(quote && !payment?.pendingRefundId && !pending);
   return {
     ...order,
     payment,
@@ -145,6 +142,7 @@ export async function findById(id: string, customerId?: string) {
     enrollment,
     purchase: purchaseRows[0] ?? null,
     canRequestRefund,
+    refundQuote: quote,
     history,
   };
 }
@@ -216,6 +214,7 @@ export async function quote(input: QuoteInput, userId: string) {
     couponDiscount,
     couponError,
     total: sale - couponDiscount,
+    refundPolicy: platformSettings().refund,
     alreadyOwned: await alreadyOwned(item, userId),
   };
 }

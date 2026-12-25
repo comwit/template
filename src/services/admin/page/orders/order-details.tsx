@@ -34,7 +34,10 @@ export type OrderDetailsProps = {
 };
 export function OrderDetails(props: OrderDetailsProps) {
   const o = props.order;
-  const [refundOpen, setRefundOpen] = useState(false);
+  // 환불이 끝나 돌려준 금액이 바뀌면 칸이 저절로 닫힌다.
+  const [openedAt, setOpenedAt] = useState<number | null>(null);
+  const refunded = o.payment?.refundedAmount ?? 0;
+  const refundOpen = openedAt === refunded;
   const canCancel = o.status === "pending";
   const canRefund = Boolean(
     o.payment &&
@@ -79,6 +82,9 @@ export function OrderDetails(props: OrderDetailsProps) {
               : o.couponDiscountLabel,
           },
           { label: "결제 금액", value: o.totalLabel },
+          ...(o.payment?.refundedAmount
+            ? [{ label: "돌려준 금액", value: o.payment.refundedLabel }]
+            : []),
           {
             label: "결제 수단",
             value: o.payment ? (
@@ -138,10 +144,10 @@ export function OrderDetails(props: OrderDetailsProps) {
             size="sm"
             variant="outline"
             aria-expanded={refundOpen}
-            onClick={() => setRefundOpen(!refundOpen)}
+            onClick={() => setOpenedAt(refundOpen ? null : refunded)}
           >
             <RotateCcw className="size-4" aria-hidden="true" />
-            전액 환불
+            {o.status === "refunded" ? "추가 환불" : "환불"}
           </Button>
         ) : null}
       </div>
@@ -167,7 +173,7 @@ export function OrderDetails(props: OrderDetailsProps) {
       {refundOpen && canRefund ? (
         <div className="rounded-card border border-border p-4">
           <RefundForm
-            key={o.id}
+            key={`${o.id}-${o.refundQuote?.amount ?? 0}`}
             order={o}
             busy={props.busy}
             onRefund={props.onRefund}

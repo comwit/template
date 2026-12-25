@@ -3,12 +3,16 @@ import {
   couponDiscount,
   formatMoney,
   formatOrderNumber,
+  formatWon,
+  refundPolicy,
+  refundPolicyLines,
   type CouponView,
   type ItemType,
   type LeadView,
   type OrderView,
   type QuoteView,
 } from "@/lib/course";
+import { storyRefund } from "../../fixtures";
 import { findItem, mockApi } from "../runtime";
 import { nowLabel, statusLabel } from "../labels";
 import { openEnrollment, openPurchase, type Owner } from "../grants";
@@ -85,12 +89,13 @@ function buildQuote(
     discount,
     couponCode: coupon?.code ?? null,
     couponDiscount: discountByCoupon,
-    couponDiscountLabel: formatMoney(discountByCoupon),
+    couponDiscountLabel: formatWon(discountByCoupon),
     couponError,
     total,
     totalLabel: formatMoney(total),
     isFree: total === 0,
     alreadyEnrolled: alreadyOwned(db, input.itemType, item.id),
+    refundPolicy: total ? refundPolicyLines(refundPolicy()) : [],
     coupon,
   };
 }
@@ -159,12 +164,13 @@ export const checkout = {
       createdLabel: nowLabel(),
       expiresLabel: nowLabel(),
       listPriceLabel: quote.listPriceLabel,
-      discountLabel: formatMoney(quote.discount),
+      discountLabel: formatWon(quote.discount),
       couponDiscountLabel: quote.couponDiscountLabel,
       payment: null,
       refunds: [],
       refundRequest: null,
       canRequestRefund: false,
+      refundQuote: null,
       enrollmentId: null,
       purchaseId: null,
       history: [
@@ -250,6 +256,7 @@ export const checkout = {
       paymentLabel: statusLabel("paid"),
       payment,
       canRequestRefund: true,
+      refundQuote: storyRefund(order.total, 0, order.itemTitle),
     });
     order.history.push({
       id: crypto.randomUUID(),

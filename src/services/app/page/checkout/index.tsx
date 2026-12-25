@@ -13,6 +13,7 @@ import { Alert } from "@/lib/components/ui/alert";
 import { Checkbox } from "@/lib/components/ui/checkbox";
 import { Label } from "@/lib/components/ui/label";
 import { TextField } from "@/lib/components/ui/text-field";
+import { RefundPolicy } from "@/services/app/_components/refund-estimate";
 import { CheckoutBodyBones } from "./skeleton";
 
 export { CheckoutSkeleton } from "./skeleton";
@@ -208,6 +209,10 @@ export default function Checkout({
                   </Label>
                 </section>
               ) : null}
+
+              <div className="max-w-md">
+                <RefundPolicy lines={data.refundPolicy} />
+              </div>
 
               {sampleCourse ? (
                 <Alert className="mt-6 max-w-md">

@@ -43,6 +43,8 @@ export const orders = {
       itemTitle: order.itemTitle,
       amount: order.total,
       amountLabel: order.totalLabel,
+      refundedLabel: order.payment?.refundedLabel ?? "0원",
+      quote: order.refundQuote,
       reason: input.reason,
       status: "pending" as const,
       statusLabel: statusLabel("pending"),

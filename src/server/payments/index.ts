@@ -20,6 +20,8 @@ const paymentSchema = z.object({
   ]),
   totalAmount: z.number().int().positive(),
   balanceAmount: z.number().int().nonnegative(),
+  /** false 면 남은 금액 전부만 취소할 수 있다. */
+  isPartialCancelable: z.boolean().nullable().optional(),
   method: z.string().nullable().optional(),
   approvedAt: z.string().nullable().optional(),
   receipt: z

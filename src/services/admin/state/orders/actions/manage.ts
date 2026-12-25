@@ -3,7 +3,7 @@ import { adminOrders as api } from "@/services/admin/api/orders";
 import { adminPayments } from "@/services/admin/api/payments";
 import { mutate, newRequestKey } from "@/lib/course-state";
 import { popup } from "@/lib/popup";
-import type { ListFilter, RefundInput } from "@/lib/course";
+import { formatWon, type ListFilter, type RefundInput } from "@/lib/course";
 import type { DomainActions } from "../types";
 import { domain } from "../model";
 export const manageActions = action<DomainActions>(({ state }) => {
@@ -44,8 +44,9 @@ export const manageActions = action<DomainActions>(({ state }) => {
     async refund(request: Omit<RefundInput, "requestKey">): Promise<void> {
       if (
         !(await popup.confirm({
-          title: "결제 금액 전액을 환불할까요?",
-          description: "환불과 함께 수강 권한이 회수됩니다.",
+          title: `${formatWon(request.amount ?? 0)}을 환불할까요?`,
+          description:
+            "토스에서 바로 취소되고 수강 권한이 회수됩니다. 되돌릴 수 없습니다.",
           destructive: true,
         }))
       )
@@ -63,7 +64,12 @@ export const manageActions = action<DomainActions>(({ state }) => {
               ...request,
               requestKey: newRequestKey(),
             };
-          await api.refund(this.model.pendingRefund!);
+          try {
+            await api.refund(this.model.pendingRefund!);
+          } catch (error) {
+            await this.refresh();
+            throw error;
+          }
           this.model.pendingRefund = null;
           await this.refresh();
         },

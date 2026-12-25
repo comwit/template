@@ -19,6 +19,10 @@ export function formatDuration(seconds: number): string {
   return `${Math.max(1, minutes)}분`;
 }
 
+/** 한국 날짜 `2026-12-24`. 환불 기간을 날짜로 셀 때 쓴다. */
+export const kstDay = (time: Date | number) =>
+  new Date(Number(time) + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
 /** Display only. Full identifiers remain available for queries and operations. */
 export function formatOrderNumber(number: string): string {
   return `ORD-${number.slice(-12).toUpperCase()}`;

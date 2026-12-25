@@ -85,13 +85,15 @@ export function SettingsSection({ settings }: { settings: SettingsView }) {
               icon: Timer,
             },
             {
-              label: "환불 신청 기간",
+              label: "청약철회 기간",
               value: `${settings.refundWindowDays}일`,
               icon: CalendarClock,
             },
             {
-              label: "환불 제한 진도율",
-              value: `${settings.refundProgressLimit}%`,
+              label: "환불 계산",
+              value: settings.refundFullProgress
+                ? `기간 안 ${settings.refundFullProgress}% 미만 전액, 그 밖에는 들은 만큼 차감`
+                : "들은 만큼 차감",
               icon: Gauge,
             },
           ].map(({ icon: Icon, ...item }) => (

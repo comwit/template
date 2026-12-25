@@ -14,6 +14,7 @@ const labels: Record<string, string> = {
   cancelled: "취소",
   expired: "만료",
   refunded: "환불",
+  partially_refunded: "일부 환불",
   free: "무료",
   unpaid: "미결제",
   paid: "결제 완료",

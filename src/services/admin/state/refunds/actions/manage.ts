@@ -23,13 +23,14 @@ export const manageActions = action<DomainActions>(({ state }) => {
       this.model.error = null;
     }
     /** 승인은 서버에서 토스 환불까지 수행하므로 requestKey 를 성공 전까지 유지한다. */
-    async decide(note: string): Promise<void> {
+    async decide(note: string, amount?: number): Promise<void> {
       const target = this.model.selected;
       if (!target) return;
       const request = {
         requestId: target.id,
         approve: target.approve,
         note: note.trim(),
+        amount: target.approve ? (amount ?? null) : null,
       };
       await mutate(
         this.model,
@@ -44,13 +45,19 @@ export const manageActions = action<DomainActions>(({ state }) => {
               ...request,
               requestKey: newRequestKey(),
             };
-          await api.decide(this.model.pendingDecision!);
+          try {
+            await api.decide(this.model.pendingDecision!);
+          } catch (error) {
+            // 그 사이 레슨을 더 들어 계산이 바뀌었을 수 있으니 새 금액을 보여 준다.
+            await this.refresh();
+            throw error;
+          }
           this.model.pendingDecision = null;
           this.model.selected = null;
           await this.refresh();
         },
         target.approve
-          ? "환불을 승인하고 결제를 취소했습니다."
+          ? "환불했습니다."
           : "환불 신청을 거절했습니다.",
       );
     }

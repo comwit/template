@@ -23,5 +23,6 @@ export type DomainActions = {
   setPage(page: number): void;
   refresh(): Promise<void>;
   select(target: DecisionTarget | null): void;
-  decide(note: string): Promise<void>;
+  /** 승인할 때는 화면에서 본 금액을 함께 보낸다. 서버가 다시 계산해 확인한다. */
+  decide(note: string, amount?: number): Promise<void>;
 };

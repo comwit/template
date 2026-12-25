@@ -10,11 +10,14 @@ export const adminRefunds = {
     const request = findItem(db.refundRequests, input.requestId);
     if (request.status !== "pending")
       throw new Error("이미 처리된 환불 신청입니다.");
+    if (input.approve)
+      applyRefund(db, request.orderId, request.reason, input.amount, input.note);
     const status = input.approve ? "approved" : "rejected";
     Object.assign(request, {
       status,
       statusLabel: statusLabel(status),
       note: input.note,
+      quote: null,
       decidedLabel: nowLabel(),
     });
     const order = db.orders.find((item) => item.id === request.orderId);
@@ -27,7 +30,6 @@ export const adminRefunds = {
           createdLabel: nowLabel(),
         });
     }
-    if (input.approve) applyRefund(db, request.orderId, request.reason);
     return request.id;
   }),
 } satisfies AdminRefundsAPI;

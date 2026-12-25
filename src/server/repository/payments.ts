@@ -3,7 +3,6 @@ import { atomic } from "./atomic";
 import { and, count, desc, eq, inArray, isNull, like, or, sql } from "drizzle-orm";
 import { getDb } from "@/server/db";
 import {
-  enrollments,
   orders,
   payments,
   refundRequests,
@@ -11,12 +10,13 @@ import {
   webhookEvents,
 } from "@/server/db/schema";
 import { toss, TossError, type TossPayment } from "@/server/payments";
-import type {
-  ConfirmInput,
-  ListFilter,
-  RefundDecisionInput,
-  RefundInput,
-  RefundRequestInput,
+import {
+  checkRefundAmount,
+  type ConfirmInput,
+  type ListFilter,
+  type RefundDecisionInput,
+  type RefundInput,
+  type RefundRequestInput,
 } from "@/lib/course";
 import {
   audit,
@@ -24,13 +24,14 @@ import {
   ensure,
   offset,
   paginate,
-  platformSettings,
   stamp,
   updated,
+  type Executor,
 } from "./support";
 import * as coupons from "./coupons";
 import { enroll, revokeByOrder } from "./enrollments";
 import * as purchaseRepository from "./purchases";
+import { quoteRefund } from "./refund-quote";
 import { uuid } from "./id";
 import type { PageRequest } from "./types";
 
@@ -124,12 +125,13 @@ export async function applyProvider(paymentId: string, remote: TossPayment) {
     const refunded = remote.totalAmount - remote.balanceAmount;
     // A delayed response must never undo a later refund/webhook transition.
     if (refunded < payment.refundedAmount) return order.id;
-    // 강의는 전액 환불만 지원한다. 토스에서 직접 부분 취소된 결제는 확인 필요 상태로 남긴다.
+    // 승인을 반영하기도 전에 일부가 취소된 결제는 확인 필요 상태로 남긴다.
     ensure(
-      remote.status !== "PARTIAL_CANCELED" &&
-        (remote.status === "CANCELED"
-          ? remote.balanceAmount === 0
-          : refunded === 0),
+      remote.status === "CANCELED"
+        ? remote.balanceAmount === 0
+        : remote.status === "PARTIAL_CANCELED"
+          ? payment.approvedAt && refunded > 0 && remote.balanceAmount > 0
+          : refunded === 0,
       "토스에서 직접 취소된 내역이 있습니다. 결제 잔액을 확인해주세요.",
       "EXTERNAL_REFUND_REVIEW",
     );
@@ -162,6 +164,9 @@ export async function applyProvider(paymentId: string, remote: TossPayment) {
       );
     }
     const fullyCancelled = remote.status === "CANCELED";
+    // 여기서 환불해 끝낸 주문은 토스에 잔액이 남아 있어도 다시 열지 않는다.
+    // 토스에서 직접 일부만 취소한 주문은 금액만 맞추고 수강은 그대로 둔다.
+    const ended = fullyCancelled || order.status === "refunded";
     add(
       tx
         .update(payments)
@@ -182,15 +187,21 @@ export async function applyProvider(paymentId: string, remote: TossPayment) {
       tx
         .update(orders)
         .set({
-          status: fullyCancelled ? "refunded" : "confirmed",
-          paymentStatus: fullyCancelled ? "refunded" : "paid",
+          status: ended ? "refunded" : "confirmed",
+          paymentStatus: fullyCancelled
+            ? "refunded"
+            : refunded > 0
+              ? "partially_refunded"
+              : "paid",
           ...updated(),
         })
         .where(eq(orders.id, order.id)),
     );
-    if (fullyCancelled && refunded > payment.refundedAmount) {
-      await revokeByOrder(tx, add, order.id, "결제 취소");
-      await purchaseRepository.revokeByOrder(tx, add, order.id, "결제 취소");
+    if (refunded > payment.refundedAmount) {
+      if (fullyCancelled) {
+        await revokeByOrder(tx, add, order.id, "결제 취소");
+        await purchaseRepository.revokeByOrder(tx, add, order.id, "결제 취소");
+      }
       add(
         audit(tx, "payment", "payment.balance_synced", order.id, {
           refundedAmount: refunded,
@@ -295,9 +306,31 @@ export async function reconcile(paymentId: string) {
   return applyProvider(payment.id, remote);
 }
 
-/** 관리자 환불(전액). 멱등 요청키로 중복을 막고, 토스 취소 뒤 수강을 회수한다. */
+/** 이미 끝낸 주문에 더 돌려줄 때는 계산할 것이 없으므로 0에서 시작한다. */
+async function quoteFor(
+  tx: Executor,
+  order: typeof orders.$inferSelect,
+  payment: typeof payments.$inferSelect,
+  requestedAt?: Date,
+) {
+  const quote = await quoteRefund(tx, order, payment, requestedAt);
+  return order.status === "refunded" ? { ...quote, amount: 0 } : quote;
+}
+async function findPending(tx: Executor, orderId: string) {
+  const [row] = await tx
+    .select()
+    .from(refundRequests)
+    .where(
+      and(eq(refundRequests.orderId, orderId), eq(refundRequests.status, "pending")),
+    );
+  return row ?? null;
+}
+
+/**
+ * 관리자 환불. 멱등 요청키로 중복을 막고, 토스 취소 뒤 수강을 회수한다.
+ * 돌려줄 금액은 여기서 다시 계산한다. 화면이 보낸 금액이 계산보다 적거나 결제 잔액보다 많으면 받지 않는다.
+ */
 export async function requestRefund(input: RefundInput, actorId: string) {
-  const db = await getDb();
   const refund = await atomic(async (tx, add) => {
     const [existing] = await tx
       .select()
@@ -305,7 +338,9 @@ export async function requestRefund(input: RefundInput, actorId: string) {
       .where(eq(refunds.requestKey, input.requestKey));
     if (existing) {
       ensure(
-        existing.orderId === input.orderId && existing.actorId === actorId,
+        existing.orderId === input.orderId &&
+          existing.actorId === actorId &&
+          (input.amount === null || existing.amount === input.amount),
         "다른 환불에 사용된 요청키입니다.",
       );
       return existing;
@@ -323,14 +358,18 @@ export async function requestRefund(input: RefundInput, actorId: string) {
       "환불 가능한 결제가 없습니다.",
     );
     ensure(!payment.pendingRefundId, "진행 중인 환불을 먼저 확인해주세요.");
-    ensure(payment.refundedAmount === 0, "이미 환불된 결제입니다.");
+    const pending = await findPending(tx, order.id);
+    const quote = await quoteFor(tx, order, payment, pending?.createdAt);
+    const amount = input.amount ?? quote.amount;
+    const problem = checkRefundAmount(quote, amount, input.reason);
+    ensure(!problem, problem ?? "", "REFUND_AMOUNT");
     const id = uuid();
     const created: typeof refunds.$inferSelect = {
       id,
       orderId: order.id,
       paymentId: payment.id,
       requestKey: input.requestKey,
-      amount: payment.amount,
+      amount,
       reason: input.reason,
       actorId,
       status: "pending",
@@ -348,7 +387,8 @@ export async function requestRefund(input: RefundInput, actorId: string) {
     add(
       audit(tx, actorId, "refund.requested", order.id, {
         refundId: id,
-        amount: payment.amount,
+        amount,
+        calculated: quote.amount,
       }),
     );
     return created;
@@ -356,6 +396,13 @@ export async function requestRefund(input: RefundInput, actorId: string) {
   if (refund.status === "succeeded") return refund.orderId;
   return retryRefund(refund.id);
 }
+/** 토스가 이 금액으로는 취소하지 않는다고 분명히 답한 경우. 결제는 그대로다. */
+const partialRejections = new Set([
+  "NOT_ALLOWED_PARTIAL_REFUND",
+  "NOT_ALLOWED_PARTIAL_REFUND_WAITING_DEPOSIT",
+  "EXCEED_CANCEL_AMOUNT_DISCOUNT_AMOUNT",
+  "NOT_CANCELABLE_AMOUNT",
+]);
 export async function retryRefund(refundId: string) {
   const db = await getDb();
   const [refund] = await db
@@ -388,6 +435,11 @@ export async function retryRefund(refundId: string) {
         c.cancelStatus === "DONE",
     );
     if (!cancellation) {
+      if (
+        remote.isPartialCancelable === false &&
+        refund.amount < remote.balanceAmount
+      )
+        throw new TossError("NOT_ALLOWED_PARTIAL_REFUND", false);
       // Beyond the provider's retention window, do not risk a second cancellation.
       ensure(
         Date.now() - refund.createdAt.getTime() < 24 * 60 * 60_000,
@@ -425,6 +477,7 @@ export async function retryRefund(refundId: string) {
         currentPayment.pendingRefundId === refundId,
         "환불 처리 상태가 변경되었습니다.",
       );
+      const fully = remote.balanceAmount === 0;
       const refundedAmount = Math.max(
         currentPayment.refundedAmount,
         remote.totalAmount - remote.balanceAmount,
@@ -446,7 +499,8 @@ export async function retryRefund(refundId: string) {
         tx
           .update(payments)
           .set({
-            status: "cancelled",
+            // 일부만 취소했으면 잔액이 남아 있으니 나중에 더 돌려줄 수 있다.
+            status: fully ? "cancelled" : "done",
             refundedAmount,
             pendingRefundId: null,
             lastError: null,
@@ -457,7 +511,11 @@ export async function retryRefund(refundId: string) {
       add(
         tx
           .update(orders)
-          .set({ status: "refunded", paymentStatus: "refunded", ...updated() })
+          .set({
+            status: "refunded",
+            paymentStatus: fully ? "refunded" : "partially_refunded",
+            ...updated(),
+          })
           .where(eq(orders.id, refund.orderId)),
       );
       add(
@@ -480,6 +538,38 @@ export async function retryRefund(refundId: string) {
     });
     return refund.orderId;
   } catch (error) {
+    if (error instanceof TossError && partialRejections.has(error.code)) {
+      // 토스가 금액을 받지 않아 아무것도 취소되지 않았다. 다른 금액으로 다시 할 수 있게 풀어 준다.
+      await atomic(async (tx, add) => {
+        add(
+          tx
+            .update(refunds)
+            .set({ status: "failed", lastError: error.code, ...updated() })
+            .where(eq(refunds.id, refundId)),
+        );
+        add(
+          tx
+            .update(payments)
+            .set({ pendingRefundId: null, ...updated() })
+            .where(
+              and(
+                eq(payments.id, refund.paymentId),
+                eq(payments.pendingRefundId, refundId),
+              ),
+            ),
+        );
+        add(
+          audit(tx, refund.actorId, "refund.failed", refund.orderId, {
+            refundId,
+            code: error.code,
+          }),
+        );
+      });
+      throw new CourseError(
+        "이 결제는 토스에서 이 금액만 취소할 수 없습니다. 이유를 적고 남은 금액 전부로 늘려 환불하거나 토스페이먼츠에 문의해주세요.",
+        "PARTIAL_REFUND_REJECTED",
+      );
+    }
     await atomic(async (_db, add) => {
       add(
         db
@@ -508,7 +598,6 @@ export async function createRefundRequest(
   userId: string,
 ) {
   const db = await getDb();
-  const settings = platformSettings();
   return atomic(async (tx, add) => {
     const [order] = await tx
       .select()
@@ -516,7 +605,8 @@ export async function createRefundRequest(
       .where(and(eq(orders.id, input.orderId), eq(orders.customerId, userId)));
     ensure(order, "주문을 찾을 수 없습니다.", "NOT_FOUND");
     ensure(
-      order.status === "confirmed" && order.paymentStatus === "paid",
+      order.status === "confirmed" &&
+        ["paid", "partially_refunded"].includes(order.paymentStatus),
       "결제가 완료된 주문만 환불을 신청할 수 있습니다.",
     );
     const [payment] = await tx
@@ -524,29 +614,11 @@ export async function createRefundRequest(
       .from(payments)
       .where(eq(payments.orderId, order.id));
     ensure(payment?.approvedAt && payment.status === "done", "환불 가능한 결제가 없습니다.");
-    ensure(
-      Date.now() - payment.approvedAt.getTime() <=
-        settings.refundWindowDays * 24 * 60 * 60_000,
-      `결제 후 ${settings.refundWindowDays}일 이내에만 환불을 신청할 수 있습니다.`,
-    );
-    const [enrollment] = await tx
-      .select({ progressPercent: enrollments.progressPercent })
-      .from(enrollments)
-      .where(eq(enrollments.orderId, order.id));
-    ensure(
-      (enrollment?.progressPercent ?? 0) < settings.refundProgressLimit,
-      `진도율 ${settings.refundProgressLimit}% 이상인 강의는 환불을 신청할 수 없습니다.`,
-    );
-    const [pending] = await tx
-      .select({ id: refundRequests.id })
-      .from(refundRequests)
-      .where(
-        and(
-          eq(refundRequests.orderId, order.id),
-          eq(refundRequests.status, "pending"),
-        ),
-      );
-    ensure(!pending, "이미 접수된 환불 신청이 있습니다.");
+    ensure(!payment.pendingRefundId, "환불을 처리하고 있습니다. 잠시 뒤 다시 확인해주세요.");
+    ensure(payment.refundedAmount < payment.amount, "이미 모두 환불된 결제입니다.");
+    ensure(!(await findPending(tx, order.id)), "이미 접수된 환불 신청이 있습니다.");
+    // 기간이나 진도로 신청을 막지 않는다. 신청할 때 안내한 금액을 기록에 남긴다.
+    const quote = await quoteRefund(tx, order, payment);
     const id = uuid();
     add(
       tx.insert(refundRequests).values({
@@ -557,7 +629,12 @@ export async function createRefundRequest(
         ...stamp(),
       }),
     );
-    add(audit(tx, userId, "refund.request_created", order.id, { requestId: id }));
+    add(
+      audit(tx, userId, "refund.request_created", order.id, {
+        requestId: id,
+        quoted: quote.amount,
+      }),
+    );
     return id;
   });
 }
@@ -577,9 +654,10 @@ export async function findRefundRequests(filter: ListFilter, pageable: PageReque
       : undefined,
   );
   const rows = await db
-    .select({ request: refundRequests, order: orders })
+    .select({ request: refundRequests, order: orders, payment: payments })
     .from(refundRequests)
     .innerJoin(orders, eq(orders.id, refundRequests.orderId))
+    .innerJoin(payments, eq(payments.orderId, orders.id))
     .where(where)
     .orderBy(
       sql`CASE WHEN ${refundRequests.status} = 'pending' THEN 0 ELSE 1 END`,
@@ -592,9 +670,21 @@ export async function findRefundRequests(filter: ListFilter, pageable: PageReque
     .from(refundRequests)
     .innerJoin(orders, eq(orders.id, refundRequests.orderId))
     .where(where);
-  return paginate(rows, total.value, pageable);
+  const items = await Promise.all(
+    rows.map(async (row) => ({
+      ...row,
+      quote:
+        row.request.status === "pending"
+          ? await quoteFor(db, row.order, row.payment, row.request.createdAt)
+          : null,
+    })),
+  );
+  return paginate(items, total.value, pageable);
 }
-/** 승인은 환불 처리까지 이어지고, 거절은 메모만 남긴다. */
+/**
+ * 승인은 환불 처리까지 이어지고, 거절은 메모만 남긴다.
+ * 계산보다 많이 돌려주면 메모에 이유가 있어야 하고, 그 메모는 손님에게 보인다.
+ */
 export async function decideRefundRequest(
   input: RefundDecisionInput,
   actorId: string,
@@ -609,6 +699,7 @@ export async function decideRefundRequest(
     if (row.status === "approved") return row;
     ensure(row.status === "pending", "이미 처리된 환불 신청입니다.");
     if (!input.approve) {
+      ensure(input.note.length >= 2, "거절하는 이유를 적어주세요.");
       add(
         tx
           .update(refundRequests)
@@ -624,6 +715,21 @@ export async function decideRefundRequest(
       add(audit(tx, actorId, "refund.request_rejected", row.orderId, { requestId: row.id }));
       return { ...row, status: "rejected" as const };
     }
+    // 같은 승인을 다시 보낸 경우에는 먼저 만든 환불을 이어서 확인한다.
+    const [started] = await tx
+      .select({ id: refunds.id })
+      .from(refunds)
+      .where(eq(refunds.requestKey, input.requestKey));
+    if (started) return row;
+    const [order] = await tx.select().from(orders).where(eq(orders.id, row.orderId));
+    const [payment] = await tx
+      .select()
+      .from(payments)
+      .where(eq(payments.orderId, row.orderId));
+    ensure(order && payment, "환불 가능한 결제가 없습니다.");
+    const quote = await quoteFor(tx, order, payment, row.createdAt);
+    const problem = checkRefundAmount(quote, input.amount ?? quote.amount, input.note);
+    ensure(!problem, problem ?? "", "REFUND_AMOUNT");
     add(
       tx
         .update(refundRequests)
@@ -634,7 +740,13 @@ export async function decideRefundRequest(
   });
   if (request.status !== "pending") return request.orderId;
   return requestRefund(
-    { orderId: request.orderId, requestKey: input.requestKey, reason: request.reason },
+    {
+      orderId: request.orderId,
+      requestKey: input.requestKey,
+      // 토스의 취소 사유는 200자까지다. 환불 id 를 붙일 자리를 남긴다.
+      reason: request.reason.slice(0, 120),
+      amount: input.amount,
+    },
     actorId,
   );
 }

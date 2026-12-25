@@ -56,13 +56,16 @@ export const config = {
   get ORDER_EXPIRY_MINUTES() {
     return process.env.ORDER_EXPIRY_MINUTES ?? "30";
   },
-  /** 결제 후 수강생이 환불을 신청할 수 있는 기간(일) */
+  /**
+   * 청약철회 기간(일). 7보다 작게 적어도 7일로 본다. 환불 신청을 막는 데는 쓰지 않는다.
+   * 예전의 `REFUND_PROGRESS_LIMIT`(이 진도율부터 신청 불가)은 더 읽지 않는다. 남아 있어도 된다.
+   */
   get REFUND_WINDOW_DAYS() {
-    return process.env.REFUND_WINDOW_DAYS ?? "7";
+    return process.env.REFUND_WINDOW_DAYS || "7";
   },
-  /** 진도율이 이 값(%) 이상이면 수강생 환불 신청을 막는다 */
-  get REFUND_PROGRESS_LIMIT() {
-    return process.env.REFUND_PROGRESS_LIMIT ?? "30";
+  /** 위 기간 안에서 들은 비율(%)이 이보다 적으면 전액을 돌려준다. 비우면 들은 만큼 뺀다. */
+  get REFUND_FULL_PROGRESS() {
+    return process.env.REFUND_FULL_PROGRESS || "0";
   },
   get COURSE_CRON_SECRET() {
     return process.env.COURSE_CRON_SECRET;

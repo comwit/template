@@ -2,7 +2,12 @@ import {
   formatDuration,
   formatMoney,
   formatOrderNumber,
+  formatWon,
   formatRating,
+  calculateRefund,
+  refundPolicy,
+  refundPolicyLines,
+  refundView,
 } from "@/lib/course";
 import { kstCompactDateTime } from "@/lib/kst";
 import { sampleData } from "@/lib/sample-course";
@@ -278,6 +283,19 @@ export const payment: PaymentView = {
   pendingRefundId: null,
   createdLabel: at("2026-10-14T10:00:00+09:00"),
 };
+/** 레슨이 넷인 강의를 결제하고 이틀 뒤에 `used` 레슨을 들은 주문의 환불 계산. */
+export const storyRefund = (paid: number, used: number, title = course.title) =>
+  refundView(
+    calculateRefund({
+      paid,
+      refunded: 0,
+      paidAt: new Date("2026-10-14T10:00:00+09:00"),
+      requestedAt: new Date("2026-10-16T11:20:00+09:00"),
+      parts: [{ title, unit: "레슨", total: 4, used, weight: 1, endsAt: null }],
+      policy: refundPolicy(),
+    }),
+  );
+const refundQuote = storyRefund(69000, 2);
 export const order: OrderView = {
   id: payment.orderId,
   number: orderNumber,
@@ -304,11 +322,12 @@ export const order: OrderView = {
   expiresLabel: at("2026-10-14T10:28:00+09:00"),
   listPriceLabel: formatMoney(99000),
   discountLabel: formatMoney(30000),
-  couponDiscountLabel: formatMoney(0),
+  couponDiscountLabel: formatWon(0),
   payment,
   refunds: [],
   refundRequest: null,
   canRequestRefund: true,
+  refundQuote,
   enrollmentId: enrollment.id,
   purchaseId: null,
   history: [
@@ -337,6 +356,8 @@ export const refundRequest: RefundRequestView = {
   itemTitle: order.itemTitle,
   amount: order.total,
   amountLabel: order.totalLabel,
+  refundedLabel: "0원",
+  quote: refundQuote,
   reason: "기대했던 내용과 달라 환불을 요청합니다. 2강까지만 들었습니다.",
   status: "pending",
   statusLabel: "대기",
@@ -382,12 +403,13 @@ export const quote: QuoteView = {
   discount: 30000,
   couponCode: null,
   couponDiscount: 0,
-  couponDiscountLabel: formatMoney(0),
+  couponDiscountLabel: formatWon(0),
   couponError: null,
   total: 69000,
   totalLabel: formatMoney(69000),
   isFree: false,
   alreadyEnrolled: false,
+  refundPolicy: refundPolicyLines(refundPolicy()),
 };
 export const checkoutView: CheckoutView = {
   id: order.id,
@@ -658,7 +680,7 @@ export const settings: SettingsView = {
   mode: "test",
   orderExpiryMinutes: 30,
   refundWindowDays: 7,
-  refundProgressLimit: 30,
+  refundFullProgress: 0,
   paymentReady: false,
   databaseReady: true,
   storageReady: true,

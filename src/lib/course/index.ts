@@ -262,6 +262,8 @@ export const refundSchema = z.object({
   orderId: entityId,
   requestKey,
   reason: z.string().trim().min(2).max(120),
+  /** 관리자가 화면에서 본 금액. 비우면 서버가 계산한 금액으로 환불한다. */
+  amount: money.min(1).nullable().default(null),
 });
 export const refundRequestSchema = z.object({
   orderId: entityId,
@@ -271,6 +273,8 @@ export const refundDecisionSchema = z.object({
   requestId: entityId,
   approve: z.boolean(),
   note: z.string().trim().max(500).default(""),
+  /** 승인할 금액. 비우면 서버가 계산한 금액이다. 계산보다 많으면 note 가 있어야 한다. */
+  amount: money.min(1).nullable().default(null),
   requestKey,
 });
 
@@ -402,6 +406,7 @@ export {
   couponDiscount,
   LESSON_COMPLETE_RATIO,
 } from "./format";
+export * from "./refund";
 export const emptyPage = <T>() => ({
   items: [] as T[],
   total: 0,
