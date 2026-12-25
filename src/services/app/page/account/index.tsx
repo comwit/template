@@ -5,6 +5,7 @@ import { useCatalog } from "@/services/app/state/catalog";
 import { useUser } from "@/services/app/state/user";
 import { AppScreen } from "@/lib/components/ui/app-screen";
 import { Button } from "@/lib/components/ui/button";
+import { Recover } from "@/lib/components/recover";
 import { sampleShop } from "@/lib/shop-mode";
 /** 내용이 있을 때만 나온다: 이름, 주소, `home.menus` 의 키. */
 const CONTENT_LINKS = [
@@ -71,9 +72,11 @@ export default function Account() {
             </Button>
           </div>
         )}
-        <Suspense fallback={null}>
-          <ContentLinks />
-        </Suspense>
+        <Recover fallback={null}>
+          <Suspense fallback={null}>
+            <ContentLinks />
+          </Suspense>
+        </Recover>
       </main>
     </AppScreen>
   );

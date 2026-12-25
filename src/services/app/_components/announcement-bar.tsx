@@ -1,11 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useCatalog } from "@/services/app/state/catalog";
+import type { StorefrontView } from "@/lib/storefront";
 
 /** 머리글 위 한 줄. 여러 개면 차례로 바뀐다. 보여 줄 것이 없으면 자리도 없다. */
-export function AnnouncementBar({ className = "" }: { className?: string }) {
-  const items = useCatalog((s) => s.home.suspend()).data?.announcements ?? [];
+export function AnnouncementBar({
+  items,
+}: {
+  items: StorefrontView["announcements"];
+}) {
   const count = items.length;
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -20,7 +23,7 @@ export function AnnouncementBar({ className = "" }: { className?: string }) {
   if (!count) return null;
   return (
     <aside
-      className={"shop-strip " + className}
+      className="shop-strip"
       aria-label="안내"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
