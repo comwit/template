@@ -4,6 +4,7 @@ import type { CustomerOrdersAPI } from "@/services/app/api/orders";
 import type { UserAPI } from "@/services/app/api/user";
 import { read, write } from "./browser";
 import { sampleData } from "./catalog";
+import { sampleCouponChoices, spendSampleCoupon } from "./content";
 
 const SHIPPING_FEE = 3000;
 const FREE_SHIPPING_FROM = 50000;
@@ -84,7 +85,8 @@ const savedOrders = () => read<OrderView[]>(ORDERS, []);
 
 /** 결제와 배송이 없는 주문. 최근 10건만 이 브라우저에 남긴다. */
 export const sampleOrders: CustomerOrdersAPI & {
-  place(): Promise<string>;
+  /** `couponId` 는 주문서에서 고른 받은 쿠폰이다. */
+  place(couponId?: string | null): Promise<string>;
 } = {
   async findAll(_filter, { page, limit }) {
     const orders = savedOrders();
@@ -107,10 +109,18 @@ export const sampleOrders: CustomerOrdersAPI & {
       savedOrders().filter((order) => order.id !== id),
     );
   },
-  async place() {
+  async place(couponId) {
     const cart = await sampleCart.find();
     if (!cart.items.length || cart.items.some((line) => !line.purchasable))
       throw new Error("장바구니를 확인해 주세요.");
+    const coupon = couponId
+      ? sampleCouponChoices(cart.items, cart.shippingFee).find(
+          (choice) => choice.id === couponId && !choice.reason,
+        )
+      : undefined;
+    if (couponId && !coupon) throw new Error("쿠폰을 다시 골라 주세요.");
+    const discount = coupon?.discount ?? 0;
+    const total = cart.total - discount;
     const now = new Date();
     const id = `sample-${now.getTime()}`;
     const order: OrderView = {
@@ -123,14 +133,17 @@ export const sampleOrders: CustomerOrdersAPI & {
       paymentLabel: "결제 없음",
       fulfillmentStatus: "sample",
       fulfillmentLabel: "배송 없음",
-      total: cart.total,
-      totalLabel: cart.totalLabel,
+      total,
+      totalLabel: formatMoney(total),
       createdLabel: now.toLocaleDateString("ko-KR", {
         month: "long",
         day: "numeric",
       }),
       expiresLabel: "",
       subtotalLabel: formatMoney(cart.subtotal),
+      discount,
+      discountLabel: `-${formatMoney(discount)}`,
+      couponName: coupon?.name ?? null,
       shippingFee: cart.shippingFee,
       shippingLabel: formatMoney(cart.shippingFee),
       address: {
@@ -152,6 +165,8 @@ export const sampleOrders: CustomerOrdersAPI & {
         quantity: line.quantity,
         refundedQuantity: 0,
         refundableQuantity: 0,
+        discount: 0,
+        refundedAmount: 0,
         image: line.image,
       })),
       payment: null,
@@ -161,6 +176,7 @@ export const sampleOrders: CustomerOrdersAPI & {
     };
     write(ORDERS, [order, ...savedOrders()].slice(0, 10));
     write(CART, {});
+    if (coupon) spendSampleCoupon(coupon.id);
     return id;
   },
 };

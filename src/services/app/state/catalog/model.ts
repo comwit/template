@@ -1,4 +1,5 @@
 import { model, query, type QuerySeedContext } from "@comwit/state";
+import { homeProducts } from "@/lib/storefront";
 import { catalog as api, storefront } from "../source";
 import {
   emptyPage,
@@ -27,9 +28,7 @@ export const domain = model<DomainState>({
     queryFn: (id) => api.find(id),
     seed: (id, { state }: QuerySeedContext<DomainState>) =>
       state.list.data.items.find((product) => product.id === id) ??
-      state.home.data?.collections
-        .flatMap((section) => section.products)
-        .find((product) => product.id === id),
+      homeProducts(state.home.data).find((product) => product.id === id),
   }),
   categories: query<CategoryView[]>({
     initialData: [],

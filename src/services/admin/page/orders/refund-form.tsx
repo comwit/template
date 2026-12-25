@@ -4,7 +4,12 @@ import { Button } from "@/lib/components/ui/button";
 import { Input } from "@/lib/components/ui/input";
 import { Checkbox } from "@/lib/components/ui/checkbox";
 import { TextField } from "@/lib/components/ui/text-field";
-import type { OrderView, RefundInput } from "@/lib/commerce";
+import {
+  formatMoney,
+  refundAmount,
+  type OrderView,
+  type RefundInput,
+} from "@/lib/commerce";
 export function RefundForm({
   order,
   busy,
@@ -20,6 +25,14 @@ export function RefundForm({
   const [restock, setRestock] = useState(
     order.fulfillmentStatus === "unfulfilled",
   );
+  // 쿠폰 할인을 뺀, 실제로 낸 금액. 서버가 같은 식으로 다시 계산한다.
+  const estimate = order.items.reduce((sum, item) => {
+    const quantity = Math.min(
+      quantities[item.id] ?? 0,
+      item.refundableQuantity,
+    );
+    return quantity > 0 ? sum + refundAmount(item, quantity) : sum;
+  }, 0);
   return (
     <form
       className="space-y-4"
@@ -95,6 +108,10 @@ export function RefundForm({
           required
         />
       </TextField>
+      <p className="text-body-sm">
+        상품 환불 금액 <b className="tabular-nums">{formatMoney(estimate)}</b>
+        {order.discount > 0 ? " (쿠폰 할인을 뺀 금액)" : null}
+      </p>
       <Button type="submit" variant="destructive" disabled={busy}>
         선택 항목 환불
       </Button>

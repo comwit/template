@@ -63,7 +63,12 @@ export type PaymentView = {
   createdLabel: string;
 };
 export type OrderView = OrderSummary & {
+  /** 할인 전 상품 금액. */
   subtotalLabel: string;
+  /** 쿠폰 할인. 쓰지 않았으면 0. */
+  discount: number;
+  discountLabel: string;
+  couponName: string | null;
   shippingFee: number;
   shippingLabel: string;
   address: Address;
@@ -78,6 +83,9 @@ export type OrderView = OrderSummary & {
     quantity: number;
     refundedQuantity: number;
     refundableQuantity: number;
+    /** 이 줄에 나눠 준 쿠폰 할인과 이미 돌려준 금액. */
+    discount: number;
+    refundedAmount: number;
     image: ImageAsset | null;
   }[];
   payment: PaymentView | null;

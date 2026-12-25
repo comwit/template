@@ -1,0 +1,54 @@
+/* oxlint-disable custom/kebab-case-filename -- Storybook CSF convention. */
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import CouponsPage from "@/services/admin/page/coupons";
+import { adminRoutes } from "@/lib/admin-routes";
+import { adminPageDecorators, adminPageParameters } from "./preview";
+import { sampleStore } from "../fixtures";
+
+const meta = {
+  id: "admin-coupons",
+  title: "어드민/쿠폰",
+  component: CouponsPage,
+  decorators: adminPageDecorators,
+  parameters: {
+    ...adminPageParameters(adminRoutes.coupons),
+    apiMock: { data: sampleStore },
+  },
+  tags: ["!autodocs"],
+} satisfies Meta<typeof CouponsPage>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = { name: "기본" };
+/** 고치는 창을 열어 본다. */
+export const Editing: Story = {
+  name: "고치는 창",
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      await within(canvasElement).findByRole("button", {
+        name: "예시 10% 쿠폰",
+      }),
+    );
+    const body = within(canvasElement.ownerDocument.body);
+    const dialog = within(
+      await body.findByRole("dialog", { name: "쿠폰 수정" }),
+    );
+    await waitFor(() =>
+      expect(dialog.getByLabelText(/^할인 비율/)).toHaveValue(10),
+    );
+  },
+};
+
+export const Empty: Story = {
+  name: "비어 있음",
+  parameters: { apiMock: { mode: "empty" } },
+};
+export const Loading: Story = {
+  name: "로딩",
+  parameters: { apiMock: { mode: "loading" } },
+};
+export const Error: Story = {
+  name: "오류",
+  parameters: { apiMock: { mode: "error" } },
+};

@@ -1,10 +1,8 @@
 "use client";
-import { Suspense, type ReactNode } from "react";
+import { Suspense } from "react";
 import { AppScreen } from "@/lib/components/ui/app-screen";
 import { HomeContent } from "./content";
-export { NewArrivals } from "./new-arrivals";
-export { NewArrivalsSkeleton } from "./skeleton";
-export default function Home({ newArrivals }: { newArrivals: ReactNode }) {
+export default function Home() {
   return (
     <AppScreen>
       <Suspense
@@ -14,7 +12,7 @@ export default function Home({ newArrivals }: { newArrivals: ReactNode }) {
           </div>
         }
       >
-        <HomeContent newArrivals={newArrivals} />
+        <HomeContent />
       </Suspense>
     </AppScreen>
   );

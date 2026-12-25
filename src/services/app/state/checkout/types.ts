@@ -22,7 +22,7 @@ export type CheckoutActions = {
   prepare(input: CheckoutInput): Promise<CheckoutView | null>;
   pay(session: WidgetSession): Promise<void>;
   confirm(input: ConfirmInput): Promise<void>;
-  /** 견본 상점에서 결제 없이 주문을 남긴다. 주문 id, 실패하면 null. */
-  placeSample(): Promise<string | null>;
+  /** 견본 상점에서 결제 없이 주문을 남긴다. `couponId` 는 주문서에서 고른 쿠폰. 주문 id, 실패하면 null. */
+  placeSample(couponId?: string | null): Promise<string | null>;
   clear(): void;
 };

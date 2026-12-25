@@ -22,6 +22,7 @@ import {
   orders,
   payments,
   products,
+  refundItems,
   refunds,
   shipments,
   skus,
@@ -37,6 +38,7 @@ import {
   updated,
   type Executor,
 } from "./commerce-support";
+import { findClaimName, holdClaim, quoteClaim, releaseClaim } from "./coupons";
 import { uuid } from "./id";
 import { enqueue } from "./notifications";
 import type { PageRequest } from "./types";
@@ -100,9 +102,26 @@ export async function findById(id: string, customerId?: string) {
         .orderBy(desc(auditLogs.createdAt))
         .limit(100),
     ]);
+  const refunded = await db
+    .select({
+      orderItemId: refundItems.orderItemId,
+      amount: sql<number>`SUM(${refundItems.amount})`,
+    })
+    .from(refundItems)
+    .innerJoin(refunds, eq(refunds.id, refundItems.refundId))
+    .where(and(eq(refunds.orderId, id), eq(refunds.status, "succeeded")))
+    .groupBy(refundItems.orderItemId);
   return {
     ...order,
-    items,
+    couponName: order.couponClaimId
+      ? await findClaimName(order.couponClaimId)
+      : null,
+    items: items.map((item) => ({
+      ...item,
+      refundedAmount: Number(
+        refunded.find((row) => row.orderItemId === item.id)?.amount ?? 0,
+      ),
+    })),
     payment: paymentRows[0] ?? null,
     refunds: refundRows,
     shipment: shipmentRows[0] ?? null,
@@ -138,6 +157,7 @@ export async function create(
         .where(eq(orderItems.orderId, old.id));
       ensure(
         old.shippingAddress === JSON.stringify(input.address) &&
+          old.couponClaimId === (input.couponClaimId ?? null) &&
           oldItems.length === input.items.length &&
           oldItems.every((i) =>
             input.items.some(
@@ -168,7 +188,7 @@ export async function create(
       rows.length === input.items.length,
       "판매 중인 SKU만 주문할 수 있습니다.",
     );
-    let subtotal = 0;
+    let gross = 0;
     for (const item of input.items) {
       const row = rows.find((r) => r.sku.id === item.skuId)!;
       ensure(
@@ -177,16 +197,33 @@ export async function create(
           item.quantity <= 99,
         "주문 수량을 확인해주세요.",
       );
-      subtotal += row.sku.price * item.quantity;
+      gross += row.sku.price * item.quantity;
     }
     ensure(
-      Number.isSafeInteger(subtotal) &&
-        subtotal > 0 &&
-        subtotal <= 1_000_000_000,
+      Number.isSafeInteger(gross) && gross > 0 && gross <= 1_000_000_000,
       "결제 가능한 주문 금액을 초과했습니다.",
     );
+    // 무료배송은 할인 전 금액으로 정한다. 쿠폰을 써도 배송비가 바뀌지 않는다.
     const shippingFee =
-      subtotal >= settings.freeShippingThreshold ? 0 : settings.shippingFee;
+      gross >= settings.freeShippingThreshold ? 0 : settings.shippingFee;
+    const coupon = input.couponClaimId
+      ? await quoteClaim(
+          tx,
+          input.couponClaimId,
+          customer.id,
+          input.items.map((item) => {
+            const { sku } = rows.find((r) => r.sku.id === item.skuId)!;
+            return {
+              productId: sku.productId,
+              unitPrice: sku.price,
+              quantity: item.quantity,
+            };
+          }),
+          shippingFee,
+        )
+      : null;
+    const discount = coupon?.discount ?? 0;
+    const subtotal = gross - discount;
     ensure(
       input.expectedTotal === undefined ||
         input.expectedTotal === subtotal + shippingFee,
@@ -203,6 +240,8 @@ export async function create(
       customerEmail: customer.email,
       requestKey: input.requestKey,
       subtotal,
+      discount,
+      couponClaimId: input.couponClaimId ?? null,
       shippingFee,
       total: subtotal + shippingFee,
       shippingAddress: JSON.stringify(input.address),
@@ -213,7 +252,9 @@ export async function create(
       ...stamp(),
     };
     add(tx.insert(orders).values(order));
-    for (const item of input.items) {
+    if (order.couponClaimId)
+      holdClaim(tx, add, order.couponClaimId, id, discount);
+    for (const [index, item] of input.items.entries()) {
       const row = rows.find((r) => r.sku.id === item.skuId)!;
       add(
         tx
@@ -240,6 +281,7 @@ export async function create(
           options: row.sku.options,
           unitPrice: row.sku.price,
           quantity: item.quantity,
+          discount: coupon?.lines[index] ?? 0,
           image: images[0] ? JSON.stringify(images[0]) : null,
           ...stamp(),
         }),
@@ -270,11 +312,13 @@ export async function create(
     return order;
   });
 }
+/** 결제하지 않고 끝난 주문이 잡아 둔 재고와 쿠폰을 돌려준다. */
 export async function releaseReservations(
   tx: Executor,
   add: AddStatement,
   orderId: string,
 ) {
+  releaseClaim(tx, add, orderId);
   const reservations = await tx
     .select()
     .from(inventoryReservations)

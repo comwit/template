@@ -1,10 +1,13 @@
 import "server-only";
 import type { ImageAsset } from "../../src/lib/image";
 import { sampleData } from "../../src/lib/sample-shop";
+import { sampleContent } from "../../src/lib/sample-shop/content-items";
+import { homeSection } from "../../src/lib/storefront";
 import {
   catalogRepository,
   storefrontRepository,
 } from "../../src/server/repository";
+import { contentImages, seedContent } from "./content";
 
 export const SEED_OWNER = "sample-seed";
 
@@ -18,14 +21,18 @@ export function samplePhotos(): Record<string, string> {
     ]),
     ...categories.flatMap((category) => category.image ?? []),
     ...home.banners.map((banner) => banner.image),
-    ...home.collections.flatMap((section) => section.image ?? []),
+    ...home.sections.flatMap((section) =>
+      section.type === "products" ? (section.image ?? []) : [],
+    ),
+    ...contentImages(),
   ];
   return Object.fromEntries(images.map(({ url }) => [url, "public" + url]));
 }
 
 /**
- * 견본 카테고리·상품·상세페이지·재고·홈 진열을 DB 로 옮긴다. 중간에 멈춰도 다시 실행하면 없는 것만 채운다.
- * 이미 있는 카테고리와 상품, 저장한 홈 진열은 덮지 않는다.
+ * 견본 카테고리·상품·상세페이지·재고·홈 구성과 이벤트·쿠폰·매거진·공지·자주 묻는 것을 DB 로 옮긴다.
+ * 중간에 멈춰도 다시 실행하면 없는 것만 채운다. 이미 있는 카테고리와 상품, 저장한 홈은 덮지 않고,
+ * 한 번 옮긴 콘텐츠는 주인이 고치거나 지워도 다시 넣지 않는다.
  */
 export async function seedCatalog(photos: Record<string, ImageAsset>) {
   const { categories, products, home } = sampleData;
@@ -125,11 +132,31 @@ export async function seedCatalog(photos: Record<string, ImageAsset>) {
             (slug) => productIds.get(slug) ?? slug,
           ),
       })),
-      collections: home.collections.map(({ title, image, products }) => ({
-        title,
-        ...(image ? { image: uploaded(image) } : {}),
-        productIds: products.flatMap((p) => productIds.get(p.slug) ?? []),
-      })),
+      announcements: sampleContent().announcements,
+      sections: [
+        ...home.sections.map((section) =>
+          section.type !== "products"
+            ? homeSection(section.type)
+            : section.source === "manual"
+              ? homeSection("products", {
+                  title: section.title,
+                  ...(section.image ? { image: uploaded(section.image) } : {}),
+                  productIds: section.products.flatMap(
+                    (p) => productIds.get(p.slug) ?? [],
+                  ),
+                  limit: 24,
+                })
+              : homeSection("products", {
+                  title: section.title,
+                  source: section.source,
+                }),
+        ),
+        // 견본에 없어 빠진 구역도 넣어 둔다. 글을 올리거나 리뷰를 대표로 걸면 그때부터 나온다.
+        ...(["events", "articles", "reviews"] as const)
+          .filter((type) => !home.sections.some((s) => s.type === type))
+          .map((type) => homeSection(type)),
+      ],
     });
-  return { added, homeKept };
+  const contentAdded = await seedContent(photos, productIds, SEED_OWNER);
+  return { added, homeKept, contentAdded };
 }

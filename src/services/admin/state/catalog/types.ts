@@ -8,11 +8,14 @@ import type {
   ListFilter,
 } from "@/lib/commerce";
 import type { ImageAsset } from "@/lib/image";
+import type { PickedProduct } from "@/services/admin/api/catalog";
 export type * from "@/lib/commerce";
 export type ListArgs = { filter: ListFilter; pageable: PageRequest };
 export type CatalogState = {
   list: Query<Pageable<ProductView>, ListArgs>;
   categories: Query<CategoryView[]>;
+  /** 고른 상품의 이름과 사진. */
+  picked: Query<PickedProduct[], string[]>;
   filter: ListFilter;
   page: number;
   draft: ProductInput;

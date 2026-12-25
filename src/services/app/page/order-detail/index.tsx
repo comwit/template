@@ -2,6 +2,7 @@
 import { useOrders } from "@/services/app/state/orders";
 import { Button } from "@/lib/components/ui/button";
 import { Alert } from "@/lib/components/ui/alert";
+import { OrderItems } from "./order-items";
 export { OrderDetailSkeleton } from "./skeleton";
 export default function OrderDetail({ orderId }: { orderId: string }) {
   const state = useOrders((s) => ({
@@ -33,33 +34,18 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
       <p className="mt-3">
         {order.statusLabel} · {order.paymentLabel} · {order.fulfillmentLabel}
       </p>
-      <ul className="shop-cart-list">
-        {order.items.map((item) => (
-          <li key={item.id}>
-            {item.image && (
-              <img
-                src={item.image.thumb ?? item.image.url}
-                width={item.image.width}
-                height={item.image.height}
-                alt=""
-                className="w-20"
-              />
-            )}
-            <div>
-              <h2>{item.name}</h2>
-              <p>
-                {item.optionLabel} · {item.quantity}개
-              </p>
-              <strong>{item.priceLabel}</strong>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <OrderItems order={order} />
       <dl className="my-8 grid gap-3">
         <div>
           <dt>상품 금액</dt>
           <dd>{order.subtotalLabel}</dd>
         </div>
+        {order.discount > 0 && (
+          <div>
+            <dt>쿠폰 할인{order.couponName && ` (${order.couponName})`}</dt>
+            <dd>{order.discountLabel}</dd>
+          </div>
+        )}
         <div>
           <dt>배송비</dt>
           <dd>{order.shippingLabel}</dd>

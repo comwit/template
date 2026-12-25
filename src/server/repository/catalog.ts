@@ -6,6 +6,8 @@ import {
   count,
   desc,
   eq,
+  gt,
+  gte,
   inArray,
   isNull,
   like,
@@ -17,6 +19,8 @@ import {
   categories,
   inventoryMovements,
   orderItems,
+  orders,
+  mediaAssets,
   products,
   skus,
 } from "@/server/db/schema";
@@ -121,6 +125,69 @@ export async function findById(id: string, publicOnly = false) {
     )
     .orderBy(asc(skus.price), asc(skus.code));
   return { ...product, skus: variants };
+}
+/** 여러 상품을 한 번에. 지웠거나 판매를 멈춘 상품은 빠지고, 순서는 받은 대로다. */
+export async function findByIds(ids: string[], publicOnly = false) {
+  if (!ids.length) return [];
+  const db = await getDb();
+  const rows = await db
+    .select()
+    .from(products)
+    .where(
+      and(
+        inArray(products.id, ids),
+        isNull(products.deletedAt),
+        publicOnly ? eq(products.status, "active") : undefined,
+      ),
+    );
+  const variants = await db
+    .select()
+    .from(skus)
+    .where(
+      and(
+        inArray(skus.productId, ids),
+        isNull(skus.deletedAt),
+        publicOnly ? eq(skus.active, true) : undefined,
+      ),
+    )
+    .orderBy(asc(skus.price), asc(skus.code));
+  return [...new Set(ids)].flatMap((id) => {
+    const product = rows.find((row) => row.id === id);
+    return product
+      ? [{ ...product, skus: variants.filter((sku) => sku.productId === id) }]
+      : [];
+  });
+}
+/** 관리자가 고른 상품이 모두 있는지 본다. 판매를 멈춘 상품은 넣어 둘 수 있다. */
+export async function ensureProducts(ids: string[]) {
+  ensure(
+    (await findByIds(ids)).length === new Set(ids).size,
+    "지운 상품이 들어 있습니다. 상품을 다시 골라주세요.",
+  );
+}
+/** 최근 30일 동안 결제된 수량이 많은 상품. 판 적이 없으면 비어 있다. */
+export async function findBestIds(limit: number, now = Date.now()) {
+  const db = await getDb();
+  const sold = sql<number>`SUM(${orderItems.quantity} - ${orderItems.refundedQuantity})`;
+  const rows = await db
+    .select({ id: skus.productId, sold })
+    .from(orderItems)
+    .innerJoin(orders, eq(orders.id, orderItems.orderId))
+    .innerJoin(skus, eq(skus.id, orderItems.skuId))
+    .innerJoin(products, eq(products.id, skus.productId))
+    .where(
+      and(
+        inArray(orders.paymentStatus, ["paid", "partially_refunded"]),
+        gte(orders.createdAt, new Date(now - 30 * 24 * 60 * 60_000)),
+        isNull(products.deletedAt),
+        eq(products.status, "active"),
+      ),
+    )
+    .groupBy(skus.productId)
+    .having(gt(sold, 0))
+    .orderBy(desc(sold), desc(skus.productId))
+    .limit(limit);
+  return rows.map((row) => row.id);
 }
 export async function save(input: ProductInput, actorId: string) {
   const db = await getDb();

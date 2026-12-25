@@ -5,6 +5,7 @@ import { keepPreviousKey } from "@/lib/state";
 import { useCatalog } from "@/services/app/state/catalog";
 import { useMobile } from "@comwit/ui";
 import { Purchase } from "./purchase";
+import { Reviews } from "./reviews";
 import { Story } from "./story";
 import { ProductNotFound } from "./not-found";
 
@@ -87,6 +88,7 @@ export default function ProductDetail({
         {!isMobile && purchase}
       </section>
       <Story detail={product.detail} />
+      <Reviews productId={product.id} />
       {isMobile && purchase}
     </main>
   );

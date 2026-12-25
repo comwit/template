@@ -34,6 +34,7 @@ export {
   statusLabel,
   optionsLabel,
 } from "./presenters";
+export * from "./content";
 export {
   paymentSuccess,
   paymentFailure,

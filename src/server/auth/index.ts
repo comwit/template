@@ -13,3 +13,7 @@ export async function requireCustomer() {
   if (!session?.user) throw new ActionError("로그인이 필요합니다.");
   return session.user;
 }
+/** 로그인하지 않아도 보는 화면에서 쓴다. 손님이면 null. */
+export async function currentCustomer() {
+  return (await getAppServerSession())?.user ?? null;
+}

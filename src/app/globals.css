@@ -415,3 +415,299 @@
   background: var(--primary);
   color: var(--primary-foreground);
 }
+
+/* ── 운영 콘텐츠: 띠 안내, 이벤트·매거진, 쿠폰, 공지, 리뷰 ─────────────────────
+   내용은 관리자의 콘텐츠 메뉴에서 온다. 내용이 없으면 화면이 그리지 않으니 빈 자리 규칙은 두지 않는다. */
+.shop-strip {
+  display: grid;
+  padding: calc(8px + env(safe-area-inset-top)) 20px 8px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 13px;
+  text-align: center;
+}
+/* 여러 개면 같은 칸에 겹쳐 두고 하나씩 보여 준다. */
+.shop-strip > * {
+  grid-area: 1 / 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s;
+}
+.shop-strip > [data-shown] {
+  opacity: 1;
+  visibility: visible;
+}
+/* 위쪽 안전 영역은 맨 위에 놓인 것이 한 번만 갖는다. */
+[data-pwa-install-banner] + .shop-strip {
+  padding-top: 8px;
+}
+.shop-strip + .shop-header {
+  padding-top: 14px;
+}
+.shop-section > h2 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.shop-section > h2 a {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+.shop-narrow {
+  max-width: 760px;
+}
+.shop-stories {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px 20px;
+}
+.shop-stories[data-small] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.shop-stories a {
+  display: grid;
+  gap: 6px;
+}
+.shop-stories div {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 6px;
+  border-radius: var(--radius-card);
+  background: var(--muted);
+  aspect-ratio: 3 / 2;
+}
+.shop-stories img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.shop-stories h3 {
+  font-size: 17px;
+  font-weight: 650;
+}
+.shop-stories :is(p, small) {
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+/* 끝난 이벤트는 사진을 흐리게 하고 가운데에 알린다. */
+.shop-stories [data-ended] img {
+  opacity: 0.45;
+}
+.shop-stories div b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+}
+.shop-article {
+  width: 100%;
+  max-width: 860px;
+  margin: auto;
+  padding: 32px 20px 64px;
+}
+.shop-article > header {
+  display: grid;
+  gap: 8px;
+  margin: 28px 0;
+}
+.shop-article > header h1 {
+  font-size: 28px;
+  font-weight: 650;
+  word-break: keep-all;
+}
+.shop-article > header :is(p, small) {
+  color: var(--muted-foreground);
+}
+.shop-article-cover img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-card);
+}
+.shop-body {
+  display: grid;
+  gap: 40px;
+}
+.shop-body figure img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-card);
+}
+.shop-body figcaption {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.shop-body section > h2 {
+  margin-bottom: 20px;
+  font-size: 20px;
+  font-weight: 650;
+}
+.shop-ticket {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+.shop-article > .shop-ticket {
+  margin-top: 40px;
+}
+.shop-ticket > div {
+  display: grid;
+  gap: 2px;
+}
+.shop-ticket strong {
+  font-size: 22px;
+  font-weight: 700;
+}
+.shop-ticket small {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+.shop-ticket[data-off] {
+  color: var(--muted-foreground);
+}
+.shop-rows > a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+}
+.shop-rows b {
+  margin-right: 8px;
+  font-size: 13px;
+  color: var(--primary);
+}
+.shop-rows small {
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+}
+.shop-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-bottom: 16px;
+  color: var(--foreground);
+}
+.shop-stars {
+  display: inline-flex;
+  gap: 2px;
+  color: var(--foreground);
+}
+.shop-stars svg {
+  width: 16px;
+  height: 16px;
+}
+.shop-rate {
+  display: flex;
+  gap: 4px;
+}
+.shop-rate svg {
+  width: 30px;
+  height: 30px;
+}
+.shop-product-reviews {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 20px;
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+}
+.shop-product-reviews h2 {
+  font-size: 22px;
+  font-weight: 650;
+}
+.shop-product-reviews .shop-filters {
+  margin-bottom: 0;
+}
+.shop-filters button {
+  flex-shrink: 0;
+  padding: 9px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--muted);
+  color: var(--foreground);
+}
+.shop-filters button[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.shop-reviews > li {
+  display: grid;
+  gap: 8px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border);
+}
+.shop-reviews small {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.shop-reviews p {
+  line-height: 1.7;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.shop-review-photos {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+}
+.shop-review-photos img {
+  width: 88px;
+  height: 88px;
+  flex-shrink: 0;
+  border-radius: var(--radius-control);
+  object-fit: cover;
+}
+.shop-reply {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: var(--radius-card);
+  background: var(--muted);
+}
+/* 홈의 대표 리뷰는 카드로 나란히 놓는다. */
+.shop-reviews[data-cards] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.shop-reviews[data-cards] > li {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+.shop-reviews[data-cards] a {
+  display: grid;
+  gap: 8px;
+}
+@media (max-width: 768px) {
+  .shop-stories,
+  .shop-reviews[data-cards] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shop-stories[data-small] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 12px;
+  }
+  .shop-article {
+    padding: 20px 16px 48px;
+  }
+  .shop-article > header h1 {
+    font-size: 24px;
+  }
+  .shop-product-reviews {
+    padding: 0 20px 40px;
+  }
+}

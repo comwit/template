@@ -50,6 +50,8 @@ export function StatusBadge({
     "delivered",
     "succeeded",
     "completed",
+    "open",
+    "published",
   ].includes(status)
     ? "success"
     : ["failed", "cancelled", "refunded", "expired"].includes(status)

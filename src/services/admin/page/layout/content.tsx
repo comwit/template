@@ -10,6 +10,12 @@ import {
   CreditCard,
   Users,
   Settings,
+  House,
+  CalendarHeart,
+  TicketPercent,
+  BookOpen,
+  Star,
+  Megaphone,
 } from "lucide-react";
 
 import { adminRoutes } from "@/lib/admin-routes";
@@ -20,7 +26,7 @@ import { AdminShell, type AdminNavGroup } from "@/services/admin/_components";
 //   { label: '운영', items: [{ label, href, icon }, ...] }, { label: '설정', items: [...] }
 const navGroups: AdminNavGroup[] = [
   {
-    label: "운영",
+    label: "판매",
     items: [
       { label: "대시보드", href: adminRoutes.dashboard, icon: LayoutDashboard },
       { label: "상품과 SKU", href: adminRoutes.products, icon: Package },
@@ -29,6 +35,21 @@ const navGroups: AdminNavGroup[] = [
       { label: "결제와 환불", href: adminRoutes.payments, icon: CreditCard },
       { label: "고객", href: adminRoutes.customers, icon: Users },
       { label: "알림", href: adminRoutes.notifications, icon: MessageSquare },
+    ],
+  },
+  {
+    label: "콘텐츠",
+    items: [
+      { label: "홈 화면", href: adminRoutes.storefront, icon: House },
+      { label: "이벤트", href: adminRoutes.events, icon: CalendarHeart },
+      { label: "쿠폰", href: adminRoutes.coupons, icon: TicketPercent },
+      { label: "매거진", href: adminRoutes.articles, icon: BookOpen },
+      { label: "리뷰", href: adminRoutes.reviews, icon: Star },
+      {
+        label: "공지와 자주 묻는 것",
+        href: adminRoutes.notices,
+        icon: Megaphone,
+      },
     ],
   },
   {

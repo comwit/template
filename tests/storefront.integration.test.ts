@@ -9,7 +9,12 @@ import { v7 as uuid } from "uuid";
 import { eq } from "drizzle-orm";
 import type { Database } from "@/server/db";
 import * as schema from "@/server/db/schema";
-import { emptyStorefront, storefrontSchema } from "@/lib/storefront";
+import {
+  homeSection,
+  storefrontDocument,
+  storefrontSchema,
+  type StorefrontDocument,
+} from "@/lib/storefront";
 const context = vi.hoisted(() => ({
   db: null as Database | null,
   admin: true,
@@ -30,6 +35,7 @@ vi.mock("@/server/auth", () => ({
 vi.mock("@/lib/utils", () => ({ createAction: (fn: unknown) => fn }));
 vi.mock("@/server/commerce", async () => ({
   ...(await import("@/server/commerce/presenters")),
+  ...(await import("@/server/commerce/content")),
   commerceAction: (work: () => unknown) => work(),
 }));
 import { find as adminFind } from "@/services/admin/api/storefront/actions/find";
@@ -92,12 +98,19 @@ afterEach(() => {
   rmSync(dir, { recursive: true, force: true });
 });
 it("publishes administrator uploads, links and order from the persisted home document", async () => {
-  const input = {
+  const input: StorefrontDocument = {
+    announcements: [],
     banners: [
       { image, alt: "First banner", href: "/products", enabled: true },
       { image, alt: "Second banner", href: "/cart", enabled: true },
     ],
-    collections: [{ title: "Selected", productIds: [productId] }],
+    sections: [
+      homeSection("products", {
+        title: "Selected",
+        productIds: [productId],
+        image,
+      }),
+    ],
   };
   await adminSave(input);
   expect(await adminFind()).toEqual(input);
@@ -106,7 +119,14 @@ it("publishes administrator uploads, links and order from the persisted home doc
     "First banner",
     "Second banner",
   ]);
-  expect(home.collections[0].products[0].id).toBe(productId);
+  expect(home.sections).toMatchObject([
+    {
+      type: "products",
+      title: "Selected",
+      image,
+      products: [{ id: productId }],
+    },
+  ]);
   expect(home.categories[0].id).toBe(categoryId);
   await adminSave({ ...input, banners: [...input.banners].reverse() });
   expect((await publicFind()).banners[0].href).toBe("/cart");
@@ -114,20 +134,25 @@ it("publishes administrator uploads, links and order from the persisted home doc
 it("renders no artificial banner and removes disabled banners and unpublished collections", async () => {
   expect((await publicFind()).banners).toEqual([]);
   await adminSave({
+    announcements: [],
     banners: [{ image, alt: "Hidden", href: "/products", enabled: false }],
-    collections: [{ title: "Selected", productIds: [productId] }],
+    sections: [
+      homeSection("products", { title: "Selected", productIds: [productId] }),
+    ],
   });
   await context
     .db!.update(schema.products)
     .set({ status: "draft" })
     .where(eq(schema.products.id, productId));
-  expect(await publicFind()).toMatchObject({ banners: [], collections: [] });
-  await adminSave(emptyStorefront());
-  expect(await adminFind()).toEqual(emptyStorefront());
+  expect(await publicFind()).toMatchObject({ banners: [], sections: [] });
+  await adminSave(storefrontDocument(null));
+  expect(await adminFind()).toEqual(storefrontDocument(null));
 });
 it("protects editing, validates links and rejects an unverified upload without replacing saved content", async () => {
   context.admin = false;
-  await expect(adminSave(emptyStorefront())).rejects.toThrow("Unauthorized");
+  await expect(adminSave(storefrontDocument(null))).rejects.toThrow(
+    "Unauthorized",
+  );
   await expect(adminFind()).rejects.toThrow("Unauthorized");
   context.admin = true;
   for (const href of [
@@ -142,6 +167,7 @@ it("protects editing, validates links and rejects an unverified upload without r
     ).toBe(false);
   await expect(
     adminSave({
+      ...storefrontDocument(null),
       banners: [
         {
           image: {
@@ -153,10 +179,24 @@ it("protects editing, validates links and rejects an unverified upload without r
           enabled: true,
         },
       ],
-      collections: [],
     }),
   ).rejects.toThrow();
-  expect(await adminFind()).toEqual(emptyStorefront());
+  await expect(
+    adminSave({
+      ...storefrontDocument(null),
+      sections: [
+        homeSection("products", {
+          title: "Missing",
+          productIds: [productId],
+          image: {
+            ...image,
+            url: "https://assets.invalid/products/missing.webp",
+          },
+        }),
+      ],
+    }),
+  ).rejects.toThrow();
+  expect(await adminFind()).toEqual(storefrontDocument(null));
 });
 it("filters products by the selected real category on the server", async () => {
   expect(
