@@ -34,6 +34,10 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 - Until then, change products, detail pages, banners and home sections in
   `src/lib/sample-shop/items.ts`, pictures in `public/sample/`, and the shop name,
   opening hours and business details in `src/lib/shop-info.ts`.
+- The event, coupon, notice and FAQs are samples too: `src/lib/sample-shop/content-items.ts`.
+  The magazine and the top announcement line start empty, so their menu, home section and
+  strip do not appear until something is written. There are no sample reviews and none
+  may be invented. A live shop shows none of this until `pnpm seed:catalog` copies it.
 - Before the first deployment, register `SITE_URL` with `upsert_envs` (Deploy, step 1).
   Share images need it; without it they point to `localhost`.
 - The admin address shows how to connect instead of a login (`ConnectGuide`), with the
@@ -282,6 +286,23 @@ A detail page body is `products.detail` (`src/lib/commerce/product-detail.ts`): 
 swatches, facts, table, notice. A home section with an `image` shows it large beside its
 products, so it also serves as a lookbook entry. Whatever a design adds to a screen must
 be editable in the admin and copied by `pnpm seed:catalog`.
+
+Operating content (`src/lib/content`, `src/lib/commerce/coupon.ts`, `src/lib/storefront.ts`)
+is edited under 콘텐츠 in the admin: 홈 화면, 이벤트, 쿠폰, 매거진, 리뷰, 공지와 자주 묻는 것.
+
+- `orders.subtotal` is the product amount after the coupon discount; the amount before it is
+  `subtotal + discount`. Only the server computes a discount, and a refund returns only what
+  was paid for that line. Never edit the CHECK constraints of existing tables: SQLite would
+  rebuild the table, which a shop with orders cannot take.
+- The home is `sections` in the `storefront_content` document. The server sends only sections
+  that are on and have content, and `menus` tells which menu links to draw. Do not count again
+  on a screen.
+- An event opens and closes by its period at request time. Drafts and events that have not
+  started answer as missing even by their address.
+- What a review asks besides stars, text and photos is `reviewFields` in
+  `src/lib/shop-info.ts`. It starts empty; fill it for the business (size, height, skin type).
+- Show only a discount a coupon really applies. Do not write a price before discount or a
+  discount rate on a product, and draw no stars or score while a product has no review.
 
 <!-- comwit:payment-setup -->
 ## Payment continuation

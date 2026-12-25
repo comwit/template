@@ -16,6 +16,9 @@ import type {
   CustomerView,
   SettingsView,
 } from "@/lib/commerce";
+import type { ReviewRow } from "@/lib/content";
+import { sampleContent } from "@/lib/sample-shop/content-items";
+import type { MockContent } from "./mocks/content";
 import type { ListQuery } from "@/services/admin/_components/commerce";
 export const product: ProductView = {
   id: "0195aa00-1111-7111-8111-111111111111",
@@ -94,6 +97,9 @@ export const order: OrderView = {
   createdLabel: kstCompactDateTime(new Date("2026-10-14T10:00:00+09:00")),
   expiresLabel: kstCompactDateTime(new Date("2026-10-14T10:30:00+09:00")),
   subtotalLabel: formatMoney(58000),
+  discount: 0,
+  discountLabel: "-0원",
+  couponName: null,
   shippingFee: 0,
   shippingLabel: "0원",
   address: {
@@ -116,6 +122,8 @@ export const order: OrderView = {
       quantity: 2,
       refundedQuantity: 0,
       refundableQuantity: 2,
+      discount: 0,
+      refundedAmount: 0,
       image: null,
     },
   ],
@@ -163,6 +171,49 @@ export const settings: SettingsView = {
   appUrl: "https://shop.example.test",
 };
 /** 견본 상점을 채운 화면. 관리자 화면을 소개용으로 찍을 때도 쓴다: `parameters: { apiMock: { data: sampleStore } }` */
+const content = sampleContent();
+const DAY = 24 * 60 * 60 * 1000;
+const mug = sampleData.products.find((item) => item.id === "mug")!;
+/** 스토리에서만 쓰는 리뷰. 견본 상점과 `seed:catalog` 에는 들어가지 않는다. */
+export const reviewExamples: ReviewRow[] = [
+  {
+    id: "review-1",
+    productId: mug.id,
+    productName: mug.name,
+    author: "예**",
+    rating: 5,
+    content: "스토리북 예시 리뷰입니다. 사진이 함께 나오는 모습을 봅니다.",
+    images: [mug.images[0]],
+    attributes: [],
+    optionLabel: mug.skus[0].optionLabel,
+    dateLabel: "2026. 10. 14.",
+    reply: "스토리북 예시 답글입니다.",
+    status: "visible",
+    statusLabel: "공개",
+    featured: true,
+  },
+  {
+    id: "review-2",
+    productId: mug.id,
+    productName: mug.name,
+    author: "시**",
+    rating: 4,
+    content: "스토리북 예시 리뷰입니다. 사진이 없는 리뷰입니다.",
+    images: [],
+    attributes: [],
+    optionLabel: mug.skus[1].optionLabel,
+    dateLabel: "2026. 10. 12.",
+    reply: null,
+    status: "visible",
+    statusLabel: "공개",
+    featured: false,
+  },
+];
+
+/**
+ * 견본 상품, 진열, 콘텐츠를 관리자가 모두 등록한 상태로 옮긴 apiMock 데이터.
+ * 견본에 없는 끝난 이벤트, 비율 쿠폰, 매거진 글, 띠 안내는 화면을 보려고 스토리에만 더했다.
+ */
 export const sampleStore = {
   products: sampleData.products.map((item) => ({
     ...item,
@@ -171,12 +222,85 @@ export const sampleStore = {
   categories: sampleData.categories,
   storefront: {
     banners: sampleData.home.banners,
-    collections: sampleData.home.collections.map(({ products, ...section }) => ({
-      ...section,
-      productIds: products.map((item) => item.id),
-    })),
+    announcements: [
+      {
+        text: "스토리북 예시 안내입니다",
+        href: "/notices",
+        startsAt: null,
+        endsAt: null,
+        enabled: true,
+      },
+      {
+        text: "두 번째 예시 안내입니다",
+        href: "",
+        startsAt: null,
+        endsAt: null,
+        enabled: true,
+      },
+    ],
+    collections: sampleData.home.sections.flatMap((section) =>
+      section.type === "products" && section.source === "manual"
+        ? [
+            {
+              title: section.title,
+              ...(section.image ? { image: section.image } : {}),
+              productIds: section.products.map((item) => item.id),
+            },
+          ]
+        : [],
+    ),
   },
   cart: {},
+  content: {
+    ...content,
+    coupons: [
+      ...content.coupons,
+      {
+        ...content.coupons[0],
+        id: "LIVING10",
+        code: "LIVING10",
+        name: "예시 10% 쿠폰",
+        type: "percent",
+        value: 10,
+        minAmount: 0,
+        maxDiscount: 5000,
+      },
+    ],
+    events: [
+      ...content.events.map((event) => ({ ...event, id: event.slug })),
+      {
+        ...content.events[0],
+        id: "desk-week",
+        slug: "desk-week",
+        title: "예시로 넣은 끝난 이벤트",
+        summary: "기간이 끝난 이벤트가 어떻게 보이는지 봅니다.",
+        couponId: null,
+        startsAt: Date.now() - 30 * DAY,
+        endsAt: Date.now() - 10 * DAY,
+      },
+    ],
+    articles: [
+      {
+        id: "choose-a-mug",
+        slug: "choose-a-mug",
+        title: "예시로 넣은 매거진 글",
+        summary: "글과 사진, 상품이 섞인 본문을 봅니다.",
+        image: sampleData.home.banners[1].image,
+        body: [
+          {
+            type: "text",
+            markdown:
+              "## 스토리북 예시 글\n\n본문은 관리자의 매거진에서 씁니다.",
+          },
+          { type: "products", title: "글 속 상품", productIds: [mug.id] },
+        ],
+        status: "published",
+        publishedAt: Date.now() - 3 * DAY,
+      },
+    ],
+    claims: [],
+    reviews: [],
+  } satisfies MockContent,
 };
 export function listQuery<T>(
   items: T[],

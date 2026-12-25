@@ -58,3 +58,29 @@ export function kstRelativeTime(date: Date, now = new Date()): string {
 
   return `${Math.floor(elapsed / (DAY * 365))}년 전`
 }
+
+const KST_OFFSET = 9 * HOUR;
+
+/** `<input type="datetime-local">` 에 넣는 한국 시간. 저장은 UTC ms 로 한다. */
+export function kstInputValue(time: number | null | undefined): string {
+  return time == null
+    ? ""
+    : new Date(time + KST_OFFSET).toISOString().slice(0, 16);
+}
+/** 관리자가 적은 한국 시간을 UTC ms 로 바꾼다. 비웠거나 잘못된 값은 null. */
+export function kstInputToTime(value: string): number | null {
+  const time = Date.parse(`${value}:00+09:00`);
+  return Number.isNaN(time) ? null : time;
+}
+/** 한국 날짜가 바뀌는 자정의 UTC ms. `days` 만큼 옮긴다. */
+export function kstMidnight(now: number, days = 0): number {
+  return (
+    Math.floor((now + KST_OFFSET) / DAY) * DAY - KST_OFFSET + days * DAY
+  );
+}
+/** 짧은 날짜. 올해가 아니면 연도를 붙인다. 예: '12.25' */
+export function kstShortDate(time: number, now = Date.now()): string {
+  const [year, month, day] = kstInputValue(time).slice(0, 10).split("-");
+  const date = `${Number(month)}.${Number(day)}`;
+  return year === kstInputValue(now).slice(0, 4) ? date : `${year}.${date}`;
+}

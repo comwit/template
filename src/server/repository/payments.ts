@@ -18,7 +18,12 @@ import {
   TossError,
   type TossPayment,
 } from "@/server/payments";
-import type { ConfirmInput, ListFilter, RefundInput } from "@/lib/commerce";
+import {
+  refundAmount,
+  type ConfirmInput,
+  type ListFilter,
+  type RefundInput,
+} from "@/lib/commerce";
 import {
   audit,
   CommerceError,
@@ -29,6 +34,7 @@ import {
   updated,
 } from "./commerce-support";
 import { removeOrdered } from "./cart";
+import { consumeClaim } from "./coupons";
 import { consumeReservations, releaseReservations } from "./orders";
 import { uuid } from "./id";
 import { enqueue } from "./notifications";
@@ -143,6 +149,7 @@ export async function applyProvider(paymentId: string, remote: TossPayment) {
       await consumeReservations(tx, add, order.id);
       // The approval is the one place every path (return URL, webhook, reconciliation) passes once.
       await removeOrdered(tx, add, order);
+      consumeClaim(tx, add, order.id);
       if (remote.status === "DONE") enqueue(tx, add, "paid", order);
       add(
         audit(tx, "payment", "payment.approved", order.id, {
@@ -401,15 +408,39 @@ export async function requestRefund(input: RefundInput, actorId: string) {
       !input.refundShipping || shippingAmount > 0,
       "환불할 배송비가 없습니다.",
     );
-    let amount = shippingAmount;
+    const refundedLines = previous.length
+      ? await tx
+          .select()
+          .from(refundItems)
+          .where(
+            inArray(
+              refundItems.refundId,
+              previous.map((r) => r.id),
+            ),
+          )
+      : [];
+    // 쿠폰 할인을 뺀, 그 줄에서 실제로 낸 금액만 돌려준다.
+    const amounts = new Map<string, number>();
     for (const request of input.items) {
       const item = items.find((i) => i.id === request.orderItemId);
       ensure(
         item && request.quantity <= item.quantity - item.refundedQuantity,
         "환불 수량을 확인해주세요.",
       );
-      amount += item.unitPrice * request.quantity;
+      const refundedAmount = refundedLines
+        .filter((line) => line.orderItemId === item.id)
+        .reduce((sum, line) => sum + line.amount, 0);
+      const value = refundAmount({ ...item, refundedAmount }, request.quantity);
+      ensure(
+        value > 0,
+        "쿠폰으로 전부 할인받아 돌려줄 금액이 없는 상품입니다. 재고는 재고 화면에서 조정해주세요.",
+      );
+      amounts.set(item.id, value);
     }
+    const amount = [...amounts.values()].reduce(
+      (sum, value) => sum + value,
+      shippingAmount,
+    );
     ensure(
       amount > 0 && amount <= payment.amount - payment.refundedAmount,
       "환불 가능한 잔액을 초과했습니다.",
@@ -438,9 +469,7 @@ export async function requestRefund(input: RefundInput, actorId: string) {
           refundId: id,
           orderItemId: request.orderItemId,
           quantity: request.quantity,
-          amount:
-            items.find((i) => i.id === request.orderItemId)!.unitPrice *
-            request.quantity,
+          amount: amounts.get(request.orderItemId)!,
           ...stamp(),
         }),
       );

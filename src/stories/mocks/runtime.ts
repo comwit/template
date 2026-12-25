@@ -44,7 +44,8 @@ export function resetApiMocks(next: ApiMockOptions = {}) {
       recent: [],
     };
   }
-  Object.assign(data, structuredClone(next.data ?? {}));
+  // 스토리 묶음이 채워 둔 데이터가 있어도 빈 상태 스토리는 비어 있어야 한다.
+  else Object.assign(data, structuredClone(next.data ?? {}));
 }
 
 export function getMockSessions() {

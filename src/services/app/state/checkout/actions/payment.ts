@@ -41,10 +41,10 @@ export const paymentActions = action<CheckoutActions>(({ state }) => {
         this.model.order = await api.confirm(input);
       });
     }
-    async placeSample() {
+    async placeSample(couponId?: string | null) {
       let id: string | null = null;
       await mutate(this.model, async () => {
-        id = await sampleOrders.place();
+        id = await sampleOrders.place(couponId);
       });
       return id;
     }

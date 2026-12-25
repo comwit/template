@@ -268,6 +268,7 @@ Table order_items {
   image text
   unit_price integer [not null]
   quantity integer [not null]
+  discount integer [not null, default: 0, note: 'Coupon discount shared to this line']
   refunded_quantity integer [not null]
   created_at integer [not null]
   updated_at integer [not null]
@@ -288,7 +289,9 @@ Table orders {
   status text [not null]
   payment_status text [not null]
   fulfillment_status text [not null]
-  subtotal integer [not null]
+  subtotal integer [not null, note: 'Products after the coupon discount']
+  discount integer [not null, default: 0]
+  coupon_claim_id text
   shipping_fee integer [not null]
   total integer [not null]
   shipping_address text [not null]
@@ -538,3 +541,153 @@ Table storefront_content {
   updated_at integer [not null]
   deleted_at integer
 }
+
+// Operating content
+
+Table articles {
+  id text [pk, not null]
+  slug text [not null]
+  title text [not null]
+  summary text [not null]
+  image text [not null]
+  body text [not null]
+  status text [not null]
+  published_at integer
+  created_at integer [not null]
+  updated_at integer [not null]
+  deleted_at integer
+  indexes {
+    (slug) [name: 'articles_slug_uq', unique]
+    (deleted_at, status, published_at) [name: 'articles_list_idx']
+  }
+}
+
+Table coupon_claims {
+  id text [pk, not null]
+  coupon_id text [not null]
+  customer_id text [not null]
+  status text [not null]
+  order_id text
+  discount integer [not null]
+  used_at integer
+  created_at integer [not null]
+  updated_at integer [not null]
+  deleted_at integer
+  indexes {
+    (order_id) [name: 'coupon_claims_order_uq', unique]
+    (customer_id, deleted_at, created_at) [name: 'coupon_claims_customer_idx']
+    (coupon_id, customer_id) [name: 'coupon_claims_coupon_idx']
+  }
+}
+
+Ref: coupon_claims.coupon_id > coupons.id
+
+Ref: coupon_claims.customer_id > app_auth__user.id
+
+Ref: coupon_claims.order_id > orders.id
+
+Table coupons {
+  id text [pk, not null]
+  code text [not null]
+  name text [not null]
+  type text [not null]
+  value integer [not null]
+  min_amount integer [not null]
+  max_discount integer
+  product_ids text [not null]
+  starts_at integer
+  ends_at integer
+  issue_limit integer
+  issued_count integer [not null]
+  per_customer_limit integer [not null]
+  active integer [not null]
+  created_at integer [not null]
+  updated_at integer [not null]
+  deleted_at integer
+  indexes {
+    (code) [name: 'coupons_code_uq', unique]
+    (deleted_at, active, created_at) [name: 'coupons_list_idx']
+  }
+}
+
+Table events {
+  id text [pk, not null]
+  slug text [not null]
+  title text [not null]
+  summary text [not null]
+  image text [not null]
+  mobile_image text
+  body text [not null]
+  coupon_id text
+  starts_at integer
+  ends_at integer
+  status text [not null]
+  created_at integer [not null]
+  updated_at integer [not null]
+  deleted_at integer
+  indexes {
+    (slug) [name: 'events_slug_uq', unique]
+    (deleted_at, status, starts_at) [name: 'events_list_idx']
+  }
+}
+
+Ref: events.coupon_id > coupons.id
+
+Table faqs {
+  id text [pk, not null]
+  question text [not null]
+  answer text [not null]
+  position integer [not null]
+  status text [not null]
+  created_at integer [not null]
+  updated_at integer [not null]
+  deleted_at integer
+  indexes {
+    (deleted_at, status, position) [name: 'faqs_list_idx']
+  }
+}
+
+Table notices {
+  id text [pk, not null]
+  title text [not null]
+  content text [not null]
+  pinned integer [not null]
+  status text [not null]
+  published_at integer
+  created_at integer [not null]
+  updated_at integer [not null]
+  deleted_at integer
+  indexes {
+    (deleted_at, status, pinned, published_at) [name: 'notices_list_idx']
+  }
+}
+
+Table reviews {
+  id text [pk, not null]
+  product_id text [not null]
+  order_item_id text [not null]
+  customer_id text [not null]
+  rating integer [not null]
+  content text [not null]
+  images text [not null]
+  attributes text [not null]
+  status text [not null]
+  featured integer [not null]
+  admin_reply text
+  admin_replied_at integer
+  created_at integer [not null]
+  updated_at integer [not null]
+  deleted_at integer
+  indexes {
+    (order_item_id) [name: 'reviews_order_item_uq', unique]
+    (product_id, deleted_at, status, created_at) [name: 'reviews_product_idx']
+    (deleted_at, status, created_at) [name: 'reviews_list_idx']
+    (featured, status, created_at) [name: 'reviews_featured_idx']
+  }
+}
+
+Ref: reviews.product_id > products.id
+
+Ref: reviews.order_item_id > order_items.id
+
+Ref: reviews.customer_id > app_auth__user.id

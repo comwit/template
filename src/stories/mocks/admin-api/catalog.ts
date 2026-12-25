@@ -12,6 +12,18 @@ export const adminCatalog = {
     list(db.products, filter, page),
   ),
   find: mockApi<AdminCatalogAPI["find"]>((db, id) => findItem(db.products, id)),
+  picked: mockApi<AdminCatalogAPI["picked"]>((db, ids) =>
+    ids.flatMap((id) =>
+      db.products
+        .filter((product) => product.id === id)
+        .map(({ name, images, statusLabel }) => ({
+          id,
+          name,
+          image: images[0] ?? null,
+          statusLabel,
+        })),
+    ),
+  ),
   save: mockApi<AdminCatalogAPI["save"]>((db, input) => {
     const id = input.id ?? crypto.randomUUID();
     const previous = db.products.find((item) => item.id === id);

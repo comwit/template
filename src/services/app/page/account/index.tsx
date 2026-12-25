@@ -1,9 +1,34 @@
 "use client";
 import Link from "next/link";
+import { useCatalog } from "@/services/app/state/catalog";
 import { useUser } from "@/services/app/state/user";
 import { AppScreen } from "@/lib/components/ui/app-screen";
 import { Button } from "@/lib/components/ui/button";
 import { sampleShop } from "@/lib/shop-mode";
+/** 내용이 있을 때만 나온다: 이름, 주소, `home.menus` 의 키. */
+const CONTENT_LINKS = [
+  ["쿠폰", "/account/coupons", "coupons"],
+  ["이벤트", "/events", "events"],
+  ["매거진", "/magazine", "articles"],
+  ["공지", "/notices", "notices"],
+  ["자주 묻는 것", "/faq", "faqs"],
+] as const;
+
+function ContentLinks() {
+  const menus = useCatalog((s) => s.home.load()).data?.menus;
+  const links = CONTENT_LINKS.filter(([, , menu]) => menus?.[menu]);
+  if (!links.length) return null;
+  return (
+    <nav aria-label="안내" className="shop-rows mt-10">
+      {links.map(([name, href]) => (
+        <Link key={href} href={href}>
+          {name}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 export default function Account() {
   const user = useUser((s) => ({
     me: s.me.data,
@@ -45,6 +70,7 @@ export default function Account() {
             </Button>
           </div>
         )}
+        <ContentLinks />
       </main>
     </AppScreen>
   );

@@ -221,4 +221,5 @@ export const storefrontText = {
   },
   empty: "표시할 상품이 없습니다.",
   newArrivals: "새 상품",
+  bestSellers: "많이 찾는 상품",
 } as const;

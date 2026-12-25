@@ -12,6 +12,7 @@ import { Input } from "@/lib/components/ui/input";
 import { formatMoney, addressSchema } from "@/lib/commerce";
 import { toast } from "@/lib/components/ui/toast";
 import { newRequestKey } from "@/lib/commerce-state";
+import { CouponPicker, useChosenCoupon } from "./coupon-picker";
 import { OrderLines } from "./order-lines";
 
 export function CheckoutSection() {
@@ -21,7 +22,15 @@ export function CheckoutSection() {
     cart: member ? s.cart.load(member.id) : s.cart,
     busy: s.isSaving || s.cart.isLoading,
   }));
-  const { items = [], total = 0, shippingFee: shipping = 0 } = cart.data ?? {};
+  const {
+    items = [],
+    subtotal = 0,
+    shippingFee: shipping = 0,
+  } = cart.data ?? {};
+  const [couponId, setCouponId] = useState<string | null>(null);
+  const coupon = useChosenCoupon(items, member ? couponId : null);
+  const discount = coupon?.discount ?? 0;
+  const total = subtotal + shipping - discount;
   const { actions, pending, error, widget } = useCheckout((s) => ({
     actions: s.actions,
     widget: member ? s.widget.load(member.id) : s.widget,
@@ -53,7 +62,12 @@ export function CheckoutSection() {
   return (
     <section className="mx-auto max-w-xl space-y-5 px-5 py-12">
       <h1 className="text-display-sm">주문서</h1>
-      <OrderLines items={items} shippingFee={shipping} />
+      <CouponPicker
+        items={items}
+        selected={coupon?.id ?? null}
+        onChange={(next) => setCouponId(next?.id ?? null)}
+      />
+      <OrderLines items={items} shippingFee={shipping} discount={discount} />
       {widget.isLoading ? (
         <p>결제 설정을 확인하고 있습니다.</p>
       ) : !widget.data ? (
@@ -91,6 +105,7 @@ export function CheckoutSection() {
               const payload = JSON.stringify({
                 items,
                 address: result.data,
+                couponClaimId: coupon?.id,
                 total,
               });
               if (request.current.payload !== payload)
@@ -102,6 +117,7 @@ export function CheckoutSection() {
                 })),
                 expectedTotal: total,
                 address: result.data,
+                couponClaimId: coupon?.id,
                 requestKey: request.current.key,
               });
               if (prepared) await actions.pay(session);

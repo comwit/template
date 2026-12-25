@@ -1,5 +1,5 @@
 import { model, query, keepPreviousData } from "@comwit/state";
-import { adminCatalog } from "@/services/admin/api/catalog";
+import { adminCatalog, type PickedProduct } from "@/services/admin/api/catalog";
 import {
   emptyPage,
   emptyProductDetail,
@@ -28,6 +28,11 @@ export const catalog = model<CatalogState>({
   categories: query<CategoryView[]>({
     initialData: [],
     queryFn: () => adminCatalog.categories(),
+  }),
+  picked: query<PickedProduct[], string[]>({
+    initialData: [],
+    queryFn: (ids) => adminCatalog.picked(ids),
+    placeholderData: keepPreviousData,
   }),
   filter: { search: "", status: "" },
   page: 1,

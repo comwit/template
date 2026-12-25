@@ -27,9 +27,15 @@ vi.mock("@ssgoi/react", () => ({
 vi.mock("@/services/app/state/user", () => ({
   useUser: Object.assign(() => null, { hydrate() {} }),
 }));
+vi.mock("@/services/app/state/reviews", () => ({
+  useReviews: () => ({ summary: { data: null }, list: {} }),
+}));
 vi.mock("@/services/app/state/cart", () => ({ useCart: () => ({}) }));
 vi.mock("@/services/app/state/catalog", () => ({
-  useCatalog: () => ({ data: { name: "Store" }, detail: { data: product } }),
+  useCatalog: () => ({
+    data: { name: "Store", sections: [], announcements: [], menus: {} },
+    detail: { data: product },
+  }),
 }));
 
 function renderGroup(

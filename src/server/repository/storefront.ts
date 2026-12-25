@@ -2,7 +2,7 @@ import "server-only";
 import { and, eq, isNull } from "drizzle-orm";
 import { getDb } from "@/server/db";
 import { storefrontContent } from "@/server/db/schema";
-import type { StorefrontInput } from "@/lib/storefront";
+import type { StorefrontDocument } from "@/lib/storefront";
 import { ensureUploaded, stamp, updated } from "./commerce-support";
 import { uuid } from "./id";
 
@@ -19,12 +19,13 @@ export async function find() {
     );
   return row?.content ?? null;
 }
-export async function save(input: StorefrontInput) {
+export async function save(input: StorefrontDocument) {
   const db = await getDb();
   await ensureUploaded(db, [
     ...input.banners.map((banner) => banner.image),
-    ...input.collections.flatMap((section) => section.image ?? []),
+    ...input.sections.flatMap((section) => section.image ?? []),
   ]);
+  // 옛 `collections` 는 `sections` 로 옮겨 적는다.
   await db
     .insert(storefrontContent)
     .values({

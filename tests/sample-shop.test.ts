@@ -36,8 +36,9 @@ it("links every banner, section, category and swatch to something that exists", 
     ...products.map((product) => "/products/" + product.id),
   ];
   for (const banner of home.banners) expect(links).toContain(banner.href);
-  for (const section of home.collections)
-    expect(section.products.length).toBeGreaterThan(0);
+  for (const section of home.sections)
+    if (section.type === "products")
+      expect(section.products.length).toBeGreaterThan(0);
   for (const category of categories)
     expect(products.some((p) => p.categoryId === category.id)).toBe(true);
   for (const product of products) {

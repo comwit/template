@@ -11,6 +11,7 @@ import { shopInfo } from "@/lib/shop-info";
 import type { StorefrontView } from "@/lib/storefront";
 import type { CatalogAPI } from "@/services/app/api/catalog";
 import type { StorefrontAPI } from "@/services/app/api/storefront";
+import { sampleContentApis, sampleHomeContent } from "./content";
 import {
   banners,
   categories as groups,
@@ -89,35 +90,64 @@ const products: ProductView[] = items.map((item) => {
 });
 const productById = new Map(products.map((product) => [product.id, product]));
 
-const home: StorefrontView = {
-  name: shopInfo.name,
-  categories,
-  banners: banners.map(({ image, title, text, color, category, product }) => ({
-    image: picture(image),
-    alt: title,
-    title,
-    text,
-    color,
-    href: category
-      ? `/products?category=${category}`
-      : product
-        ? `/products/${product}`
-        : "/products",
-    enabled: true,
-  })),
-  collections: sections.map(({ title, image, items }) => ({
-    title,
-    ...(image ? { image: picture(image) } : {}),
-    products: items.flatMap((id) => productById.get(id) ?? []),
-  })),
+/** 이벤트 기간과 띠 안내가 오늘에 맞게 나오도록 부를 때마다 만든다. */
+const home = (): StorefrontView => {
+  const { sections: content, ...shown } = sampleHomeContent();
+  return {
+    name: shopInfo.name,
+    categories,
+    banners: banners.map(
+      ({ image, title, text, color, category, product }) => ({
+        image: picture(image),
+        alt: title,
+        title,
+        text,
+        color,
+        href: category
+          ? `/products?category=${category}`
+          : product
+            ? `/products/${product}`
+            : "/products",
+        enabled: true,
+      }),
+    ),
+    // 실제 상점이 구역을 정하기 전과 같은 순서: 배너, 카테고리, 진열, 새 상품, 이벤트와 매거진.
+    sections: [
+      { type: "banners" },
+      { type: "categories" },
+      ...sections.map(({ title, image, items }) => ({
+        type: "products" as const,
+        source: "manual" as const,
+        title,
+        ...(image ? { image: picture(image) } : {}),
+        products: items.flatMap((id) => productById.get(id) ?? []),
+      })),
+      {
+        type: "products",
+        source: "new",
+        title: "",
+        products: products.slice(0, 8),
+      },
+      ...content,
+    ],
+    ...shown,
+  };
 };
 
 /** 화면, 테스트, 스토리, `pnpm seed:catalog` 가 함께 쓰는 견본 내용. */
-export const sampleData = { products, categories, home };
+export const sampleData = {
+  products,
+  categories,
+  get home() {
+    return home();
+  },
+};
 
 export const sampleStorefront: StorefrontAPI = {
-  find: async () => structuredClone(home),
+  find: async () => structuredClone(home()),
 };
+export const { events: sampleEvents, articles: sampleArticles } =
+  sampleContentApis(productById);
 
 const compact = (text: string) =>
   text.normalize("NFC").replaceAll(/\s/g, "").toLowerCase();

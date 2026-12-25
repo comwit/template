@@ -149,7 +149,10 @@ export const orders = sqliteTable(
     })
       .notNull()
       .default("unfulfilled"),
+    /** 쿠폰 할인을 뺀 상품 금액. 할인 전 금액은 `subtotal + discount` 다. */
     subtotal: integer("subtotal").notNull(),
+    discount: integer("discount").notNull().default(0),
+    couponClaimId: text("coupon_claim_id"),
     shippingFee: integer("shipping_fee").notNull(),
     total: integer("total").notNull(),
     shippingAddress: text("shipping_address").notNull(),
@@ -187,6 +190,8 @@ export const orderItems = sqliteTable(
     image: text("image"),
     unitPrice: integer("unit_price").notNull(),
     quantity: integer("quantity").notNull(),
+    /** 이 줄에 나눠 준 쿠폰 할인 총액. 줄의 합은 `orders.discount` 와 같다. */
+    discount: integer("discount").notNull().default(0),
     refundedQuantity: integer("refunded_quantity").notNull().default(0),
     ...timestamps(),
   },
@@ -494,4 +499,200 @@ export const storefrontContent = sqliteTable(
     ...timestamps(),
   },
   (t) => [uniqueIndex("storefront_content_slug_uq").on(t.slug)],
+);
+
+// ── 운영 콘텐츠: 쿠폰, 이벤트, 매거진, 리뷰, 공지, 자주 묻는 것 ────────────────
+// 띠 안내와 홈 구역은 storefront_content 의 home 문서에 있다.
+export const coupons = sqliteTable(
+  "coupons",
+  {
+    id: id(),
+    code: text("code").notNull(),
+    name: text("name").notNull(),
+    type: text("type", { enum: ["percent", "fixed"] }).notNull(),
+    value: integer("value").notNull(),
+    minAmount: integer("min_amount").notNull().default(0),
+    maxDiscount: integer("max_discount"),
+    /** 상품 id 배열 JSON. 비우면 모든 상품에 쓴다. */
+    productIds: text("product_ids").notNull().default("[]"),
+    startsAt: integer("starts_at", { mode: "timestamp_ms" }),
+    endsAt: integer("ends_at", { mode: "timestamp_ms" }),
+    issueLimit: integer("issue_limit"),
+    issuedCount: integer("issued_count").notNull().default(0),
+    perCustomerLimit: integer("per_customer_limit").notNull().default(1),
+    active: integer("active", { mode: "boolean" }).notNull().default(true),
+    ...timestamps(),
+  },
+  (t) => [
+    uniqueIndex("coupons_code_uq").on(t.code),
+    index("coupons_list_idx").on(t.deletedAt, t.active, t.createdAt),
+    check("coupons_value_check", sql`${t.value} > 0 AND ${t.minAmount} >= 0`),
+    check(
+      "coupons_issue_check",
+      sql`${t.issuedCount} >= 0 AND (${t.issueLimit} IS NULL OR ${t.issuedCount} <= ${t.issueLimit})`,
+    ),
+  ],
+);
+
+/** 받은 쿠폰 한 장이 한 줄. 내 쿠폰 목록이 이 테이블이다. */
+export const couponClaims = sqliteTable(
+  "coupon_claims",
+  {
+    id: id(),
+    couponId: text("coupon_id")
+      .notNull()
+      .references(() => coupons.id),
+    customerId: text("customer_id")
+      .notNull()
+      .references(() => appAuthUser.id),
+    status: text("status", { enum: ["available", "held", "used"] })
+      .notNull()
+      .default("available"),
+    orderId: text("order_id").references(() => orders.id),
+    discount: integer("discount").notNull().default(0),
+    usedAt: integer("used_at", { mode: "timestamp_ms" }),
+    ...timestamps(),
+  },
+  (t) => [
+    uniqueIndex("coupon_claims_order_uq").on(t.orderId),
+    index("coupon_claims_customer_idx").on(
+      t.customerId,
+      t.deletedAt,
+      t.createdAt,
+    ),
+    index("coupon_claims_coupon_idx").on(t.couponId, t.customerId),
+  ],
+);
+
+/** 이벤트와 기획전. 진행 중인지 끝났는지는 기간으로 그때그때 계산한다. */
+export const events = sqliteTable(
+  "events",
+  {
+    id: id(),
+    slug: text("slug").notNull(),
+    title: text("title").notNull(),
+    summary: text("summary").notNull().default(""),
+    /** `ImageAsset` JSON. */
+    image: text("image").notNull(),
+    mobileImage: text("mobile_image"),
+    /** `ContentBlock[]` JSON. */
+    body: text("body").notNull().default("[]"),
+    couponId: text("coupon_id").references(() => coupons.id),
+    startsAt: integer("starts_at", { mode: "timestamp_ms" }),
+    endsAt: integer("ends_at", { mode: "timestamp_ms" }),
+    status: text("status", { enum: ["draft", "published"] })
+      .notNull()
+      .default("draft"),
+    ...timestamps(),
+  },
+  (t) => [
+    uniqueIndex("events_slug_uq").on(t.slug),
+    index("events_list_idx").on(t.deletedAt, t.status, t.startsAt),
+  ],
+);
+
+/** 매거진. */
+export const articles = sqliteTable(
+  "articles",
+  {
+    id: id(),
+    slug: text("slug").notNull(),
+    title: text("title").notNull(),
+    summary: text("summary").notNull().default(""),
+    /** `ImageAsset` JSON. */
+    image: text("image").notNull(),
+    /** `ContentBlock[]` JSON. */
+    body: text("body").notNull().default("[]"),
+    status: text("status", { enum: ["draft", "published"] })
+      .notNull()
+      .default("draft"),
+    publishedAt: integer("published_at", { mode: "timestamp_ms" }),
+    ...timestamps(),
+  },
+  (t) => [
+    uniqueIndex("articles_slug_uq").on(t.slug),
+    index("articles_list_idx").on(t.deletedAt, t.status, t.publishedAt),
+  ],
+);
+
+/** 산 주문 줄 하나에 리뷰 하나. */
+export const reviews = sqliteTable(
+  "reviews",
+  {
+    id: id(),
+    productId: text("product_id")
+      .notNull()
+      .references(() => products.id),
+    orderItemId: text("order_item_id")
+      .notNull()
+      .references(() => orderItems.id),
+    customerId: text("customer_id")
+      .notNull()
+      .references(() => appAuthUser.id),
+    rating: integer("rating").notNull(),
+    content: text("content").notNull(),
+    /** `ImageAsset[]` JSON. */
+    images: text("images").notNull().default("[]"),
+    /** `[{ name, value }]` JSON. 항목 이름은 shop-info.ts 의 `reviewFields`. */
+    attributes: text("attributes").notNull().default("[]"),
+    status: text("status", { enum: ["visible", "hidden"] })
+      .notNull()
+      .default("visible"),
+    featured: integer("featured", { mode: "boolean" }).notNull().default(false),
+    adminReply: text("admin_reply"),
+    adminRepliedAt: integer("admin_replied_at", { mode: "timestamp_ms" }),
+    ...timestamps(),
+  },
+  (t) => [
+    uniqueIndex("reviews_order_item_uq").on(t.orderItemId),
+    index("reviews_product_idx").on(
+      t.productId,
+      t.deletedAt,
+      t.status,
+      t.createdAt,
+    ),
+    index("reviews_list_idx").on(t.deletedAt, t.status, t.createdAt),
+    index("reviews_featured_idx").on(t.featured, t.status, t.createdAt),
+    check("reviews_rating_check", sql`${t.rating} BETWEEN 1 AND 5`),
+  ],
+);
+
+export const notices = sqliteTable(
+  "notices",
+  {
+    id: id(),
+    title: text("title").notNull(),
+    /** 마크다운. */
+    content: text("content").notNull().default(""),
+    pinned: integer("pinned", { mode: "boolean" }).notNull().default(false),
+    status: text("status", { enum: ["draft", "published"] })
+      .notNull()
+      .default("draft"),
+    publishedAt: integer("published_at", { mode: "timestamp_ms" }),
+    ...timestamps(),
+  },
+  (t) => [
+    index("notices_list_idx").on(
+      t.deletedAt,
+      t.status,
+      t.pinned,
+      t.publishedAt,
+    ),
+  ],
+);
+
+export const faqs = sqliteTable(
+  "faqs",
+  {
+    id: id(),
+    question: text("question").notNull(),
+    /** 마크다운. */
+    answer: text("answer").notNull().default(""),
+    position: integer("position").notNull().default(0),
+    status: text("status", { enum: ["draft", "published"] })
+      .notNull()
+      .default("draft"),
+    ...timestamps(),
+  },
+  (t) => [index("faqs_list_idx").on(t.deletedAt, t.status, t.position)],
 );
