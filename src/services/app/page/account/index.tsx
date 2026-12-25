@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { Suspense } from "react";
 import { useCatalog } from "@/services/app/state/catalog";
 import { useUser } from "@/services/app/state/user";
 import { AppScreen } from "@/lib/components/ui/app-screen";
@@ -15,7 +16,7 @@ const CONTENT_LINKS = [
 ] as const;
 
 function ContentLinks() {
-  const menus = useCatalog((s) => s.home.load()).data?.menus;
+  const menus = useCatalog((s) => s.home.suspend()).data?.menus;
   const links = CONTENT_LINKS.filter(([, , menu]) => menus?.[menu]);
   if (!links.length) return null;
   return (
@@ -70,7 +71,9 @@ export default function Account() {
             </Button>
           </div>
         )}
-        <ContentLinks />
+        <Suspense fallback={null}>
+          <ContentLinks />
+        </Suspense>
       </main>
     </AppScreen>
   );

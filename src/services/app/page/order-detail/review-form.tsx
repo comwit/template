@@ -31,6 +31,7 @@ export function ReviewForm({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           aria-describedby={undefined}
+          glassVariant="frosted"
           className="max-h-[90dvh] overflow-y-auto"
         >
           <DialogTitle>{name}</DialogTitle>

@@ -38,7 +38,7 @@ function QuickAdd({ product }: { product: ProductView }) {
       </Button>
       {isMobile ? (
         <BottomSheet open={open} onOpenChange={setOpen}>
-          <BottomSheetContent>
+          <BottomSheetContent glassVariant="frosted">
             <BottomSheetHeader>
               <BottomSheetTitle>{product.name}</BottomSheetTitle>
             </BottomSheetHeader>
@@ -47,7 +47,7 @@ function QuickAdd({ product }: { product: ProductView }) {
         </BottomSheet>
       ) : (
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogContent aria-describedby={undefined}>
+          <DialogContent aria-describedby={undefined} glassVariant="frosted">
             <DialogHeader>
               <DialogTitle>{product.name}</DialogTitle>
             </DialogHeader>

@@ -15,7 +15,7 @@ export default function Coupons() {
   const member = useUser((s) => s.me.data);
   return (
     <main className="shop-section shop-narrow space-y-8">
-      <h1 className="shop-page-title !mb-0">쿠폰</h1>
+      <h1 className="shop-page-title">쿠폰</h1>
       {sampleShop || member ? (
         <CodeForm />
       ) : (

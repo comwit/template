@@ -35,16 +35,17 @@ export function SampleCheckout() {
   return (
     <section className="mx-auto max-w-xl space-y-5 px-5 py-12">
       <h1 className="text-display-sm">주문서</h1>
-      <CouponPicker
-        items={cart.data.items}
-        selected={coupon?.id ?? null}
-        onChange={(next) => setCouponId(next?.id ?? null)}
-      />
       <OrderLines
         items={cart.data.items}
         shippingFee={cart.data.shippingFee}
         discount={discount}
-      />
+      >
+        <CouponPicker
+          items={cart.data.items}
+          selected={coupon?.id ?? null}
+          onChange={(next) => setCouponId(next?.id ?? null)}
+        />
+      </OrderLines>
       <p className="rounded-card bg-muted p-4 text-body-sm">
         견본 상점이라 실제로 결제되거나 배송되지 않아요. 주문은 이 브라우저에만
         남아요.

@@ -46,7 +46,7 @@ export function CouponPicker({
         <SelectTrigger className="w-full" aria-label="쿠폰">
           <SelectValue />
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent glassVariant="frosted">
           <SelectItem value={NONE}>
             {usable.length
               ? `쓸 수 있는 쿠폰 ${usable.length}장`

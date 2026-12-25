@@ -33,7 +33,7 @@ export const Editing: Story = {
     const body = within(canvasElement.ownerDocument.body);
     const dialog = within(await body.findByRole("dialog", { name: "글 수정" }));
     await waitFor(() =>
-      expect(dialog.getByLabelText(/^제목/)).toHaveValue(
+      expect(dialog.getByRole("textbox", { name: /^제목/ })).toHaveValue(
         "예시로 넣은 매거진 글",
       ),
     );

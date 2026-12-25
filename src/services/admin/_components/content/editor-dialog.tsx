@@ -48,7 +48,10 @@ export function EditorDialog({
         if (!next) onClose();
       }}
     >
-      <DialogContent className="max-h-[90dvh] overflow-y-auto !bg-card before:!hidden after:!hidden sm:max-w-3xl">
+      <DialogContent
+        glassVariant="frosted"
+        className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl"
+      >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription className="sr-only">

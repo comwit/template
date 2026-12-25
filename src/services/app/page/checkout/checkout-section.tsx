@@ -62,12 +62,13 @@ export function CheckoutSection() {
   return (
     <section className="mx-auto max-w-xl space-y-5 px-5 py-12">
       <h1 className="text-display-sm">주문서</h1>
-      <CouponPicker
-        items={items}
-        selected={coupon?.id ?? null}
-        onChange={(next) => setCouponId(next?.id ?? null)}
-      />
-      <OrderLines items={items} shippingFee={shipping} discount={discount} />
+      <OrderLines items={items} shippingFee={shipping} discount={discount}>
+        <CouponPicker
+          items={items}
+          selected={coupon?.id ?? null}
+          onChange={(next) => setCouponId(next?.id ?? null)}
+        />
+      </OrderLines>
       {widget.isLoading ? (
         <p>결제 설정을 확인하고 있습니다.</p>
       ) : !widget.data ? (

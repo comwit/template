@@ -34,7 +34,7 @@ export const Editing: Story = {
     const dialog = within(
       await body.findByRole("dialog", { name: "이벤트 수정" }),
     );
-    await expect(dialog.getByLabelText(/^제목/)).toHaveValue(
+    await expect(dialog.getByRole("textbox", { name: /^제목/ })).toHaveValue(
       "처음 오셨다면 3,000원 쿠폰",
     );
     await waitFor(() =>
