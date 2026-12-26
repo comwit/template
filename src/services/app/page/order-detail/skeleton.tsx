@@ -6,7 +6,7 @@ import { siteText } from "@/lib/ui-text";
 /** 주문 상세 라우트의 Suspense fallback. OrderDetail 과 같은 자리(머리말·제목·정보 표)로 그린다. 순수 UI. */
 export function OrderDetailSkeleton() {
   return (
-    <main aria-busy="true" className="mx-auto w-full max-w-5xl px-6 py-16">
+    <main aria-busy="true" className="course-page">
       <p className="text-body-sm text-muted-foreground">
         {siteText.pages["order-detail"]}
       </p>

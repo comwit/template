@@ -6,7 +6,7 @@ import { siteText, courseText } from "@/lib/ui-text";
 import { Pager } from "@/lib/components/ui/pager";
 import { EmptyState } from "@/lib/components/ui/empty-state";
 
-// 읽는 상태: useOrders list(.suspend({ page })). 로그인 필요 — 거부되면 (app)/account/error.tsx. 돌아오면 캐시로 바로.
+// 읽는 상태: useOrders list(.suspend({ page })). 로그인 필요 — 거부되면 account/error.tsx. 돌아오면 캐시로 바로.
 
 export function OrderList() {
   const orders = useOrders((state) => ({

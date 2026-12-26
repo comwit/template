@@ -172,6 +172,12 @@ export function LessonPlayer({
     if (videoRef.current) videoRef.current.playbackRate = playbackRate;
   }, [playbackRate]);
 
+  // 다른 화면으로 가도 이 화면은 숨겨진 채 남는다. 소리가 계속 나지 않게 멈춘다.
+  useEffect(() => {
+    const element = videoRef.current;
+    return () => element?.pause();
+  }, []);
+
   if (video.provider === "youtube") {
     if (!embedId)
       return (
@@ -182,7 +188,10 @@ export function LessonPlayer({
     return (
       <div
         ref={containerRef}
-        className={className ?? "aspect-video w-full bg-black [&>div]:h-full [&>iframe]:h-full [&>iframe]:w-full"}
+        className={
+          className ??
+          "aspect-video w-full bg-black [&>div]:h-full [&>iframe]:h-full [&>iframe]:w-full"
+        }
       />
     );
   }

@@ -1,6 +1,7 @@
 "use client";
 
 import { keepPreviousKey } from "@/lib/state";
+import { useMobile } from "@comwit/ui";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCatalog } from "@/services/app/state/catalog";
@@ -40,7 +41,12 @@ export function CourseDetailRoute() {
 //     상세 전용 영역(소개·강사·커리큘럼·수강 여부)만 뼈대이고, 커밋 뒤 전체 응답이 오면 덮는다.
 //   - 목록 데이터 없는 소프트 내비(학습 화면 → 강의 등): 라우트의 CourseDetailSkeleton 뒤 클라에서 받는다.
 // `data === null` 은 없는·비공개 강의(API 가 null 을 돌려준다). 업그레이드 실패(`isError`)는 seed 내용을 지우지 않고 재시도만 보여 준다.
-export default function CourseDetail({ courseId }: { courseId: string | undefined }) {
+export default function CourseDetail({
+  courseId,
+}: {
+  courseId: string | undefined;
+}) {
+  const { isMobile } = useMobile();
   const catalog = useCatalog((state) => ({
     // 뒤로 가는 동안 라우터에서 ID가 사라져도 이 화면의 마지막 조회를 유지한다.
     detail: state.detail.suspend(courseId ?? keepPreviousKey),
@@ -61,133 +67,148 @@ export default function CourseDetail({ courseId }: { courseId: string | undefine
   const full = catalog.detail.isPartial ? null : catalog.detail.data;
   const bones = !full && !catalog.detail.isError;
 
+  // 넓은 화면은 제목 아래, 휴대폰은 화면 아래에 붙은 막대에 같은 단추를 놓는다.
+  const action = full ? (
+    full.enrollment ? (
+      <Button asChild>
+        <Link href={`/learn/${course.id}`}>
+          이어서 수강하기 ({full.enrollment.progressPercent}%)
+        </Link>
+      </Button>
+    ) : (
+      <Button asChild>
+        <Link href={`/checkout/course/${course.id}`}>
+          {course.isFree ? "무료로 수강 신청" : siteText.pages["checkout"]}
+        </Link>
+      </Button>
+    )
+  ) : bones ? (
+    <CourseActionBones />
+  ) : null;
+
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-16">
-      {course.thumbnail ? (
-        <img
-          src={course.thumbnail.url}
-          width={course.thumbnail.width}
-          height={course.thumbnail.height}
-          alt=""
-          className="mb-8 aspect-video w-full max-w-3xl rounded-card object-cover"
-        />
-      ) : null}
-      <p className="text-body-sm text-muted-foreground">
-        {siteText.pages["course-detail"]}
-      </p>
-      <h1 className="mt-2 text-display-sm text-balance">{course.title}</h1>
-      <p className="mt-2 text-body">
-        {course.priceLabel}
-        {course.originalPriceLabel ? (
-          <span className="ml-2 text-muted-foreground line-through">
-            {course.originalPriceLabel}
-          </span>
+    <main className="course-detail" data-mobile={isMobile || undefined}>
+      <div className="course-page">
+        {course.thumbnail ? (
+          <img
+            src={course.thumbnail.url}
+            width={course.thumbnail.width}
+            height={course.thumbnail.height}
+            alt=""
+            className="mb-8 aspect-video w-full max-w-3xl rounded-card object-cover"
+          />
         ) : null}
-        {course.discountEndsLabel ? (
-          <span className="ml-2 text-body-sm text-muted-foreground">
-            {course.discountEndsLabel}
-          </span>
-        ) : null}
-      </p>
-      <p className="mt-1 text-body-sm text-muted-foreground">
-        {course.categoryName ?? "—"} · {course.levelLabel} · {course.lessonCount}개
-        레슨 · {course.totalDurationLabel} · {course.ratingLabel} (
-        {course.reviewCount}) · 수강생 {course.enrollmentCount}명
-      </p>
-      {course.summary ? (
-        <p className="mt-4 text-body text-soft-foreground">{course.summary}</p>
-      ) : null}
-
-      <div className="mt-6">
-        {full ? (
-          full.enrollment ? (
-            <Button asChild>
-              <Link href={`/learn/${course.id}`}>
-                이어서 수강하기 ({full.enrollment.progressPercent}%)
-              </Link>
-            </Button>
-          ) : (
-            <Button asChild>
-              <Link href={`/checkout/course/${course.id}`}>
-                {course.isFree ? "무료로 수강 신청" : siteText.pages["checkout"]}
-              </Link>
-            </Button>
-          )
-        ) : bones ? (
-          <CourseActionBones />
-        ) : (
-          // 업그레이드 실패. 목록에서 온 내용은 그대로 두고 상세 전용 영역만 다시 받는다.
-          <p className="flex items-center gap-2 text-body-sm text-destructive">
-            상세 정보를 불러오지 못했습니다.
-            <Button
-              variant="link"
-              size="sm"
-              onClick={() => catalog.actions.refreshDetail()}
-            >
-              다시 시도
-            </Button>
+        <p className="text-body-sm text-muted-foreground">
+          {siteText.pages["course-detail"]}
+        </p>
+        <h1 className="mt-2 text-display-sm text-balance">{course.title}</h1>
+        <p className="mt-2 text-body">
+          {course.priceLabel}
+          {course.originalPriceLabel ? (
+            <span className="ml-2 text-muted-foreground line-through">
+              {course.originalPriceLabel}
+            </span>
+          ) : null}
+          {course.discountEndsLabel ? (
+            <span className="ml-2 text-body-sm text-muted-foreground">
+              {course.discountEndsLabel}
+            </span>
+          ) : null}
+        </p>
+        <p className="mt-1 text-body-sm text-muted-foreground">
+          {course.categoryName ?? "—"} · {course.levelLabel} ·{" "}
+          {course.lessonCount}개 레슨 · {course.totalDurationLabel} ·{" "}
+          {course.ratingLabel} ({course.reviewCount}) · 수강생{" "}
+          {course.enrollmentCount}명
+        </p>
+        {course.summary ? (
+          <p className="mt-4 text-body text-soft-foreground">
+            {course.summary}
           </p>
-        )}
-      </div>
+        ) : null}
 
-      {full ? (
-        full.instructor ? (
+        {isMobile || !action ? null : <div className="mt-6">{action}</div>}
+        {/* 업그레이드 실패. 목록에서 온 내용은 그대로 두고 상세 전용 영역만 다시 받는다. */}
+        {full || bones ? null : (
+          <div className="mt-6">
+            <p className="flex items-center gap-2 text-body-sm text-destructive">
+              상세 정보를 불러오지 못했습니다.
+              <Button
+                variant="link"
+                size="sm"
+                onClick={() => catalog.actions.refreshDetail()}
+              >
+                다시 시도
+              </Button>
+            </p>
+          </div>
+        )}
+
+        {full ? (
+          full.instructor ? (
+            <section className="mt-10">
+              <h2 className="text-title-lg">강사</h2>
+              {full.instructor.image ? (
+                <img
+                  src={full.instructor.image.thumb ?? full.instructor.image.url}
+                  width={full.instructor.image.width}
+                  height={full.instructor.image.height}
+                  alt=""
+                  className="mt-3 size-20 rounded-full object-cover"
+                />
+              ) : null}
+              <p className="mt-2 text-body">
+                {full.instructor.name}
+                {full.instructor.title ? (
+                  <span className="ml-2 text-body-sm text-muted-foreground">
+                    {full.instructor.title}
+                  </span>
+                ) : null}
+              </p>
+              {full.instructor.bio ? (
+                <p className="mt-1 text-body-sm text-soft-foreground">
+                  {full.instructor.bio}
+                </p>
+              ) : null}
+            </section>
+          ) : null
+        ) : bones ? (
           <section className="mt-10">
             <h2 className="text-title-lg">강사</h2>
-            {full.instructor.image ? (
-              <img
-                src={full.instructor.image.thumb ?? full.instructor.image.url}
-                width={full.instructor.image.width}
-                height={full.instructor.image.height}
-                alt=""
-                className="mt-3 size-20 rounded-full object-cover"
-              />
-            ) : null}
-            <p className="mt-2 text-body">
-              {full.instructor.name}
-              {full.instructor.title ? (
-                <span className="ml-2 text-body-sm text-muted-foreground">
-                  {full.instructor.title}
-                </span>
-              ) : null}
-            </p>
-            {full.instructor.bio ? (
-              <p className="mt-1 text-body-sm text-soft-foreground">
-                {full.instructor.bio}
-              </p>
-            ) : null}
+            <CourseSectionBones lines={2} />
           </section>
-        ) : null
-      ) : bones ? (
-        <section className="mt-10">
-          <h2 className="text-title-lg">강사</h2>
-          <CourseSectionBones lines={2} />
-        </section>
-      ) : null}
+        ) : null}
 
-      {full ? (
-        full.description ? (
+        {full ? (
+          full.description ? (
+            <section className="mt-10">
+              <h2 className="text-title-lg">강의 소개</h2>
+              <MarkdownViewer
+                value={full.description}
+                className={cn("mt-2", sectionMarkdown)}
+              />
+            </section>
+          ) : null
+        ) : bones ? (
           <section className="mt-10">
             <h2 className="text-title-lg">강의 소개</h2>
-            <MarkdownViewer
-              value={full.description}
-              className={cn("mt-2", sectionMarkdown)}
-            />
+            <CourseSectionBones />
           </section>
-        ) : null
-      ) : bones ? (
-        <section className="mt-10">
-          <h2 className="text-title-lg">강의 소개</h2>
-          <CourseSectionBones />
-        </section>
-      ) : null}
+        ) : null}
 
-      {full ? (
-        <CurriculumSection sections={full.sections} />
-      ) : bones ? (
-        <CurriculumBones />
+        {full ? (
+          <CurriculumSection sections={full.sections} />
+        ) : bones ? (
+          <CurriculumBones />
+        ) : null}
+        <ReviewsSection courseId={course.id} />
+      </div>
+      {isMobile && action ? (
+        <div className="course-action-bar">
+          {full?.enrollment ? null : <strong>{course.priceLabel}</strong>}
+          {action}
+        </div>
       ) : null}
-      <ReviewsSection courseId={course.id} />
     </main>
   );
 }

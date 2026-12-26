@@ -34,7 +34,13 @@
 | 강의, 커리큘럼, 강사, 묶음 상품, 배너, 공지 | `src/lib/sample-course/items.ts` |
 | 사진 | `public/sample/` |
 | 플랫폼 이름, 소개, 문의 시간, 운영자 정보 | `src/lib/site-info.ts` |
+| 휴대폰 하단 탭 | `src/services/app/page/layout/app-tabs.ts` |
+| 파비콘과 앱 아이콘 | `pnpm brand:icons <정사각형 사진>` |
 | 색과 글씨 | `src/app/globals.css`, `src/services/design.md` |
+
+## 휴대폰에서는 앱처럼
+
+휴대폰에서는 하단 탭(홈, 강의, 자료, 내 강의실, 마이페이지)으로 오가고, 상세와 강의실은 화면이 옆에서 밀려 들어옵니다. 뒤로 가면 보던 자리로 돌아옵니다. 수강 신청 단추는 화면 아래에 붙어 있고, 홈 화면에 추가하는 안내도 나옵니다. PC에서는 위쪽 메뉴를 씁니다. 화면을 더하거나 옮길 때는 `src/app/.ai.md`의 화면 그룹 규칙을 따르세요.
 
 ## 앱 업데이트
 

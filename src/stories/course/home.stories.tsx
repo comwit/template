@@ -2,7 +2,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, within } from "storybook/test";
 import Home from "@/services/app/page/home";
-import { SiteHeader } from "@/services/app/_components/site-header";
+import TopLevelLayout from "@/app/(app)/(top-level)/layout";
+import { AppScreen } from "@/lib/components/ui/app-screen";
 import { sampleStore } from "../fixtures";
 
 const meta = {
@@ -13,10 +14,11 @@ const meta = {
     nextjs: { appDirectory: true, navigation: { pathname: "/" } },
   },
   render: () => (
-    <>
-      <SiteHeader />
-      <Home />
-    </>
+    <TopLevelLayout>
+      <AppScreen>
+        <Home />
+      </AppScreen>
+    </TopLevelLayout>
   ),
   tags: ["!autodocs"],
 } satisfies Meta;

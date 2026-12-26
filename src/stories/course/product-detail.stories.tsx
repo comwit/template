@@ -1,6 +1,8 @@
 /* oxlint-disable custom/kebab-case-filename -- Storybook CSF convention. */
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Suspense } from "react";
+import DetailLayout from "@/app/(app)/(detail)/layout";
+import { DetailScreen } from "@/lib/components/ui/app-screen";
 import ProductDetail, {
   ProductDetailSkeleton,
 } from "@/services/app/page/product-detail";
@@ -9,12 +11,16 @@ import { useCatalog } from "@/services/app/state/catalog";
 import { catalog } from "../mocks/app-api/catalog";
 import { bundle, product, purchase } from "../fixtures";
 
-/** `/products/[id]` 라우트와 같은 경계: 스켈레톤 fallback. 없는 상품은 오류가 아니라 null 데이터라 화면이 안내한다. */
+/** `/products/[id]` 라우트와 같은 경계: 상세 그룹과 뒤로 가기 막대, 스켈레톤 fallback. 없는 상품은 오류가 아니라 null 데이터라 화면이 안내한다. */
 function Route({ productId }: { productId: string }) {
   return (
-    <Suspense fallback={<ProductDetailSkeleton />}>
-      <ProductDetail productId={productId} />
-    </Suspense>
+    <DetailLayout>
+      <DetailScreen fallback="/products" className="course-action-screen">
+        <Suspense fallback={<ProductDetailSkeleton />}>
+          <ProductDetail productId={productId} />
+        </Suspense>
+      </DetailScreen>
+    </DetailLayout>
   );
 }
 
@@ -63,7 +69,10 @@ export const Bundle: Story = {
   name: "강의 묶음",
   args: { productId: bundle.id },
   parameters: {
-    nextjs: { appDirectory: true, navigation: { pathname: `/products/${bundle.id}` } },
+    nextjs: {
+      appDirectory: true,
+      navigation: { pathname: `/products/${bundle.id}` },
+    },
   },
 };
 
@@ -90,6 +99,9 @@ export const NotFound: Story = {
   name: "없는 상품",
   args: { productId: MISSING_ID },
   parameters: {
-    nextjs: { appDirectory: true, navigation: { pathname: `/products/${MISSING_ID}` } },
+    nextjs: {
+      appDirectory: true,
+      navigation: { pathname: `/products/${MISSING_ID}` },
+    },
   },
 };

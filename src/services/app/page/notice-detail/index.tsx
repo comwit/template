@@ -19,14 +19,16 @@ export default function NoticeDetail({ noticeId }: { noticeId: string }) {
   const query = content.notice;
   const notice = query.data;
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-16">
+    <main className="course-page">
       <p className="text-body-sm text-muted-foreground">
         {siteText.pages["notice-detail"]}
       </p>
       {query.isError ? (
         <p className="mt-8 text-body text-destructive">{query.error}</p>
       ) : !notice ? (
-        <p className="mt-8 text-body text-muted-foreground">{courseText.empty}</p>
+        <p className="mt-8 text-body text-muted-foreground">
+          {courseText.empty}
+        </p>
       ) : (
         <>
           <h1 className="mt-2 text-display-sm text-balance">{notice.title}</h1>
@@ -39,7 +41,7 @@ export default function NoticeDetail({ noticeId }: { noticeId: string }) {
           />
         </>
       )}
-      <p className="mt-8 text-body-sm">
+      <p className="course-desktop-only mt-8 text-body-sm">
         <Link href="/notices" className="underline">
           {siteText.pages["notices"]}
         </Link>

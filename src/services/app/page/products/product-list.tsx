@@ -18,6 +18,7 @@ import { EmptyState } from "@/lib/components/ui/empty-state";
 // 읽는 상태: useCatalog products(.suspend — 필터·페이지는 모델의 productFilter/productPage), categories(.suspend).
 // CourseList 와 같은 규칙: 직접 진입은 SSR, 다시 돌아오면 캐시로 바로, 필터·페이지 변경은 keepPreviousData 로 지금 목록 유지.
 // 카드는 평범한 <Link>. product query 의 `seed` 가 이 목록 항목으로 상세 첫 화면을 바로 그린다(state.ai.md → Detail seed).
+// 선택 상자의 글자는 SelectValue 에 직접 넣는다. 비워 두면 상세로 넘어가는 동안 나가는 목록에서 글자가 사라진다.
 const ALL = "all";
 const KINDS = [
   { value: "file", label: "파일" },
@@ -57,7 +58,7 @@ export function ProductList() {
                 search: event.currentTarget.value,
               });
           }}
-          className="w-60"
+          className="w-60 max-md:w-full"
         />
         <Select
           value={catalog.filter.category || ALL}
@@ -68,7 +69,11 @@ export function ProductList() {
           }
         >
           <SelectTrigger>
-            <SelectValue placeholder={courseText.all} />
+            <SelectValue placeholder={courseText.all}>
+              {catalog.categories.data.find(
+                (category) => category.slug === catalog.filter.category,
+              )?.name ?? courseText.all}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value={ALL}>{courseText.all}</SelectItem>
@@ -88,7 +93,10 @@ export function ProductList() {
           }
         >
           <SelectTrigger>
-            <SelectValue placeholder={courseText.all} />
+            <SelectValue placeholder={courseText.all}>
+              {KINDS.find((kind) => kind.value === catalog.filter.kind)?.label ??
+                courseText.all}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value={ALL}>{courseText.all}</SelectItem>
@@ -108,7 +116,9 @@ export function ProductList() {
           }
         >
           <SelectTrigger>
-            <SelectValue />
+            <SelectValue>
+              {SORTS.find((sort) => sort.value === catalog.filter.sort)?.label}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             {SORTS.map((sort) => (

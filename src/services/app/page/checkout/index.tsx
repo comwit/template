@@ -80,14 +80,15 @@ export default function Checkout({
     });
     if (!prepared) return;
     if (prepared.free) {
-      router.push(prepared.continueUrl);
+      // 신청을 마친 뒤 뒤로 가면 신청서가 아니라 그 전 화면이 나오게 한다.
+      router.replace(prepared.continueUrl);
       return;
     }
     await actions.mount();
   };
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-16">
+    <main className="course-page">
       <h1 className="text-display-sm text-balance">
         {siteText.pages["checkout"]}
       </h1>
@@ -230,7 +231,7 @@ export default function Checkout({
                 {!checkout.mounted ? (
                   <Button
                     type="button"
-                    className="w-fit"
+                    className="w-fit max-md:w-full"
                     disabled={checkout.isSaving || !contactReady}
                     onClick={startPayment}
                   >
@@ -249,7 +250,7 @@ export default function Checkout({
                 {checkout.mounted && checkout.checkout ? (
                   <Button
                     type="button"
-                    className="w-fit"
+                    className="w-fit max-md:w-full"
                     disabled={checkout.isSaving}
                     onClick={() => actions.pay()}
                   >
@@ -262,7 +263,7 @@ export default function Checkout({
         </>
       )}
 
-      <p className="mt-8 text-body-sm">
+      <p className="course-desktop-only mt-8 text-body-sm">
         <Link href={backHref} className="underline">
           {backLabel}
         </Link>

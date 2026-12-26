@@ -1,6 +1,8 @@
 /* oxlint-disable custom/kebab-case-filename -- Storybook CSF convention. */
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Suspense } from "react";
+import DetailLayout from "@/app/(app)/(detail)/layout";
+import { DetailScreen } from "@/lib/components/ui/app-screen";
 import CourseDetail, {
   CourseDetailSkeleton,
 } from "@/services/app/page/course-detail";
@@ -9,12 +11,16 @@ import { useCatalog } from "@/services/app/state/catalog";
 import { catalog } from "../mocks/app-api/catalog";
 import { course } from "../fixtures";
 
-/** `/courses/[id]` 라우트와 같은 경계: 스켈레톤 fallback. 없는 강의는 오류가 아니라 null 데이터라 화면이 안내한다. */
+/** `/courses/[id]` 라우트와 같은 경계: 상세 그룹과 뒤로 가기 막대, 스켈레톤 fallback. 없는 강의는 오류가 아니라 null 데이터라 화면이 안내한다. */
 function Route({ courseId }: { courseId: string }) {
   return (
-    <Suspense fallback={<CourseDetailSkeleton />}>
-      <CourseDetail courseId={courseId} />
-    </Suspense>
+    <DetailLayout>
+      <DetailScreen fallback="/courses" className="course-action-screen">
+        <Suspense fallback={<CourseDetailSkeleton />}>
+          <CourseDetail courseId={courseId} />
+        </Suspense>
+      </DetailScreen>
+    </DetailLayout>
   );
 }
 
@@ -74,6 +80,9 @@ export const NotFound: Story = {
   name: "없는 강의",
   args: { courseId: MISSING_ID },
   parameters: {
-    nextjs: { appDirectory: true, navigation: { pathname: `/courses/${MISSING_ID}` } },
+    nextjs: {
+      appDirectory: true,
+      navigation: { pathname: `/courses/${MISSING_ID}` },
+    },
   },
 };

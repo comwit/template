@@ -34,8 +34,17 @@
   justify-content: space-between;
   gap: 24px;
   padding: 18px max(20px, calc((100vw - 1280px) / 2));
+  padding-top: calc(18px + env(safe-area-inset-top));
   border-bottom: 1px solid var(--border);
   background: var(--background);
+}
+/* 위쪽 안전 영역은 맨 위에 놓인 것이 한 번만 갖는다. */
+[data-pwa-install-banner] + .course-header {
+  padding-top: 14px;
+}
+.course-header-notices {
+  display: none;
+  font-size: 14px;
 }
 .course-wordmark {
   flex: none;
@@ -128,6 +137,63 @@
   font-size: 28px;
   font-weight: 650;
 }
+/* 목록·상세·내 계정 화면의 본문 폭과 여백. 강의실만 조금 넓다. */
+.course-page {
+  width: 100%;
+  max-width: 1024px;
+  margin-inline: auto;
+  padding: 64px 24px;
+}
+.course-classroom {
+  max-width: 1152px;
+  padding-block: 32px;
+}
+.course-rows {
+  margin-top: 32px;
+  border-top: 1px solid var(--border);
+}
+.course-rows a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+}
+.course-rows svg {
+  width: 18px;
+  height: 18px;
+  color: var(--muted-foreground);
+}
+/* 휴대폰 상세의 신청 막대. 짧은 강의에서도 화면 아래에 붙도록 본문을 화면 높이만큼 늘린다.
+   전환 중 움직이는 조상 안에서는 fixed 가 튀므로 sticky 를 쓴다. 아래 안전 영역은 막대가 한 번만 갖는다. */
+.course-action-screen:has(.course-action-bar) {
+  padding-bottom: 0;
+}
+.course-action-screen > div:has(> .course-detail[data-mobile]),
+.course-detail[data-mobile] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.course-detail[data-mobile] > * {
+  flex: none;
+}
+.course-action-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-appbar);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: auto;
+  padding: 12px max(20px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  border-top: 1px solid var(--border);
+  background: var(--background);
+}
+.course-action-bar > :only-child {
+  flex: 1;
+}
 .course-footer {
   max-width: 1320px;
   margin: 32px auto 0;
@@ -139,14 +205,33 @@
 }
 @media (max-width: 768px) {
   .course-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 14px 20px;
+    padding: calc(14px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 14px max(20px, env(safe-area-inset-left));
   }
-  .course-header nav {
-    width: 100%;
-    gap: 18px;
+  /* 메뉴는 하단 탭이 맡는다. */
+  .course-header nav,
+  .course-desktop-only {
+    display: none;
+  }
+  .course-header-notices {
+    display: block;
+  }
+  .course-wordmark {
+    font-size: 20px;
+  }
+  .course-title {
+    margin-bottom: 20px;
+    font-size: 22px;
+  }
+  .course-page {
+    padding: 24px 20px 40px;
+  }
+  .course-narrow {
+    padding: 24px 20px 40px;
+  }
+  /* 뒤로 가기 막대 바로 아래에서 시작한다. */
+  [data-slot="app-bar"] + div > :is(.course-page, .course-narrow),
+  [data-slot="app-bar"] + div > .course-detail > .course-page {
+    padding-top: 8px;
   }
   .course-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

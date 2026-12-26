@@ -84,9 +84,11 @@ certifications; leave out what is unknown and list it at the end.
 | Lesson videos | `video` of each lesson: an unlisted YouTube address or a video file address. Without one the lesson shows its text only. |
 | Refund rule | "Refunds" in `AGENTS.md`. Blank means the default: only opened lessons are deducted. If the owner gives a more generous rule, set the two settings in step 8. Do not build a stricter one. |
 | Page titles and words such as 강의 | `courseText` in `src/lib/ui-text.ts` |
-| Colors | The project theme `:root` at the top of `src/app/globals.css` (`--brand`, `--brand-strong`), `theme_color` in `src/app/manifest.ts`. Keep text contrast at 4.5:1 or more. |
+| Bottom tabs on phones | `src/services/app/page/layout/app-tabs.ts`. Without materials to sell, take the 자료 tab out as described in `src/app/.ai.md`. |
+| Colors | The project theme `:root` at the top of `src/app/globals.css` (`--brand`, `--brand-strong`), `themeColor` in `src/lib/pwa/config.ts`. Keep text contrast at 4.5:1 or more. |
 | Pictures | `public/sample/`. Use the owner's pictures and set the size of any that is not 16:9 in `pictureSizes`. Without pictures, keep the sample ones that still fit and give the owner the list of what to replace. |
-| Favicon, share image, sitemap, search listing | The `seo-optimize` skill |
+| Favicon and app icons | `pnpm brand:icons <square picture>`, 1024px or larger |
+| Share image, sitemap, search listing | The `seo-optimize` skill |
 
 Tests and stories read the sample, so they follow these changes. If one fails after the
 change, the sample broke a rule (a banner or bundle pointing to a missing course, a

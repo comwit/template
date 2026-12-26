@@ -7,7 +7,7 @@ export function ProductListSkeleton() {
   return (
     <div aria-busy="true">
       <div className="mt-6 flex flex-wrap gap-2">
-        <Skeleton className="h-9 w-60" />
+        <Skeleton className="h-9 w-60 max-md:w-full" />
         <Skeleton className="h-9 w-28" />
         <Skeleton className="h-9 w-28" />
         <Skeleton className="h-9 w-28" />

@@ -1,6 +1,7 @@
 "use client";
 
 import { keepPreviousKey } from "@/lib/state";
+import { useMobile } from "@comwit/ui";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCatalog } from "@/services/app/state/catalog";
@@ -29,7 +30,12 @@ export function ProductDetailRoute() {
 //     상세 전용 영역(소개·파일·포함 강의·구매 여부)만 뼈대이고, 전체 응답이 오면 덮는다.
 //   - 목록 데이터 없는 소프트 내비(묶음 강의 → 상품 등): 라우트의 ProductDetailSkeleton 뒤 클라에서 받는다.
 // `data === null` 은 없는·비공개 상품. 파일은 이름·크기만 보여 준다. 다운로드는 구매 뒤 `/account/products` 에서 한다.
-export default function ProductDetail({ productId }: { productId: string | undefined }) {
+export default function ProductDetail({
+  productId,
+}: {
+  productId: string | undefined;
+}) {
+  const { isMobile } = useMobile();
   const catalog = useCatalog((state) => ({
     // 뒤로 가는 동안 라우터에서 ID가 사라져도 이 화면의 마지막 조회를 유지한다.
     product: state.product.suspend(productId ?? keepPreviousKey),
@@ -42,123 +48,137 @@ export default function ProductDetail({ productId }: { productId: string | undef
   const full = catalog.product.isPartial ? null : catalog.product.data;
   const bones = !full && !catalog.product.isError;
 
+  // 넓은 화면은 제목 아래, 휴대폰은 화면 아래에 붙은 막대에 같은 단추를 놓는다.
+  const action = full ? (
+    full.purchase ? (
+      <Button asChild>
+        <Link href="/account/products">{siteText.pages["my-products"]}</Link>
+      </Button>
+    ) : (
+      <Button asChild>
+        <Link href={`/checkout/product/${product.id}`}>
+          {product.isFree ? "무료로 받기" : siteText.pages["checkout"]}
+        </Link>
+      </Button>
+    )
+  ) : bones ? (
+    <ProductActionBones />
+  ) : null;
+
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-16">
-      <p className="text-body-sm text-muted-foreground">
-        {siteText.pages["product-detail"]}
-      </p>
-      <h1 className="mt-2 text-display-sm text-balance">{product.title}</h1>
-      <p className="mt-2 text-body">
-        {product.priceLabel}
-        {product.originalPriceLabel ? (
-          <span className="ml-2 text-muted-foreground line-through">
-            {product.originalPriceLabel}
-          </span>
-        ) : null}
-        {product.discountEndsLabel ? (
-          <span className="ml-2 text-body-sm text-muted-foreground">
-            {product.discountEndsLabel}
-          </span>
-        ) : null}
-      </p>
-      <p className="mt-1 text-body-sm text-muted-foreground">
-        {product.kindLabel} · {product.categoryName ?? "—"} · 파일{" "}
-        {product.fileCount}개
-        {product.courseCount > 0 ? ` · 강의 ${product.courseCount}개` : ""}
-        {product.downloadLimit !== null
-          ? ` · 다운로드 ${product.downloadLimit}회`
-          : ""}
-        {" · "}구매 {product.purchaseCount}명
-      </p>
-      {product.summary ? (
-        <p className="mt-4 text-body text-soft-foreground">{product.summary}</p>
-      ) : null}
-
-      <div className="mt-6">
-        {full ? (
-          full.purchase ? (
-            <Button asChild>
-              <Link href="/account/products">{siteText.pages["my-products"]}</Link>
-            </Button>
-          ) : (
-            <Button asChild>
-              <Link href={`/checkout/product/${product.id}`}>
-                {product.isFree ? "무료로 받기" : siteText.pages["checkout"]}
-              </Link>
-            </Button>
-          )
-        ) : bones ? (
-          <ProductActionBones />
-        ) : (
-          <p className="flex items-center gap-2 text-body-sm text-destructive">
-            상세 정보를 불러오지 못했습니다.
-            <Button
-              variant="link"
-              size="sm"
-              onClick={() => catalog.actions.refreshProduct()}
-            >
-              다시 시도
-            </Button>
+    <main className="course-detail" data-mobile={isMobile || undefined}>
+      <div className="course-page">
+        <p className="text-body-sm text-muted-foreground">
+          {siteText.pages["product-detail"]}
+        </p>
+        <h1 className="mt-2 text-display-sm text-balance">{product.title}</h1>
+        <p className="mt-2 text-body">
+          {product.priceLabel}
+          {product.originalPriceLabel ? (
+            <span className="ml-2 text-muted-foreground line-through">
+              {product.originalPriceLabel}
+            </span>
+          ) : null}
+          {product.discountEndsLabel ? (
+            <span className="ml-2 text-body-sm text-muted-foreground">
+              {product.discountEndsLabel}
+            </span>
+          ) : null}
+        </p>
+        <p className="mt-1 text-body-sm text-muted-foreground">
+          {product.kindLabel} · {product.categoryName ?? "—"} · 파일{" "}
+          {product.fileCount}개
+          {product.courseCount > 0 ? ` · 강의 ${product.courseCount}개` : ""}
+          {product.downloadLimit !== null
+            ? ` · 다운로드 ${product.downloadLimit}회`
+            : ""}
+          {" · "}구매 {product.purchaseCount}명
+        </p>
+        {product.summary ? (
+          <p className="mt-4 text-body text-soft-foreground">
+            {product.summary}
           </p>
-        )}
-      </div>
+        ) : null}
 
-      {full ? (
-        full.description ? (
+        {isMobile || !action ? null : <div className="mt-6">{action}</div>}
+        {full || bones ? null : (
+          <div className="mt-6">
+            <p className="flex items-center gap-2 text-body-sm text-destructive">
+              상세 정보를 불러오지 못했습니다.
+              <Button
+                variant="link"
+                size="sm"
+                onClick={() => catalog.actions.refreshProduct()}
+              >
+                다시 시도
+              </Button>
+            </p>
+          </div>
+        )}
+
+        {full ? (
+          full.description ? (
+            <section className="mt-10">
+              <h2 className="text-title-lg">상품 소개</h2>
+              <MarkdownViewer
+                value={full.description}
+                className={cn("mt-2", sectionMarkdown)}
+              />
+            </section>
+          ) : null
+        ) : bones ? (
           <section className="mt-10">
             <h2 className="text-title-lg">상품 소개</h2>
-            <MarkdownViewer
-              value={full.description}
-              className={cn("mt-2", sectionMarkdown)}
-            />
+            <ProductSectionBones />
           </section>
-        ) : null
-      ) : bones ? (
-        <section className="mt-10">
-          <h2 className="text-title-lg">상품 소개</h2>
-          <ProductSectionBones />
-        </section>
-      ) : null}
+        ) : null}
 
-      {full && full.files.length > 0 ? (
-        <section className="mt-10">
-          <h2 className="text-title-lg">포함 파일</h2>
-          <ul className="mt-2 flex flex-col gap-1 text-body">
-            {full.files.map((file) => (
-              <li key={file.id}>
-                {file.name}{" "}
-                <span className="text-body-sm text-muted-foreground">
-                  {file.sizeLabel}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+        {full && full.files.length > 0 ? (
+          <section className="mt-10">
+            <h2 className="text-title-lg">포함 파일</h2>
+            <ul className="mt-2 flex flex-col gap-1 text-body">
+              {full.files.map((file) => (
+                <li key={file.id}>
+                  {file.name}{" "}
+                  <span className="text-body-sm text-muted-foreground">
+                    {file.sizeLabel}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
-      {full && full.courses.length > 0 ? (
-        <section className="mt-10">
-          <h2 className="text-title-lg">포함 강의</h2>
-          <ul className="mt-2 flex flex-col gap-1 text-body">
-            {full.courses.map((course) => (
-              <li key={course.id}>
-                <Link href={`/courses/${course.id}`} className="underline">
-                  {course.title}
-                </Link>{" "}
-                <span className="text-body-sm text-muted-foreground">
-                  {course.lessonCount}개 레슨
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+        {full && full.courses.length > 0 ? (
+          <section className="mt-10">
+            <h2 className="text-title-lg">포함 강의</h2>
+            <ul className="mt-2 flex flex-col gap-1 text-body">
+              {full.courses.map((course) => (
+                <li key={course.id}>
+                  <Link href={`/courses/${course.id}`} className="underline">
+                    {course.title}
+                  </Link>{" "}
+                  <span className="text-body-sm text-muted-foreground">
+                    {course.lessonCount}개 레슨
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
-      <p className="mt-8 text-body-sm">
-        <Link href="/products" className="underline">
-          {siteText.pages["products"]}
-        </Link>
-      </p>
+        <p className="course-desktop-only mt-8 text-body-sm">
+          <Link href="/products" className="underline">
+            {siteText.pages["products"]}
+          </Link>
+        </p>
+      </div>
+      {isMobile && action ? (
+        <div className="course-action-bar">
+          {full?.purchase ? null : <strong>{product.priceLabel}</strong>}
+          {action}
+        </div>
+      ) : null}
     </main>
   );
 }

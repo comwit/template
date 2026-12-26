@@ -31,6 +31,8 @@ in `src/services/app/page/`. The learner routes work on the sample: home,
 `/learn/[courseId]/[lessonId]` (player), `/account`, `/account/courses`, `/account/products`,
 `/account/orders`, `/account/orders/[id]`, `/account/certificates/[id]`,
 `/notices`, `/notices/[id]`, `/login`, `/signup`. Extend them before adding routes.
+Phones already have bottom tabs, back bars and page transitions; restyle them through
+`globals.css` and keep the route groups described in `src/app/.ai.md`.
 Reuse the real state/API contracts (`useCatalog`, `useCheckout`, `useEnrollments`, `usePurchases`,
 `useOrders`, `useCommunity`, `useContent`, `useUser`), not a parallel static site.
 The lesson player (`src/services/app/page/learn/lesson-player.tsx`) already saves

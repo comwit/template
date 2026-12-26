@@ -7,7 +7,7 @@ import { Pager } from "@/lib/components/ui/pager";
 import { EmptyState } from "@/lib/components/ui/empty-state";
 import { Button } from "@/lib/components/ui/button";
 
-// 읽는 상태: usePurchases list(.suspend({ page })), isSaving. 로그인 필요 — 거부되면 (app)/account/error.tsx.
+// 읽는 상태: usePurchases list(.suspend({ page })), isSaving. 로그인 필요 — 거부되면 account/error.tsx.
 // 파일마다 "다운로드" → actions.downloadLink(fileId) 가 짧게 사는 주소를 받아 새 탭으로 연다(호출마다 횟수 차감).
 
 export function MyProductList() {

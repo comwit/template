@@ -1,7 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import type { SectionView, LessonProgressView } from "@/services/app/state/enrollments";
+import type {
+  SectionView,
+  LessonProgressView,
+} from "@/services/app/state/enrollments";
 
 /**
  * 강의실 레슨 목록. 상태를 읽지 않는 순수 섹션 — 섹션 → 레슨, 완료 체크, 길이, 현재 레슨 표시.
@@ -12,11 +15,16 @@ export function LessonList({
   sections,
   progress,
   currentId,
+  replace,
+  onSelect,
 }: {
   courseId: string;
   sections: SectionView[];
   progress: LessonProgressView[];
   currentId: string | null;
+  /** 레슨을 옮길 때 기록을 쌓지 않는다. */
+  replace?: boolean;
+  onSelect?: () => void;
 }) {
   const completed = new Set(
     progress.filter((entry) => entry.completed).map((entry) => entry.lessonId),
@@ -37,6 +45,8 @@ export function LessonList({
                 <li key={lesson.id}>
                   <Link
                     href={`/learn/${courseId}/${lesson.id}`}
+                    replace={replace}
+                    onClick={onSelect}
                     aria-current={lesson.id === currentId ? "page" : undefined}
                     className={
                       lesson.id === currentId

@@ -86,6 +86,14 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 - This is not legal advice. Live classes, material kits and one-to-one coaching are outside this
   calculation; "판매자가 확인할 것" in `README.md` lists what the owner must check before selling.
 
+### App-like screens on phones
+
+- Phones get five bottom tabs, a back bar on every other screen, page transitions (SSGOI) and a
+  home-screen install notice. Desktop keeps the full header and has no transitions. It is already
+  installed: read "Mobile App Route Groups" in `src/app/.ai.md` before adding or moving a screen.
+- Tabs are one list, `src/services/app/page/layout/app-tabs.ts`. `pnpm run validate` fails when a
+  page or group layout misses its transition boundary (`tests/app-boundaries.test.mjs`).
+
 ## First course platform request
 
 For the first learner-screen request in a generated project, use the `course-setup`

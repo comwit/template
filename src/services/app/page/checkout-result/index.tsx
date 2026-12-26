@@ -17,7 +17,7 @@ const MESSAGES = {
 } as const;
 export default function CheckoutResult() {
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-16">
+    <main className="course-page">
       <h1 className="text-display-sm text-balance">
         {siteText.pages["checkout-result"]}
       </h1>

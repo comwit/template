@@ -6,7 +6,7 @@ import { siteText } from "@/lib/ui-text";
 /** 공지 상세 라우트의 Suspense fallback. NoticeDetail 과 같은 자리(머리말·제목·날짜·본문·돌아가기). 순수 UI. */
 export function NoticeDetailSkeleton() {
   return (
-    <main aria-busy="true" className="mx-auto w-full max-w-5xl px-6 py-16">
+    <main aria-busy="true" className="course-page">
       <p className="text-body-sm text-muted-foreground">
         {siteText.pages["notice-detail"]}
       </p>

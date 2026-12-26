@@ -1,22 +1,38 @@
 import type { MetadataRoute } from "next";
-import { siteInfo } from "@/lib/site-info";
+import { PWA_CONFIG } from "@/lib/pwa";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: siteInfo.name,
-    short_name: siteInfo.name,
-    description: siteInfo.description,
-    start_url: "/",
+    scope: "/",
+    start_url: PWA_CONFIG.startUrl,
+    name: PWA_CONFIG.name,
+    short_name: PWA_CONFIG.shortName,
+    description: PWA_CONFIG.description,
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#ffffff",
+    lang: "ko",
+    background_color: PWA_CONFIG.backgroundColor,
+    theme_color: PWA_CONFIG.themeColor,
     icons: [
       {
-        src: "/favicon.ico",
-        sizes: "any",
-        type: "image/x-icon",
+        src: "/pwa/icon-192.png",
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "any",
       },
+      {
+        src: "/pwa/icon-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/pwa/icon-maskable.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
+      },
+      { src: "/pwa/apple-icon.png", sizes: "180x180", type: "image/png" },
     ],
   };
 }

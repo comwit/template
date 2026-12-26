@@ -8,7 +8,7 @@ import { EmptyState } from "@/lib/components/ui/empty-state";
 import { Button } from "@/lib/components/ui/button";
 
 // 읽는 상태: useEnrollments list(.suspend({ page })). 로그인 필요 — 세션이 없으면 API 가 거부하고 .suspend() 가 던져
-// (app)/account/error.tsx 가 로그인 안내를 그린다. 돌아오면 캐시로 바로, 페이지 변경은 keepPreviousData 로 지금 목록 유지.
+// account/error.tsx 가 로그인 안내를 그린다. 돌아오면 캐시로 바로, 페이지 변경은 keepPreviousData 로 지금 목록 유지.
 
 export function MyCourseList() {
   const enrollments = useEnrollments((state) => ({

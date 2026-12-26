@@ -3,7 +3,7 @@
  *
  * Rules:
  * - src/app/page.tsx is FORBIDDEN (causes route conflict with (app)/page.tsx)
- * - Home page must be at src/app/(app)/page.tsx
+ * - Home page must be at src/app/(app)/(top-level)/page.tsx
  */
 
 const path = require('path');
@@ -17,7 +17,7 @@ module.exports = {
       recommended: true,
     },
     messages: {
-      forbiddenRootPage: 'src/app/page.tsx is forbidden. Use src/app/(app)/page.tsx for the home page instead. (see src/app/.ai.md)',
+      forbiddenRootPage: 'src/app/page.tsx is forbidden. Use src/app/(app)/(top-level)/page.tsx for the home page instead. (see src/app/.ai.md)',
     },
     schema: [],
   },

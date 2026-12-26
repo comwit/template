@@ -1,12 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useMobile } from "@comwit/ui";
+import { ListIcon } from "@comwit/ui/icons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEnrollments } from "@/services/app/state/enrollments";
 import { sampleCourse } from "@/lib/course-mode";
 import { siteText, courseText } from "@/lib/ui-text";
 import { Button } from "@/lib/components/ui/button";
+import {
+  BottomSheet,
+  BottomSheetContent,
+  BottomSheetHeader,
+  BottomSheetTitle,
+} from "@/lib/components/ui/bottom-sheet";
 import {
   Select,
   SelectContent,
@@ -39,25 +47,33 @@ export default function Learn({
   lessonId?: string;
 }) {
   const router = useRouter();
+  const { isMobile } = useMobile();
   const [rate, setRate] = useState("1");
+  const [listOpen, setListOpen] = useState(false);
   const enrollments = useEnrollments((state) => ({
     player: state.player.load(courseId),
     error: state.error,
     actions: state.actions,
   }));
   const player = enrollments.player.data;
-  const lessons = player ? player.sections.flatMap((section) => section.lessons) : [];
+  const lessons = player
+    ? player.sections.flatMap((section) => section.lessons)
+    : [];
   const requestedId =
-    lessonId && lessons.some((lesson) => lesson.id === lessonId) ? lessonId : null;
+    lessonId && lessons.some((lesson) => lesson.id === lessonId)
+      ? lessonId
+      : null;
   const resumeId =
-    player?.lastLessonId && lessons.some((lesson) => lesson.id === player.lastLessonId)
+    player?.lastLessonId &&
+    lessons.some((lesson) => lesson.id === player.lastLessonId)
       ? player.lastLessonId
       : (lessons[0]?.id ?? null);
   const currentId = requestedId ?? resumeId;
   const index = lessons.findIndex((lesson) => lesson.id === currentId);
   const lesson = index >= 0 ? lessons[index] : null;
   const previous = index > 0 ? lessons[index - 1] : null;
-  const next = index >= 0 && index < lessons.length - 1 ? lessons[index + 1] : null;
+  const next =
+    index >= 0 && index < lessons.length - 1 ? lessons[index + 1] : null;
   const entry = player?.progress.find((p) => p.lessonId === currentId) ?? null;
   // 완료한 레슨은 처음부터, 아니면 이어서.
   const startAt = entry && !entry.completed ? entry.positionSeconds : 0;
@@ -127,8 +143,10 @@ export default function Learn({
 
   if (enrollments.player.isError)
     return (
-      <main className="mx-auto w-full max-w-5xl px-6 py-16">
-        <h1 className="text-display-sm text-balance">{siteText.pages["learn"]}</h1>
+      <main className="course-page">
+        <h1 className="text-display-sm text-balance">
+          {siteText.pages["learn"]}
+        </h1>
         <p className="mt-8 text-body text-destructive">
           {enrollments.player.error}{" "}
           <Link href="/login" className="underline">
@@ -142,8 +160,21 @@ export default function Learn({
     );
   if (enrollments.player.isLoading || !player) return <LearnSkeleton />;
 
+  // 넓은 화면은 왼쪽 단, 휴대폰은 영상을 먼저 보여 주고 단추로 여는 시트에 같은 목록을 놓는다.
+  // 휴대폰에서 레슨 이동은 기록을 바꿔 쓴다(replace). 여러 레슨을 본 뒤에도 뒤로 가기 한 번에 강의실을 나간다.
+  const lessonList = (
+    <LessonList
+      courseId={courseId}
+      sections={player.sections}
+      progress={player.progress}
+      currentId={currentId}
+      replace={isMobile}
+      onSelect={() => setListOpen(false)}
+    />
+  );
+
   return (
-    <main className="mx-auto w-full max-w-6xl px-6 py-8">
+    <main className="course-page course-classroom">
       <p className="text-body-sm text-muted-foreground">
         {siteText.pages["learn"]} ·{" "}
         <Link href={`/courses/${player.course.id}`} className="underline">
@@ -151,7 +182,8 @@ export default function Learn({
         </Link>
       </p>
       <p className="mt-1 text-body">
-        진도 {player.progressPercent}% ({player.completedLessons}/{player.lessonCount})
+        진도 {player.progressPercent}% ({player.completedLessons}/
+        {player.lessonCount})
         {player.certificateId ? (
           <Link
             href={`/account/certificates/${player.certificateId}`}
@@ -162,18 +194,26 @@ export default function Learn({
         ) : null}
       </p>
       {enrollments.error ? (
-        <p className="mt-1 text-body-sm text-destructive">{enrollments.error}</p>
+        <p className="mt-1 text-body-sm text-destructive">
+          {enrollments.error}
+        </p>
       ) : null}
 
       <div className="mt-6 grid gap-8 md:grid-cols-[280px_minmax(0,1fr)]">
-        <aside>
-          <LessonList
-            courseId={courseId}
-            sections={player.sections}
-            progress={player.progress}
-            currentId={currentId}
-          />
-        </aside>
+        {isMobile ? (
+          <BottomSheet open={listOpen} onOpenChange={setListOpen}>
+            <BottomSheetContent>
+              <BottomSheetHeader>
+                <BottomSheetTitle>레슨 목록</BottomSheetTitle>
+              </BottomSheetHeader>
+              <div className="min-h-0 overflow-y-auto px-5 pb-6">
+                {lessonList}
+              </div>
+            </BottomSheetContent>
+          </BottomSheet>
+        ) : (
+          <aside className="max-md:hidden">{lessonList}</aside>
+        )}
 
         <section className="flex min-w-0 flex-col gap-4">
           {lesson ? (
@@ -199,7 +239,7 @@ export default function Learn({
               <div className="flex flex-wrap items-center gap-2">
                 <Select value={rate} onValueChange={setRate}>
                   <SelectTrigger size="sm">
-                    <SelectValue />
+                    <SelectValue>{rate}x</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     {RATES.map((value) => (
@@ -220,10 +260,26 @@ export default function Learn({
                     {entry?.completed ? "완료함" : "완료로 표시"}
                   </Button>
                 ) : null}
+                {isMobile ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setListOpen(true)}
+                  >
+                    <ListIcon aria-hidden="true" />
+                    레슨 목록
+                  </Button>
+                ) : null}
                 <span className="grow" />
                 {previous ? (
                   <Button asChild variant="outline" size="sm">
-                    <Link href={`/learn/${courseId}/${previous.id}`}>이전 레슨</Link>
+                    <Link
+                      href={`/learn/${courseId}/${previous.id}`}
+                      replace={isMobile}
+                    >
+                      이전 레슨
+                    </Link>
                   </Button>
                 ) : (
                   <Button type="button" variant="outline" size="sm" disabled>
@@ -232,7 +288,12 @@ export default function Learn({
                 )}
                 {next ? (
                   <Button asChild size="sm">
-                    <Link href={`/learn/${courseId}/${next.id}`}>다음 레슨</Link>
+                    <Link
+                      href={`/learn/${courseId}/${next.id}`}
+                      replace={isMobile}
+                    >
+                      다음 레슨
+                    </Link>
                   </Button>
                 ) : (
                   <Button type="button" size="sm" disabled>

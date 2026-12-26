@@ -9,7 +9,7 @@ import { Button } from "@/lib/components/ui/button";
  */
 export function ProductNotFound() {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col items-start gap-3 px-6 py-16">
+    <main className="course-page flex flex-col items-start gap-3">
       <h1 className="text-display-sm text-balance">상품을 찾을 수 없습니다</h1>
       <p className="text-body text-soft-foreground">
         판매가 끝났거나 주소가 바뀐 상품입니다.

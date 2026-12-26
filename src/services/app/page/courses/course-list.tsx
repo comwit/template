@@ -21,6 +21,7 @@ import { CourseCard } from "@/services/app/_components/course-card";
 // 필터·페이지는 모델에 있어 다른 화면에 갔다 와도 그대로다(같은 인자 캐시로 바로 그림). 바꾸면 keepPreviousData 로
 // 지금 목록을 그대로 둔다(state.ai.md).
 // 카드는 평범한 <Link>. 상세 query 의 `seed` 가 이 목록 항목을 찾아 상세 첫 화면을 바로 그린다(state.ai.md → Detail seed).
+// 선택 상자의 글자는 SelectValue 에 직접 넣는다. 비워 두면 상세로 넘어가는 동안 나가는 목록에서 글자가 사라진다.
 const ALL = "all";
 const SORTS = [
   { value: "latest", label: "최신순" },
@@ -53,14 +54,18 @@ export function CourseList() {
           onKeyDown={(event) => {
             if (event.key === "Enter") change({ search: event.currentTarget.value });
           }}
-          className="w-60"
+          className="w-60 max-md:w-full"
         />
         <Select
           value={catalog.filter.category || ALL}
           onValueChange={(value) => change({ category: value === ALL ? "" : value })}
         >
           <SelectTrigger>
-            <SelectValue placeholder={courseText.all} />
+            <SelectValue placeholder={courseText.all}>
+              {catalog.categories.data.find(
+                (category) => category.slug === catalog.filter.category,
+              )?.name ?? courseText.all}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value={ALL}>{courseText.all}</SelectItem>
@@ -78,7 +83,9 @@ export function CourseList() {
           }
         >
           <SelectTrigger>
-            <SelectValue />
+            <SelectValue>
+              {SORTS.find((sort) => sort.value === catalog.filter.sort)?.label}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             {SORTS.map((sort) => (

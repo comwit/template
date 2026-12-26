@@ -1,10 +1,19 @@
 "use client";
 
 import Link from "next/link";
+import { ChevronRightIcon } from "@comwit/ui/icons";
 import { useUser } from "@/services/app/state/user";
 import { Button } from "@/lib/components/ui/button";
 import { sampleCourse } from "@/lib/course-mode";
 import { siteText } from "@/lib/ui-text";
+
+/** `open` 은 로그인하지 않아도 나온다. */
+const LINKS = [
+  { page: "my-courses", href: "/account/courses", open: false },
+  { page: "my-products", href: "/account/products", open: false },
+  { page: "orders", href: "/account/orders", open: false },
+  { page: "notices", href: "/notices", open: true },
+] as const;
 
 // useUser 의 me 는 레이아웃 셸이 받은 값을 읽기만 한다(선택자에서 load 호출 금지).
 export default function Account() {
@@ -19,23 +28,6 @@ export default function Account() {
       {user.me ? (
         <div className="space-y-6">
           <p className="text-body">{user.me.name}</p>
-          <div className="flex flex-wrap gap-3">
-            {(["my-courses", "my-products", "orders"] as const).map((page) => (
-              <Button key={page} asChild variant="outline">
-                <Link
-                  href={
-                    {
-                      "my-courses": "/account/courses",
-                      "my-products": "/account/products",
-                      orders: "/account/orders",
-                    }[page]
-                  }
-                >
-                  {siteText.pages[page]}
-                </Link>
-              </Button>
-            ))}
-          </div>
           {sampleCourse ? (
             <p className="text-body-sm text-soft-foreground">
               견본 플랫폼이라 로그인 없이 볼 수 있어요. 신청과 진도는 이
@@ -61,6 +53,14 @@ export default function Account() {
           </Button>
         </div>
       )}
+      <nav aria-label="내 메뉴" className="course-rows">
+        {LINKS.filter((link) => user.me || link.open).map((link) => (
+          <Link key={link.href} href={link.href}>
+            {siteText.pages[link.page]}
+            <ChevronRightIcon aria-hidden="true" />
+          </Link>
+        ))}
+      </nav>
     </main>
   );
 }

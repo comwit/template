@@ -10,7 +10,7 @@ export function CourseDetailSkeleton() {
   return (
     <main
       aria-busy="true"
-      className="mx-auto w-full max-w-5xl px-6 py-16"
+      className="course-page"
     >
       <Skeleton className="h-4 w-20" />
       <Skeleton className="mt-3 h-8 w-3/4" />

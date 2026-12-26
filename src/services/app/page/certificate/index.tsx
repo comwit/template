@@ -8,7 +8,7 @@ export { CertificateSkeleton } from "./skeleton";
 
 // 빈 깡통. 파생 프로젝트에서 섹션 파일로 나눠 채운다(page.ai.md).
 // 읽는 상태: useEnrollments certificate(.suspend(certificateId)). 로그인 필요(본인 수료증만) —
-// 첫 응답 전에는 라우트의 CertificateSkeleton, 캐시 없이 받은 거부는 (app)/account/error.tsx.
+// 첫 응답 전에는 라우트의 CertificateSkeleton, 캐시 없이 받은 거부는 account/error.tsx.
 export default function Certificate({ certificateId }: { certificateId: string }) {
   const enrollments = useEnrollments((state) => ({
     certificate: state.certificate.suspend(certificateId),
@@ -16,7 +16,7 @@ export default function Certificate({ certificateId }: { certificateId: string }
   const query = enrollments.certificate;
   const certificate = query.data;
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-16">
+    <main className="course-page">
       <h1 className="text-display-sm text-balance">
         {siteText.pages["certificate"]}
       </h1>
@@ -45,7 +45,7 @@ export default function Certificate({ certificateId }: { certificateId: string }
           <dd>{certificate.issuedLabel}</dd>
         </dl>
       )}
-      <p className="mt-8 text-body-sm">
+      <p className="course-desktop-only mt-8 text-body-sm">
         <Link href="/account/courses" className="underline">
           {siteText.pages["my-courses"]}
         </Link>
